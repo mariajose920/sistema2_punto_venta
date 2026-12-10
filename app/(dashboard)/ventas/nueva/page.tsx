@@ -41,8 +41,6 @@ type PromocionRow = {
 };
 
 type VentaInsert = Record<string, unknown>;
-type DetalleVentaInsert = Record<string, unknown>;
-type CreditoInsert = Record<string, unknown>;
 
 type CalcData = {
   nombre: string;
@@ -140,6 +138,12 @@ export default function NuevaVentaPage() {
   });
 
   const searchRef = useRef<HTMLInputElement>(null);
+  // Identificador de la venta en curso, para no duplicarla al reintentar.
+  const ventaIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    ventaIdRef.current = null;
+  }, [cart, paymentMethod, selectedClientId]);
 
   // Cargar datos iniciales
   useEffect(() => {
@@ -389,19 +393,6 @@ export default function NuevaVentaPage() {
     try {
       setLoading(true);
 
-      // Obtener caja abierta (si existe) para vincular la venta
-      let idCajaActiva: string | null = null;
-      const { data: cajasAbiertas } = await (supabase as any)
-        .from('Caja')
-        .select('id')
-        .eq('estado', 'abierta')
-        .eq('id_usuario_apertura', user.id)
-        .order('fecha_apertura', { ascending: true })
-        .limit(1);
-      if (cajasAbiertas && cajasAbiertas.length > 0) {
-        idCajaActiva = cajasAbiertas[0].id;
-      }
-      
       // Verificación de productos vendidos sin stock para añadir advertencia
       const itemsSinStock = cart.filter(item => !item.isVariable && item.cantidad > (item.stock_actual || 0));
       let advertenciaStock = "";
@@ -415,99 +406,25 @@ export default function NuevaVentaPage() {
         (recargoTarjeta > 0 ? `Recargo por tarjeta del 0.15% (${formatCurrency(recargoTarjeta)}).` : "")
       );
 
-      // 1. Crear la cabecera de la Venta
-      const ventaPayload: any = {
-        id_usuario_cajera: user.id,
-        id_cliente: selectedClientId || null,
-        id_caja: idCajaActiva,
-        subtotal: normalizeAmount(subtotalVenta),
-        recargo: normalizeAmount(recargoTarjeta),
-        total_venta: totalVentaReal, // Guardamos el monto REAL de los productos
-        saldo_favor_usado: saldoFavorAplicado, // Guardamos cuánto saldo se usó
-        forma_pago: paymentMethod,
-        iva: normalizeAmount(totalVentaReal * 0.19),
-        estado: 'cerrada',
-        observacion: observacionNorm || null
-      };
+      // Todo se guarda en una sola operación: o queda completa o no queda nada.
+      ventaIdRef.current ??= crypto.randomUUID();
+      const { data: venta, error: vError } = await (supabase as any).rpc('registrar_venta', {
+        p_id_venta: ventaIdRef.current,
+        p_forma_pago: paymentMethod,
+        p_id_cliente: selectedClientId || null,
+        p_items: cart.map(item => ({
+          id_producto: item.isVariable ? null : item.id,
+          nombre: item.nombre,
+          cantidad: normalizeAmount(item.cantidad),
+          precio: normalizeAmount(item.precio_venta_publico),
+          descuento: normalizeAmount(item.descuento),
+          subtotal: normalizeAmount(item.subtotal)
+        })),
+        p_observacion: observacionNorm || null
+      });
 
-      const { data: venta, error: vError } = await (supabase.from('Venta') as any)
-        .insert([ventaPayload])
-        .select()
-        .single();
-
-      if (vError || !venta) throw vError || new Error('Error al crear la cabecera de venta');
-
-      // 2. Insertar detalles y actualizar stock
-      const detallesPayload: DetalleVentaInsert[] = cart.map(item => ({
-        id_venta: venta.id_venta,
-        id_producto: item.isVariable ? null : item.id,
-        cantidad: normalizeAmount(item.cantidad),
-        precio_unitario_venta: normalizeAmount(item.precio_venta_publico),
-        descuento_aplicado: normalizeAmount(item.descuento),
-        subtotal: normalizeAmount(item.subtotal)
-      }));
-
-      const { error: dError } = await (supabase.from('DetalleVenta') as any).insert(detallesPayload);
-      if (dError) throw dError;
-
-      // 3. Actualizar stock (Batch update)
-      for (const item of cart) {
-        if (!item.isVariable) {
-          // Usamos una operación atómica para evitar race conditions
-          const { data: prod, error: pError } = await (supabase.from('Producto') as any)
-            .select('stock_actual')
-            .eq('id', item.id)
-            .single();
-          
-          if (!pError && prod) {
-            const nuevoStock = normalizeAmount((prod.stock_actual || 0) - item.cantidad);
-            await (supabase.from('Producto') as any)
-              .update({ stock_actual: nuevoStock })
-              .eq('id', item.id);
-          }
-        }
-      }
-
-      // 3. Lógica de Wallet y Deuda
-      if (selectedClient) {
-        // [FIX CRÍTICO]: Fetch datos frescos del cliente justo antes de actualizar
-        // para evitar sobrescribir con estado viejo (stale state) en ventas secuenciales.
-        const { data: freshClient } = await (supabase.from('Cliente') as any)
-          .select('saldo_deudado, saldo_favor')
-          .eq('id', selectedClientId)
-          .single();
-          
-        let currentFavor = normalizeAmount(freshClient?.saldo_favor || 0);
-        let currentDeuda = normalizeAmount(freshClient?.saldo_deudado || 0);
-
-        let nuevoSaldoFavor = normalizeAmount(currentFavor - saldoFavorAplicado);
-        let nuevaDeuda = currentDeuda;
-
-        if (paymentMethod === 'fiado') {
-          // El cliente asume como deuda acumulada lo nuevo + lo anterior
-          nuevaDeuda = normalizeAmount(currentDeuda + aPagarAhora);
-          
-          if (aPagarAhora > 0) {
-            const creditoPayload: CreditoInsert = {
-              cliente_id: selectedClientId,
-              venta_id: venta.id_venta,
-              monto_inicial: normalizeAmount(aPagarAhora),
-              saldo_pendiente: normalizeAmount(aPagarAhora),
-              estado: 'vigente'
-            };
-            await (supabase.from('Credito') as any).insert([creditoPayload]);
-          }
-        }
-
-        const { error: cliUpdateError } = await (supabase.from('Cliente') as any)
-          .update({ 
-            saldo_favor: normalizeAmount(nuevoSaldoFavor),
-            saldo_deudado: normalizeAmount(nuevaDeuda)
-          })
-          .eq('id', selectedClientId);
-        
-        if (cliUpdateError) throw cliUpdateError;
-      }
+      if (vError || !venta) throw vError || new Error('No se pudo guardar la venta');
+      ventaIdRef.current = null;
 
       const ventaDocumento: CompletedSale = {
         venta: {
