@@ -99,12 +99,23 @@ export default function HistorialVentasPage() {
   };
 
   const loadBoletaDocument = async (venta: Venta, shouldPrint = false) => {
-    if (!venta.requiere_boleta || venta.estado_boleta !== 'emitida') {
-      alert('La venta no tiene una boleta emitida para mostrar.');
+    if (venta.estado === 'anulada') {
+      alert('Esta venta está inactiva: no tiene comprobante.');
       return;
     }
 
     try {
+      // El fiado solo tiene comprobante cuando está pagado.
+      if (venta.forma_pago === 'fiado') {
+        const { data: creditos, error: creditoError } = await (supabase as any)
+          .from('Credito').select('saldo_pendiente').eq('venta_id', venta.id_venta);
+        if (creditoError) throw creditoError;
+        const debe = (creditos || []).reduce((t: number, x: any) => t + Number(x.saldo_pendiente || 0), 0);
+        if (debe > 0) {
+          alert(`Esta venta fiada todavía debe $${debe.toLocaleString('es-CL')}. El comprobante se puede descargar cuando esté pagada.`);
+          return;
+        }
+      }
       const { data, error } = await (supabase as any)
         .from('DetalleVenta')
         .select(`
@@ -303,6 +314,14 @@ export default function HistorialVentasPage() {
                           Reactivar
                         </button>
                       )}
+                      {v.estado !== 'anulada' && v.estado_boleta !== 'emitida' && (
+                        <button
+                          onClick={() => loadBoletaDocument(v, true)}
+                          className="px-3 py-2 bg-gray-100 text-gray-700 font-black rounded-xl text-[10px] uppercase tracking-widest hover:bg-gray-900 hover:text-white transition-all"
+                        >
+                          Comprobante
+                        </button>
+                      )}
                       {v.requiere_boleta && v.estado_boleta === 'emitida' && (
                         <>
                           <button
@@ -399,6 +418,14 @@ export default function HistorialVentasPage() {
                     className="w-full bg-emerald-50 text-emerald-700 px-4 py-3 rounded-xl text-sm font-black uppercase tracking-widest active:scale-95"
                   >
                     Reactivar
+                  </button>
+                )}
+                {v.estado !== 'anulada' && v.estado_boleta !== 'emitida' && (
+                  <button
+                    onClick={() => loadBoletaDocument(v, true)}
+                    className="px-3 py-2 bg-gray-100 text-gray-700 font-black rounded-xl text-[10px] uppercase tracking-widest hover:bg-gray-900 hover:text-white transition-all"
+                  >
+                    Comprobante
                   </button>
                 )}
                 {v.requiere_boleta && v.estado_boleta === 'emitida' && (
@@ -517,10 +544,10 @@ export default function HistorialVentasPage() {
                 </div>
               </div>
               <button 
-                onClick={() => window.print()}
+                onClick={() => loadBoletaDocument(selectedVenta, true)}
                 className="w-full mt-8 py-4 bg-blue-50 dark:bg-blue-900/30 text-blue-600 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-blue-600 hover:text-white transition-all"
               >
-                🖨️ Imprimir Comprobante
+                🖨️ Descargar comprobante
               </button>
               {puede('anular_ventas') && selectedVenta.estado !== 'anulada' && (
                 <button
@@ -563,8 +590,8 @@ export default function HistorialVentasPage() {
         <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-auto">
             <div className="text-center border-b border-gray-100 dark:border-gray-700 pb-5 mb-5">
-              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Boleta electronica</p>
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white mt-1">Folio {boletaPreview.venta.folio_boleta}</h2>
+              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{boletaPreview.venta.estado_boleta === 'emitida' ? 'Boleta electronica' : 'Comprobante de venta'}</p>
+              <h2 className="text-2xl font-black text-gray-900 dark:text-white mt-1">N. {boletaPreview.venta.folio_boleta || boletaPreview.venta.id_venta.slice(0, 8).toUpperCase()}</h2>
               {boletaPreview.venta.track_id_sii && (
                 <p className="text-[10px] font-bold text-gray-400 uppercase mt-1">Track ID {boletaPreview.venta.track_id_sii}</p>
               )}

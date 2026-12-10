@@ -113,11 +113,9 @@ export default function NuevaVentaPage() {
   const [clientSearch, setClientSearch] = useState('');
   const [showClientSearch, setShowClientSearch] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [boletaLoading, setBoletaLoading] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'efectivo' | 'transferencia' | 'tarjeta' | 'fiado'>('efectivo');
   const [selectedClientId, setSelectedClientId] = useState<string>('');
   const [completedSale, setCompletedSale] = useState<CompletedSale | null>(null);
-  const [boletaPreview, setBoletaPreview] = useState<BoletaDocumento | null>(null);
   
   // Estado para la Calculadora de Precio Variable
   const [isCalcOpen, setIsCalcOpen] = useState(false);
@@ -138,6 +136,7 @@ export default function NuevaVentaPage() {
   });
 
   const searchRef = useRef<HTMLInputElement>(null);
+  const [avisoStock, setAvisoStock] = useState<{ nombre: string; cantidad: number; stock: number }[] | null>(null);
   // Identificador de la venta en curso, para no duplicarla al reintentar.
   const ventaIdRef = useRef<string | null>(null);
 
@@ -374,7 +373,7 @@ export default function NuevaVentaPage() {
       .map(item => item.product);
   }, [search, productos]);
 
-  const handleFinalizarVenta = async () => {
+  const handleFinalizarVenta = async (confirmadoSinStock = false) => {
     if (cart.length === 0) return;
     if (paymentMethod === 'fiado' && !puede('fiar')) {
       alert('No tienes permiso para vender fiado.');
@@ -393,12 +392,27 @@ export default function NuevaVentaPage() {
     try {
       setLoading(true);
 
-      // Verificación de productos vendidos sin stock para añadir advertencia
-      const itemsSinStock = cart.filter(item => !item.isVariable && item.cantidad > (item.stock_actual || 0));
-      let advertenciaStock = "";
-      if (itemsSinStock.length > 0) {
-        advertenciaStock = `⚠️ Venta con sobregiro de stock en: ${itemsSinStock.map(i => i.nombre).join(', ')}. `;
+      // Se consulta el stock del momento, porque el de la pantalla puede estar atrasado.
+      const ids = cart.filter(item => !item.isVariable).map(item => item.id);
+      const stockActual = new Map<string, number>();
+      if (ids.length > 0) {
+        const { data: filas, error: stockError } = await (supabase as any)
+          .from('Producto').select('id, stock_actual').in('id', ids);
+        if (stockError) throw stockError;
+        for (const f of filas || []) stockActual.set(f.id, f.stock_actual || 0);
       }
+      const itemsSinStock = cart
+        .filter(item => !item.isVariable && item.cantidad > (stockActual.get(item.id) ?? 0))
+        .map(item => ({ nombre: item.nombre, cantidad: item.cantidad, stock: stockActual.get(item.id) ?? 0 }));
+
+      if (itemsSinStock.length > 0 && !confirmadoSinStock) {
+        setAvisoStock(itemsSinStock);
+        return;
+      }
+
+      const advertenciaStock = itemsSinStock.length > 0
+        ? `⚠️ Venta con sobregiro de stock en: ${itemsSinStock.map(i => i.nombre).join(', ')}. `
+        : "";
 
       const observacionNorm = normalizeText(
         advertenciaStock +
@@ -471,39 +485,6 @@ export default function NuevaVentaPage() {
       alert('⚠️ No se pudo completar la venta:\n\n' + message);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleEmitirBoleta = async (sale: CompletedSale) => {
-    try {
-      setBoletaLoading(true);
-      const response = await fetch('/api/boletas/emitir', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ventaId: sale.venta.id_venta })
-      });
-
-      const result = await response.json().catch(() => ({}));
-
-      if (!response.ok || !result.ok) {
-        throw new Error(result?.message || 'No se pudo emitir la boleta.');
-      }
-
-      const documento: BoletaDocumento = {
-        venta: {
-          ...sale.venta,
-          ...result.boleta
-        },
-        detalles: result.detalles?.length ? result.detalles : sale.detalles
-      };
-
-      setCompletedSale(null);
-      setBoletaPreview(documento);
-      window.setTimeout(() => printBoleta(documento), 350);
-    } catch (err: any) {
-      alert('No se pudo emitir la boleta:\n\n' + (err?.message || err));
-    } finally {
-      setBoletaLoading(false);
     }
   };
 
@@ -794,7 +775,7 @@ export default function NuevaVentaPage() {
 
             <button 
               disabled={loading || cart.length === 0} 
-              onClick={handleFinalizarVenta} 
+              onClick={() => handleFinalizarVenta()} 
               className={`w-full py-5 rounded-3xl font-black text-xl shadow-2xl transition-all active:scale-95 ${
                 loading || cart.length === 0 
                   ? 'bg-gray-100 text-gray-300 cursor-not-allowed' 
@@ -824,63 +805,59 @@ export default function NuevaVentaPage() {
               </p>
             </div>
             <div className="space-y-3">
-              <button
-                type="button"
-                onClick={() => handleEmitirBoleta(completedSale)}
-                disabled={boletaLoading}
-                className="w-full py-4 bg-blue-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-blue-700 transition-all disabled:opacity-50"
-              >
-                {boletaLoading ? 'Emitiendo boleta...' : 'Emitir boleta'}
-              </button>
+              {completedSale.venta.forma_pago === 'fiado' ? (
+                <p className="text-sm font-bold text-amber-600">
+                  Venta fiada: el comprobante se descarga desde el Historial cuando esté pagada.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => printBoleta(completedSale)}
+                  className="w-full py-4 bg-blue-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-blue-700 transition-all"
+                >
+                  Ver / descargar comprobante
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setCompletedSale(null)}
-                disabled={boletaLoading}
                 className="w-full py-3 text-gray-400 font-black text-[10px] uppercase tracking-widest"
               >
-                Omitir por ahora
+                Cerrar
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {boletaPreview && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-auto">
-            <div className="text-center border-b border-gray-100 dark:border-gray-700 pb-5 mb-5">
-              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Boleta electronica</p>
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white mt-1">Folio {boletaPreview.venta.folio_boleta}</h2>
-              {boletaPreview.venta.track_id_sii && (
-                <p className="text-[10px] font-bold text-gray-400 uppercase mt-1">Track ID {boletaPreview.venta.track_id_sii}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              {boletaPreview.detalles.map((d, index) => (
-                <div key={`${d.id_detalle_venta || d.id_producto || index}`} className="flex justify-between gap-3 text-sm py-2 border-b border-gray-50 dark:border-gray-700">
-                  <span className="font-bold text-gray-700 dark:text-gray-200">{d.producto?.nombre || d.nombre || 'Producto'}</span>
-                  <span className="font-black text-gray-900 dark:text-white whitespace-nowrap">${(d.subtotal || 0).toLocaleString()}</span>
-                </div>
+      {avisoStock && (
+        <div role="alertdialog" aria-labelledby="aviso-stock" className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2rem] p-8 border-4 border-red-600 shadow-2xl text-center max-h-[90vh] overflow-auto">
+            <p className="text-6xl mb-3">⚠️</p>
+            <h2 id="aviso-stock" className="text-3xl font-black text-red-600 uppercase">Producto sin stock</h2>
+            <ul className="my-5 space-y-2">
+              {avisoStock.map(i => (
+                <li key={i.nombre} className="text-lg font-bold text-gray-900 dark:text-white">
+                  {i.nombre}: quedan {i.stock} y estás vendiendo {i.cantidad}
+                </li>
               ))}
-            </div>
-            <div className="flex justify-between items-center pt-5 mt-5 border-t border-gray-100 dark:border-gray-700">
-              <span className="text-xs font-black text-gray-400 uppercase tracking-widest">Total</span>
-              <span className="text-3xl font-black text-blue-600">${boletaPreview.venta.total_venta.toLocaleString()}</span>
-            </div>
-            <div className="grid grid-cols-2 gap-3 mt-6">
+            </ul>
+            <p className="text-xl font-black text-gray-900 dark:text-white mb-6">¿Seguro que quieres vender?</p>
+            <div className="grid gap-3">
               <button
                 type="button"
-                onClick={() => setBoletaPreview(null)}
-                className="py-4 text-gray-400 font-black text-[10px] uppercase tracking-widest"
+                autoFocus
+                onClick={() => setAvisoStock(null)}
+                className="w-full py-5 bg-gray-900 text-white rounded-2xl font-black text-lg"
               >
-                Cerrar
+                No, volver
               </button>
               <button
                 type="button"
-                onClick={() => printBoleta(boletaPreview)}
-                className="py-4 bg-gray-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest"
+                onClick={() => { setAvisoStock(null); handleFinalizarVenta(true); }}
+                className="w-full py-4 bg-red-600 text-white rounded-2xl font-black text-base"
               >
-                Imprimir
+                Sí, vender igual
               </button>
             </div>
           </div>

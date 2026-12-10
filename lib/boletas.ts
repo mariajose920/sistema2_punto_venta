@@ -60,11 +60,14 @@ export function buildBoletaHtml(documento: BoletaDocumento) {
       </tr>`;
   }).join('');
 
+  // Solo es boleta si el SII la emitió; si no, es un comprobante interno.
+  const esBoleta = venta.estado_boleta === 'emitida';
+
   return `<!doctype html>
   <html>
     <head>
       <meta charset="utf-8" />
-      <title>Boleta ${escapeHtml(folio)}</title>
+      <title>${esBoleta ? 'Boleta' : 'Comprobante'} ${escapeHtml(folio)}</title>
       <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; margin: 0; color: #111827; background: #fff; }
@@ -91,9 +94,9 @@ export function buildBoletaHtml(documento: BoletaDocumento) {
     <body>
       <main class="page">
         <section class="center">
-          <h1>BOLETA ELECTRONICA</h1>
-          <div class="muted">Documento tributario electronico</div>
-          <div class="folio">Folio: ${escapeHtml(folio)}</div>
+          <h1>${esBoleta ? 'BOLETA ELECTRONICA' : 'COMPROBANTE DE VENTA'}</h1>
+          <div class="muted">${esBoleta ? 'Documento tributario electronico' : 'Barbara Group - No es boleta tributaria'}</div>
+          <div class="folio">${esBoleta ? 'Folio' : 'Venta'}: ${escapeHtml(folio)}</div>
           <div class="muted">Fecha: ${escapeHtml(new Date(fecha).toLocaleString('es-CL'))}</div>
           ${venta.track_id_sii ? `<div class="muted">Track ID: ${escapeHtml(venta.track_id_sii)}</div>` : ''}
         </section>
