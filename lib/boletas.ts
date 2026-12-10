@@ -95,7 +95,7 @@ export function buildBoletaHtml(documento: BoletaDocumento) {
       <main class="page">
         <section class="center">
           <h1>${esBoleta ? 'BOLETA ELECTRONICA' : 'COMPROBANTE DE VENTA'}</h1>
-          <div class="muted">${esBoleta ? 'Documento tributario electronico' : 'Barbara Group - No es boleta tributaria'}</div>
+          <div class="muted">${esBoleta ? 'Documento tributario electronico' : 'Balague Group - No es boleta tributaria'}</div>
           <div class="folio">${esBoleta ? 'Folio' : 'Venta'}: ${escapeHtml(folio)}</div>
           <div class="muted">Fecha: ${escapeHtml(new Date(fecha).toLocaleString('es-CL'))}</div>
           ${venta.track_id_sii ? `<div class="muted">Track ID: ${escapeHtml(venta.track_id_sii)}</div>` : ''}

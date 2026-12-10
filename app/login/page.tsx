@@ -219,10 +219,10 @@ export default function LoginPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8">
           <div className="text-center mb-8">
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl flex items-center justify-center text-white font-black text-2xl sm:text-3xl mx-auto mb-4 shadow-lg">
-              P
+              B
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-              POS<span className="text-blue-600">MASTER</span>
+              Balague <span className="text-blue-600">Group</span>
             </h1>
             <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400 mt-2">
               Sistema de Punto de Venta
@@ -357,7 +357,7 @@ export default function LoginPage() {
         </div>
 
         <div className="hidden sm:block text-center mt-6 text-xs text-gray-500 dark:text-gray-400">
-          <p>© 2024 POSMASTER. Todos los derechos reservados.</p>
+          <p>© 2024 Balague Group. Todos los derechos reservados.</p>
         </div>
       </div>
     </div>

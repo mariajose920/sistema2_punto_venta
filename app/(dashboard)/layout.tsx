@@ -232,8 +232,8 @@ export default function DashboardLayout({
           {/* Logo */}
           <div className="h-16 flex items-center justify-between px-6 border-b border-gray-100 dark:border-gray-800">
             <Link href="/" className="flex items-center gap-3" onClick={() => setMobileOpen(false)}>
-              <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-blue-200 dark:shadow-none">P</div>
-              <span className="font-black text-lg tracking-tight text-gray-900 dark:text-white">POS<span className="text-blue-600">MASTER</span></span>
+              <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-blue-200 dark:shadow-none">B</div>
+              <span className="font-black text-lg tracking-tight text-gray-900 dark:text-white">Balague <span className="text-blue-600">Group</span></span>
             </Link>
             <button onClick={() => setMobileOpen(false)} className="p-2 text-gray-400 hover:text-gray-600">✕</button>
           </div>

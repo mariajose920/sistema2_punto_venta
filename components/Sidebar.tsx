@@ -40,10 +40,10 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
       <div className="h-20 flex items-center px-8 border-b border-gray-100 dark:border-gray-800">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-xl group-hover:rotate-6 transition-transform shadow-lg shadow-blue-200 dark:shadow-none">
-            P
+            B
           </div>
           <span className="font-black text-xl tracking-tight text-gray-900 dark:text-white">
-            POS<span className="text-blue-600">MASTER</span>
+            Balague <span className="text-blue-600">Group</span>
           </span>
         </Link>
       </div>

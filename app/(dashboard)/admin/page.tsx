@@ -185,7 +185,7 @@ export default function AdminDashboardPage() {
       <div className="bg-white dark:bg-gray-900 p-4 sm:p-8 lg:p-12 rounded-[2rem] sm:rounded-[3.5rem] shadow-2xl border border-gray-50 dark:border-gray-800 flex flex-col lg:flex-row justify-between items-center gap-6 sm:gap-8 lg:gap-10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/5 rounded-full -mr-48 -mt-48 blur-3xl transition-colors duration-1000"></div>
         
-        <div className="relative z-10 text-center lg:text-left w-full">
+        <div className="relative z-10 text-center lg:text-left w-full lg:flex-1 min-w-0">
           <h1 className="text-2xl sm:text-3xl lg:text-5xl font-black text-gray-900 dark:text-white tracking-tighter mb-3 italic leading-tight break-words">Panel de Control</h1>
           <p className="text-gray-400 font-bold uppercase text-[10px] tracking-[0.4em] flex items-center justify-center lg:justify-start gap-2 break-words">
             <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
@@ -193,9 +193,9 @@ export default function AdminDashboardPage() {
           </p>
         </div>
         
-        <div className="relative z-10 bg-gray-50 dark:bg-gray-800/50 p-4 sm:p-6 lg:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-100 dark:border-gray-700 w-full lg:w-auto max-w-full">
+        <div className="relative z-10 bg-gray-50 dark:bg-gray-800/50 p-4 sm:p-6 lg:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-100 dark:border-gray-700 w-full lg:w-auto lg:shrink-0 max-w-full">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 text-center">Balance Neto</p>
-          <p className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tighter text-center break-words ${loading ? 'text-gray-400' : stats && stats.balance >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+          <p className={`text-3xl sm:text-4xl lg:text-5xl font-black tracking-tighter text-center whitespace-nowrap ${loading ? 'text-gray-400' : stats && stats.balance >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
             {loading ? 'Cargando…' : `$${stats?.balance.toLocaleString() || '0'}`}
           </p>
         </div>

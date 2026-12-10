@@ -653,49 +653,38 @@ export default function ProductosClient({
           <p className="text-gray-400 font-bold mt-2">Prueba ajustando los filtros o el término de búsqueda.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
           {filtrados.map(p => (
-            <div key={p.id} className="min-w-0 bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-700 relative group transition-all hover:shadow-2xl hover:-translate-y-1 overflow-hidden">
-              <div className="flex justify-between items-start gap-3 mb-4 sm:mb-6">
-                <div className="aspect-square w-full max-w-[4.5rem] sm:max-w-[5rem] bg-gray-50 dark:bg-gray-900 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl group-hover:scale-110 transition-transform overflow-hidden shrink-0">
+            <div key={p.id} className="min-w-0 flex flex-col gap-2 bg-white dark:bg-gray-800 p-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-400 transition-colors">
+              <div className="flex items-start gap-3">
+                <div className="w-14 h-14 bg-gray-50 dark:bg-gray-900 rounded-lg flex items-center justify-center text-2xl overflow-hidden shrink-0">
                   {p.imagen_url ? (
                     <img src={p.imagen_url} alt={p.nombre} className="w-full h-full object-contain" />
-                  ) : (
-                    categorias.find(c => c.nombre === p.categoria) ? '📁' : '📦'
-                  )}
+                  ) : '📦'}
                 </div>
-                <div className="text-right min-w-0">
-                  <p className="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Precio Venta</p>
-                  <p className="text-lg sm:text-2xl font-black text-blue-600 tracking-tighter break-words">{formatCurrency(p.precio_venta_publico || 0)}</p>
-                </div>
-              </div>
-
-              <div className="mb-4 sm:mb-8 min-w-0">
-                <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white uppercase italic break-words leading-tight">{p.nombre}</h3>
-                <p className="text-[9px] sm:text-[10px] font-bold text-blue-600 uppercase tracking-widest break-words">{p.categoria || 'Sin Categoría'}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-8">
-                <div className="p-3 sm:p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl min-w-0">
-                  <p className="text-[8px] sm:text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Stock</p>
-                  <p className={`text-lg sm:text-xl font-black tracking-tighter break-words ${(p.stock_actual || 0) <= (p.stock_minimo || 0) ? 'text-red-600' : 'text-gray-900 dark:text-white'}`}>
-                    {p.stock_actual}
-                  </p>
-                </div>
-                <div className="p-3 sm:p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl text-right min-w-0">
-                  <p className="text-[8px] sm:text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Código</p>
-                  <p className="text-[9px] sm:text-[10px] font-black text-gray-400 break-words">{p.codigo_barra || 'S/N'}</p>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-bold text-gray-900 dark:text-white leading-snug line-clamp-2" title={p.nombre}>{p.nombre}</h3>
+                  <p className="text-xs text-gray-500 truncate">{p.categoria || 'Sin categoría'}</p>
+                  <p className="text-xs text-gray-400 truncate">{p.codigo_barra || 'Sin código'}</p>
                 </div>
               </div>
 
-              <div className="flex gap-2 mt-auto">
-                <button onClick={() => openEdit(p)} className="flex-1 py-3 bg-gray-900 text-white rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-gray-800 transition-all min-h-[44px]">
+              <div className="flex items-center justify-between gap-2 mt-auto">
+                <p className="text-lg font-bold text-blue-600 whitespace-nowrap">{formatCurrency(p.precio_venta_publico || 0)}</p>
+                <span className={`text-xs font-semibold px-2 py-1 rounded-full ${(p.stock_actual || 0) <= (p.stock_minimo || 0) ? 'bg-red-50 text-red-700' : 'bg-gray-100 text-gray-700'}`}>
+                  Stock: {p.stock_actual}
+                </span>
+              </div>
+
+              <div className="flex gap-2">
+                <button onClick={() => openEdit(p)} className="flex-1 py-2 bg-blue-50 text-blue-700 rounded-lg font-semibold text-sm hover:bg-blue-100 transition-colors">
                   Editar
                 </button>
-                {puede('eliminar_productos') && <button 
-                  onClick={() => handleEliminar(p.id)} 
-                  className="w-[44px] shrink-0 bg-red-50 text-red-600 rounded-xl hover:bg-red-600 hover:text-white transition-all text-lg flex items-center justify-center min-h-[44px]"
+                {puede('eliminar_productos') && <button
+                  onClick={() => handleEliminar(p.id)}
+                  className="w-10 shrink-0 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center"
                   title="Eliminar producto"
+                  aria-label={`Eliminar ${p.nombre}`}
                 >
                   🗑️
                 </button>}

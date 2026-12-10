@@ -1,6 +1,6 @@
 {
-  "name": "POSMASTER - Sistema de Punto de Venta",
-  "short_name": "POSMASTER",
+  "name": "Balague Group - Sistema de Punto de Venta",
+  "short_name": "Balague Group",
   "description": "Sistema de gestión de ventas, inventario y clientes",
   "start_url": "/login",
   "scope": "/",
