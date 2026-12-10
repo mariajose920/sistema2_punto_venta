@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import { BoletaDocumento, printBoleta } from '@/lib/boletas';
 
 interface Venta {
@@ -37,6 +38,7 @@ interface Detalle {
 
 export default function HistorialVentasPage() {
   const { user, role } = useAuth();
+  const { puede } = usePermisos();
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -285,7 +287,7 @@ export default function HistorialVentasPage() {
                       >
                         Ver Detalle
                       </button>
-                      {(role === 'admin' || role === 'cajera') && v.estado !== 'anulada' && (
+                      {puede('anular_ventas') && v.estado !== 'anulada' && (
                         <button
                           onClick={() => openInactiveModal(v)}
                           className="bg-red-50 text-red-700 px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all active:scale-95"
@@ -383,7 +385,7 @@ export default function HistorialVentasPage() {
                 >
                   Ver Detalle
                 </button>
-                {(role === 'admin' || role === 'cajera') && v.estado !== 'anulada' && (
+                {puede('anular_ventas') && v.estado !== 'anulada' && (
                   <button
                     onClick={() => openInactiveModal(v)}
                     className="w-full bg-red-50 text-red-700 px-4 py-3 rounded-xl text-sm font-black uppercase tracking-widest active:scale-95"
@@ -520,7 +522,7 @@ export default function HistorialVentasPage() {
               >
                 🖨️ Imprimir Comprobante
               </button>
-              {(role === 'admin' || role === 'cajera') && selectedVenta.estado !== 'anulada' && (
+              {puede('anular_ventas') && selectedVenta.estado !== 'anulada' && (
                 <button
                   onClick={() => openInactiveModal(selectedVenta)}
                   className="w-full mt-3 py-4 bg-red-50 text-red-700 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-red-600 hover:text-white transition-all"

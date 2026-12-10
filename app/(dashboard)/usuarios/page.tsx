@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
+import { PERMISOS, PERMISOS_POR_DEFECTO, type Permisos } from '@/lib/permisos';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { normalizeText, formatCurrency } from '@/lib/utils';
@@ -26,6 +27,17 @@ interface AuditLogRow {
   old_values: any;
   new_values: any;
   fecha_hora: string;
+}
+
+async function llamarApiUsuarios(method: string, body?: unknown, query = '') {
+  const { data } = await supabase.auth.getSession();
+  const res = await fetch(`/api/usuarios${query}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const result = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(result.message || 'No se pudo completar la operación.');
 }
 
 export default function UsuariosPage() {
@@ -67,7 +79,9 @@ export default function UsuariosPage() {
     nombre: '',
     apellido: '',
     rol: 'cajera' as UsuarioRow['rol'],
-    activo: true
+    activo: true,
+    password: '',
+    permisos: PERMISOS_POR_DEFECTO as Permisos
   });
 
   // Filtros de Fechas de Ventas
@@ -200,15 +214,13 @@ export default function UsuariosPage() {
     e.preventDefault();
     try {
       setLoading(true);
-      const payload = {
+      await llamarApiUsuarios(formData.id ? 'PATCH' : 'POST', {
+        ...formData,
         nombre: normalizeText(formData.nombre),
-        apellido: normalizeText(formData.apellido),
-        rol: formData.rol,
-        activo: formData.activo
-      };
+        apellido: normalizeText(formData.apellido)
+      });
+      setSelectedUser(null);
 
-      await (supabase.from('Usuario') as any).update(payload).eq('id', formData.id);
-      
       setIsModalOpen(false);
       fetchUsuarios();
     } catch (err: any) {
@@ -246,11 +258,12 @@ export default function UsuariosPage() {
     }
 
     if (window.confirm('¿Estás seguro de eliminar este acceso? El usuario no podrá operar en el sistema.')) {
-      const { error } = await (supabase.from('Usuario') as any).delete().eq('id', userId);
-      if (error) alert('Error: ' + error.message);
-      else {
+      try {
+        await llamarApiUsuarios('DELETE', undefined, `?id=${userId}`);
         setSelectedUser(null);
         fetchUsuarios();
+      } catch (err: any) {
+        alert(err.message);
       }
     }
   };
@@ -304,6 +317,16 @@ export default function UsuariosPage() {
             <h1 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tighter italic">Personal & Roles</h1>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mt-1 sm:mt-2 opacity-60 italic">Gestión Centralizada de Operaciones</p>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setFormData({ id: '', email: '', nombre: '', apellido: '', rol: 'cajera' as UsuarioRow['rol'], activo: true, password: '', permisos: PERMISOS_POR_DEFECTO });
+              setIsModalOpen(true);
+            }}
+            className="w-full sm:w-auto px-6 py-4 bg-blue-600 text-white rounded-2xl font-black text-sm min-h-[44px]"
+          >
+            ➕ Nueva cajera
+          </button>
         </div>
         <div className="relative">
           <span className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
@@ -373,7 +396,9 @@ export default function UsuariosPage() {
                         nombre: selectedUser.nombre || '', 
                         apellido: selectedUser.apellido || '', 
                         rol: selectedUser.rol as UsuarioRow['rol'], 
-                        activo: selectedUser.activo 
+                        activo: selectedUser.activo,
+                        password: '',
+                        permisos: ((selectedUser as any).permisos ?? PERMISOS_POR_DEFECTO) as Permisos
                       });
                       setIsModalOpen(true);
                     }}
@@ -724,7 +749,7 @@ export default function UsuariosPage() {
       {/* Modal de Usuario Premium */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-t-[2rem] sm:rounded-[3.5rem] p-8 sm:p-12 shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-t-[2rem] sm:rounded-[3.5rem] p-8 sm:p-12 max-h-[90vh] overflow-y-auto shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
             <h2 className="text-4xl font-black text-gray-900 dark:text-white mb-2 italic tracking-tighter">
               Perfil Operativo
             </h2>
@@ -743,17 +768,50 @@ export default function UsuariosPage() {
               </div>
 
               <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Identificador (Auth Email)</label>
+                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Correo para ingresar</label>
                 <input 
                   required 
-                  disabled
                   type="email" 
                   value={formData.email || ''} 
                   onChange={e => setFormData({...formData, email: e.target.value})} 
-                  className="w-full p-5 rounded-2xl border-none font-black text-blue-600 bg-gray-100 opacity-50 cursor-not-allowed"
+                  className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold"
                   placeholder="usuario@sistema.cl" 
                 />
               </div>
+
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">
+                  {formData.id ? 'Nueva contraseña (vacío = no cambiar)' : 'Contraseña (mínimo 8 caracteres)'}
+                </label>
+                <input
+                  type="text"
+                  required={!formData.id}
+                  minLength={8}
+                  autoComplete="off"
+                  value={formData.password}
+                  onChange={e => setFormData({ ...formData, password: e.target.value })}
+                  className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold"
+                />
+              </div>
+
+              {formData.rol === 'cajera' ? (
+                <fieldset className="space-y-1">
+                  <legend className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-2">Qué puede hacer</legend>
+                  {PERMISOS.map(p => (
+                    <label key={p.key} className="flex items-center gap-3 p-2 min-h-[44px] text-sm font-bold text-gray-700 dark:text-gray-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="w-5 h-5 shrink-0"
+                        checked={formData.permisos[p.key] === true}
+                        onChange={e => setFormData({ ...formData, permisos: { ...formData.permisos, [p.key]: e.target.checked } })}
+                      />
+                      {p.label}
+                    </label>
+                  ))}
+                </fieldset>
+              ) : (
+                <p className="text-sm font-bold text-gray-500 px-2">La administradora puede hacer todo.</p>
+              )}
 
               <div className="grid grid-cols-2 gap-6">
                 <div>
@@ -775,7 +833,7 @@ export default function UsuariosPage() {
               <div className="flex gap-4 pt-10">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 font-black text-gray-400 uppercase text-[10px] tracking-widest">Cancelar</button>
                 <button type="submit" disabled={loading} className="flex-[2] py-6 bg-gray-900 text-white font-black rounded-3xl shadow-2xl hover:bg-black transition-all uppercase tracking-widest text-xs active:scale-95">
-                  {loading ? 'Sincronizando...' : 'Actualizar Perfil'}
+                  {loading ? 'Guardando...' : formData.id ? 'Guardar cambios' : 'Crear cuenta'}
                 </button>
               </div>
             </form>

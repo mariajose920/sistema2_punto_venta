@@ -5,6 +5,7 @@ export const maxDuration = 60;
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import { normalizeText, formatCurrency, normalizeAmount, getProductSearchScore } from '@/lib/utils';
 import { Database } from '@/types/database.types';
 
@@ -20,6 +21,7 @@ export default function ProductosClient({
   initialCategorias: CategoriaRow[] 
 }) {
   const { role, user } = useAuth();
+  const { puede } = usePermisos();
 
   // Instrumentación de Hidratación
   const mountTime = useRef(performance.now());
@@ -373,7 +375,7 @@ export default function ProductosClient({
           const original = productos.find(p => p.id === editingId);
           if (original) {
             if (nombreNorm !== original.nombre) finalData.nombre = nombreNorm;
-            if (role === 'admin') {
+            if (puede('editar_productos')) {
               if (categoriaNorm !== original.categoria) finalData.categoria = categoriaNorm;
               if (codigoStr !== (original.codigo_barra || '')) finalData.codigo_barra = codigoStr || null;
             }
@@ -400,8 +402,12 @@ export default function ProductosClient({
             }
             ajuste = parsed;
 
+            if (ajuste > 0 && !puede('agregar_stock')) {
+              throw new Error('No tienes permiso para agregar stock.');
+            }
+
             // Si es negativo y la cajera no tiene permiso temporal, bloquear
-            if (ajuste < 0 && role === 'cajera') {
+            if (ajuste < 0 && !puede('modificar_stock')) {
               const { data: permisos } = await (supabase.from('SolicitudAjusteStock') as any)
                 .select('id')
                 .eq('cajera_id', user?.id)
@@ -583,7 +589,7 @@ export default function ProductosClient({
             </div>
           </div>
 
-          {(role === 'admin' || role === 'cajera') && (
+          {puede('editar_productos') && (
             <div className="flex w-full flex-wrap gap-2 sm:gap-3 lg:w-auto">
               <button
                 onClick={() => setIsCatManagerOpen(true)}
@@ -680,13 +686,13 @@ export default function ProductosClient({
                 <button onClick={() => openEdit(p)} className="flex-1 py-3 bg-gray-900 text-white rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-gray-800 transition-all min-h-[44px]">
                   Editar
                 </button>
-                <button 
+                {puede('eliminar_productos') && <button 
                   onClick={() => handleEliminar(p.id)} 
                   className="w-[44px] shrink-0 bg-red-50 text-red-600 rounded-xl hover:bg-red-600 hover:text-white transition-all text-lg flex items-center justify-center min-h-[44px]"
                   title="Eliminar producto"
                 >
                   🗑️
-                </button>
+                </button>}
               </div>
             </div>
           ))}
@@ -711,7 +717,7 @@ export default function ProductosClient({
                       placeholder="Escanear o digitar..."
                       value={formData.codigo_barra || ''}
                       onChange={e => setFormData({ ...formData, codigo_barra: e.target.value.replace(/\D/g, '').slice(0, 13) })}
-                      disabled={!!editingId && role !== 'admin'}
+                      disabled={!!editingId && !puede('editar_productos')}
                       onKeyDown={e => {
                         if (e.key === 'Enter') {
                           e.preventDefault();
@@ -723,7 +729,7 @@ export default function ProductosClient({
                     <button
                       type="button"
                       onClick={() => handleBarcodeSearch(formData.codigo_barra || '')}
-                      disabled={!formData.codigo_barra || isSearchingBarcode || (!!editingId && role !== 'admin')}
+                      disabled={!formData.codigo_barra || isSearchingBarcode || (!!editingId && !puede('editar_productos'))}
                       className="px-4 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-2xl font-black text-xs hover:bg-blue-100 disabled:opacity-50 transition-colors min-h-[44px]"
                       title="Buscar en base local y externa"
                     >
@@ -743,7 +749,7 @@ export default function ProductosClient({
                         required
                         value={formData.categoria || ''}
                         onChange={e => setFormData({ ...formData, categoria: e.target.value })}
-                        disabled={!!editingId && role !== 'admin'}
+                        disabled={!!editingId && !puede('editar_productos')}
                         className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold appearance-none"
                       >
                         <option value="">Seleccionar...</option>
@@ -754,7 +760,7 @@ export default function ProductosClient({
                       <button
                         type="button"
                         onClick={() => setShowNewCategoryInput(true)}
-                        disabled={!!editingId && role !== 'admin'}
+                        disabled={!!editingId && !puede('editar_productos')}
                         className="text-[10px] font-black text-blue-600 uppercase tracking-widest px-2 disabled:opacity-50"
                       >
                         + Crear nueva categoría
@@ -779,7 +785,7 @@ export default function ProductosClient({
 
                 <div className="sm:col-span-2">
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Nombre del Producto</label>
-                  <input required value={formData.nombre || ''} onChange={e => setFormData({ ...formData, nombre: e.target.value })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-base" />
+                  <input required disabled={!!editingId && !puede('editar_productos')} value={formData.nombre || ''} onChange={e => setFormData({ ...formData, nombre: e.target.value })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-base" />
                 </div>
 
                 <div>
@@ -790,6 +796,7 @@ export default function ProductosClient({
                     step="1"
                     min="0"
                     value={formData.precio_venta_publico || 0}
+                    disabled={!!editingId && !puede('editar_productos')}
                     onChange={e => {
                       e.target.value = e.target.value.replace(/^0+(?=\d)/, '');
                       const cleaned = Math.floor(Number(e.target.value) || 0);
@@ -806,6 +813,7 @@ export default function ProductosClient({
                     step="1"
                     min="0"
                     value={formData.precio_compra || 0}
+                    disabled={!!editingId && !puede('editar_productos')}
                     onChange={e => {
                       e.target.value = e.target.value.replace(/^0+(?=\d)/, '');
                       const cleaned = Math.floor(Number(e.target.value) || 0);
@@ -848,7 +856,7 @@ export default function ProductosClient({
                       </div>
                       <p className="text-[9px] font-bold text-gray-400 mt-1 px-1 italic">
                         Stock actual: <strong>{productos.find(p => p.id === editingId)?.stock_actual ?? 0}</strong>.
-                        {role === 'cajera' && ' Ajustes negativos requieren aprobación del administrador.'}
+                        {!puede('modificar_stock') && ' Ajustes negativos requieren aprobación del administrador.'}
                       </p>
                     </>
                   ) : (

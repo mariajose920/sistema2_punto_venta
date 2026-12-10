@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import AuthGuard from '@/components/AuthGuard';
 import Sidebar from '@/components/Sidebar';
 import LogoutButton from '@/components/LogoutButton';
@@ -40,6 +41,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { role, user, loading, isMounted } = useAuth();
+  const { puede, listo } = usePermisos();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -187,6 +189,15 @@ export default function DashboardLayout({
   const contextMessage = role === 'admin'
     ? 'Modo Control Total: Supervisando operaciones y finanzas.'
     : 'Modo Atención: Registrando ventas y atendiendo clientes.';
+
+  // Pantallas que requieren un permiso
+  const permisoRuta = ([
+    ['/ventas/nueva', 'vender'],
+    ['/clientes', 'clientes'],
+    ['/pedidos', 'pedidos'],
+    ['/caja', 'caja'],
+  ] as const).find(([ruta]) => pathname === ruta || pathname.startsWith(`${ruta}/`))?.[1];
+  const sinPermiso = !!permisoRuta && listo && !puede(permisoRuta);
 
   // Ítems de navegación rápida para la barra inferior mobile
   const quickNavItems = role === 'admin'
@@ -391,7 +402,9 @@ export default function DashboardLayout({
 
           {/* Área de Página — pb-20 en mobile para no quedar bajo la barra inferior */}
           <main className="w-full max-w-full p-3 sm:p-4 lg:p-8 flex-1 pb-24 lg:pb-8 overflow-x-hidden min-w-0">
-            {children}
+            {sinPermiso ? (
+              <p className="p-8 text-center font-bold text-gray-600 dark:text-gray-300">No tienes permiso para esta sección. Pídeselo a la administradora.</p>
+            ) : children}
           </main>
         </div>
 

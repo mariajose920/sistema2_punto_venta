@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import { useRouter } from 'next/navigation';
 import { normalizeText, formatCurrency, normalizeAmount, formatRUTVisual, getProductSearchScore, normalizeRUT } from '@/lib/utils';
 import { saveCliente } from '@/lib/services/clientes';
@@ -99,6 +100,7 @@ interface CartItem extends ProductoRow {
 
 export default function NuevaVentaPage() {
   const { user, role } = useAuth();
+  const { puede } = usePermisos();
   const router = useRouter();
   
   // Estados de datos
@@ -370,6 +372,10 @@ export default function NuevaVentaPage() {
 
   const handleFinalizarVenta = async () => {
     if (cart.length === 0) return;
+    if (paymentMethod === 'fiado' && !puede('fiar')) {
+      alert('No tienes permiso para vender fiado.');
+      return;
+    }
     if (paymentMethod === 'fiado' && !selectedClientId) {
       alert('Seleccione un cliente para realizar la venta al fiado.');
       return;
@@ -820,7 +826,7 @@ export default function NuevaVentaPage() {
             )}
 
             <div className="grid grid-cols-2 gap-2">
-              {['efectivo', 'transferencia', 'tarjeta', 'fiado'].map(m => (
+              {['efectivo', 'transferencia', 'tarjeta', 'fiado'].filter(m => m !== 'fiado' || puede('fiar')).map(m => (
                 <button 
                   key={m} 
                   onClick={() => setPaymentMethod(m as any)} 
