@@ -96,6 +96,12 @@ export default function ProductosClient({
     }
   }, []);
 
+  // El servidor consulta sin sesión y no puede leer el precio de compra:
+  // la lista se carga aquí con la sesión de la persona.
+  useEffect(() => {
+    void fetchData();
+  }, [fetchData]);
+
   // Se ELIMINA el useEffect vacío inicial. ¡Ya tenemos datos SSR!
   useEffect(() => {
     const hydrationTime = performance.now() - mountTime.current;
