@@ -65,7 +65,7 @@ export default function ReportesPage() {
       let dData: any[] = [];
       if (ventaIds.length > 0) {
         const { data: detData, error: detError } = await (supabase.from('DetalleVenta') as any)
-          .select('*, Producto(*)')
+          .select('*, Producto!detalleventa_id_producto_fkey(*)')
           .in('id_venta', ventaIds);
         console.log('🔍 REPORTES DIAGNÓSTICO — DetalleVenta rows:', detData?.length ?? 0, 'error:', detError?.message ?? null);
         if (detData && detData.length > 0) {
