@@ -55,6 +55,14 @@ export default function LoginPage() {
     }
   }, []);
 
+  // Si comprobar la sesión tarda más de 5 segundos, se avisa; el formulario ya está disponible.
+  const [sesionLenta, setSesionLenta] = useState(false);
+  useEffect(() => {
+    if (!authLoading) return;
+    const aviso = setTimeout(() => setSesionLenta(true), 5000);
+    return () => clearTimeout(aviso);
+  }, [authLoading]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -197,7 +205,7 @@ export default function LoginPage() {
     }
   };
 
-  if (authLoading || (user && role)) {
+  if (user && role) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-950">
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
@@ -220,6 +228,14 @@ export default function LoginPage() {
               Sistema de Punto de Venta
             </p>
           </div>
+
+          {authLoading && (
+            <p role="status" className="mb-4 text-center text-xs font-semibold text-gray-500 dark:text-gray-400">
+              {sesionLenta
+                ? 'La conexión está lenta. Puedes ingresar con tu correo y contraseña.'
+                : 'Comprobando si ya tienes una sesión abierta…'}
+            </p>
+          )}
 
           {error && (
             <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-3 sm:p-4 mb-6 rounded" role="alert">

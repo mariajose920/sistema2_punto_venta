@@ -1,9 +1,8 @@
-const CACHE_NAME = 'posmaster-v1';
+const CACHE_NAME = 'posmaster-v2';
 
 const STATIC_ASSETS = [
   '/',
   '/login',
-  '/globals.css',
 ];
 
 // Instalar service worker
@@ -55,29 +54,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Estrategia: Cache first, fallback to network
+  // Las respuestas de la API nunca se guardan
+  if (url.pathname.startsWith('/api/')) return;
+
+  const guardar = (response) => {
+    if (response && response.status === 200 && response.type === 'basic') {
+      const copia = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copia));
+    }
+    return response;
+  };
+
+  // Archivos con nombre único e íconos: primero la memoria
+  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/')) {
+    event.respondWith(
+      caches.match(event.request).then((guardada) => guardada || fetch(event.request).then(guardar))
+    );
+    return;
+  }
+
+  // Páginas y datos: primero la versión nueva; la memoria solo si no hay internet
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      if (response) {
-        return response;
-      }
-
-      return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
-        }
-
-        const responseToCache = response.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
-
-        return response;
-      });
-    }).catch(() => {
-      // Fallback offline
-      return new Response('', { status: 503 });
-    })
+    fetch(event.request)
+      .then(guardar)
+      .catch(() => caches.match(event.request).then((guardada) => guardada || new Response('', { status: 503 })))
   );
 });
 

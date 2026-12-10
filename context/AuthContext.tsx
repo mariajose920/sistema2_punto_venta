@@ -16,6 +16,19 @@ export type AuthState = {
 
 export const AuthContext = createContext<AuthState | undefined>(undefined);
 
+// El rol se recuerda en el equipo para no consultarlo en cada arranque.
+// Solo decide qué se muestra: los permisos reales los controla la base.
+const rolRecordado = (id: string): Role | null => {
+  try {
+    const r = localStorage.getItem(`rol:${id}`);
+    return r === 'admin' || r === 'cajera' ? r : null;
+  } catch { return null; }
+};
+
+const recordarRol = (id: string, rol: Role) => {
+  try { if (rol) localStorage.setItem(`rol:${id}`, rol); } catch {}
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({
     user: null,
@@ -71,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         currentUserRef.current = session.user;
 
-        let userRole = (session.user.user_metadata?.rol as Role) || null;
+        let userRole = (session.user.user_metadata?.rol as Role) || rolRecordado(session.user.id);
 
         if (!userRole) {
           try {
@@ -106,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             if (profile && profile.rol) {
               userRole = profile.rol as Role;
+              recordarRol(session.user.id, userRole);
               console.log(`[AUTH_CONTEXT][EXITO] Rol final obtenido: ${userRole}`);
             } else {
               console.warn(`[AUTH_CONTEXT][FALLO] No se encontró perfil válido ni por ID ni por Email.`);
@@ -148,7 +162,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     loadSession();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    // Actualiza por detrás el rol recordado, por si la administradora lo cambió.
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session?.user) return;
+      const { data } = await (supabase.from('Usuario') as any).select('rol').eq('id', session.user.id).maybeSingle();
+      const rol = data?.rol as Role | undefined;
+      if (!rol || !active) return;
+      recordarRol(session.user.id, rol);
+      setState(prev => (prev.user?.id === session.user.id && prev.role !== rol ? { ...prev, role: rol } : prev));
+    });
+
+    // Supabase puede quedarse bloqueado si se consulta la base dentro de este aviso:
+    // por eso el trabajo se hace fuera, con setTimeout.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => { setTimeout(async () => {
       if (!active) return;
 
       console.log('[AUTH_TRACE] onAuthStateChange event:', event, 'session:', session?.user?.id ?? null);
@@ -165,7 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         currentUserRef.current = session.user;
 
-        let userRole = (session.user.user_metadata?.rol as Role) || null;
+        let userRole = (session.user.user_metadata?.rol as Role) || rolRecordado(session.user.id);
 
         if (!userRole) {
           try {
@@ -200,6 +226,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             if (profile && profile.rol) {
               userRole = profile.rol as Role;
+              recordarRol(session.user.id, userRole);
               console.log(`[AUTH_CONTEXT_CHANGE][EXITO] Rol final obtenido: ${userRole}`);
             } else {
               console.warn(`[AUTH_CONTEXT_CHANGE][FALLO] No se encontró perfil válido ni por ID ni por Email.`);
@@ -234,7 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }));
         }
       }
-    });
+    }, 0); });
 
     return () => {
       active = false;
