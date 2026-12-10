@@ -51,7 +51,7 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/icons/icon-192x192.png" sizes="192x192" />
         <link rel="icon" href="/icons/icon-512x512.png" sizes="512x512" type="image/png" />
-        <meta name="theme-color" content="#2563eb" />
+        <meta name="theme-color" content="#2f6f4b" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

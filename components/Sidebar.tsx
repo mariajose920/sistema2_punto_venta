@@ -49,9 +49,9 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
       </div>
 
       {/* Navegación */}
-      <nav className="flex-1 overflow-y-auto py-8 px-4 space-y-8">
+      <nav className="custom-scrollbar flex-1 overflow-y-auto py-4 px-3 space-y-4">
         <div>
-          <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-4">Principal</p>
+          <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Principal</p>
           <div className="space-y-1">
             {role === 'admin' && NAV_ITEMS.admin.slice(0, 2).map(item => (
               <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
@@ -62,7 +62,7 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
           </div>
         </div>
         <div>
-          <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-4">Ventas</p>
+          <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Ventas</p>
           <div className="space-y-1">
             {role === 'admin' && NAV_ITEMS.admin.slice(6, 8).map(item => (
               <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
@@ -73,7 +73,7 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
           </div>
         </div>
         <div>
-          <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-4">Catálogos</p>
+          <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Catálogos</p>
           <div className="space-y-1">
             {NAV_ITEMS.shared.map(item => (
               <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
@@ -82,7 +82,7 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
         </div>
         {role === 'admin' && (
           <div>
-            <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-4">Gestión</p>
+            <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Gestión</p>
             <div className="space-y-1">
               {NAV_ITEMS.admin.slice(2, 6).map(item => (
                 <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
@@ -93,8 +93,8 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
       </nav>
 
       {/* Footer del Sidebar (Perfil / Logout) */}
-      <div className="p-4 bg-gray-50/50 dark:bg-gray-800/20 m-4 rounded-2xl border border-gray-100 dark:border-gray-800">
-        <div className="flex items-center gap-3 mb-4 px-2">
+      <div className="p-3 border-t border-gray-100 dark:border-gray-800">
+        <div className="flex items-center gap-3 mb-2 px-2">
           <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 font-bold">
             {user?.email?.charAt(0).toUpperCase()}
           </div>
@@ -113,7 +113,7 @@ function SidebarNavLink({ item, active }: { item: any; active: boolean }) {
   return (
     <Link
       href={item.href}
-      className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-bold text-sm group ${
+      className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-200 font-bold text-sm group ${
         active
           ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none'
           : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-800/50'

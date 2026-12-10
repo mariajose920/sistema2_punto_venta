@@ -301,7 +301,7 @@ export default function UsuariosPage() {
         return { bg: 'bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-900', icon: '📦' };
       case 'activacion':
       case 'desactivacion':
-        return { bg: 'bg-slate-50 dark:bg-slate-950/30 text-slate-700 dark:text-slate-400 border border-slate-200 dark:border-slate-900', icon: '🔒' };
+        return { bg: 'bg-slate-50 dark:bg-slate-950/30 text-slate-700 dark:text-gray-500 border border-slate-200 dark:border-slate-900', icon: '🔒' };
       default:
         return { bg: 'bg-gray-50 dark:bg-gray-950/30 text-gray-700 dark:text-gray-400 border border-gray-200 dark:border-gray-900', icon: '⚙️' };
     }
@@ -314,7 +314,7 @@ export default function UsuariosPage() {
       <div className="bg-white dark:bg-gray-800 p-4 sm:p-10 rounded-[2rem] sm:rounded-[3rem] shadow-sm border border-gray-100 dark:border-gray-700 space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tighter italic">Personal & Roles</h1>
+            <h1 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-gray-900 tracking-tighter italic">Personal & Roles</h1>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mt-1 sm:mt-2 opacity-60 italic">Gestión Centralizada de Operaciones</p>
           </div>
           <button
@@ -359,7 +359,7 @@ export default function UsuariosPage() {
                     {u.email.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-black text-gray-900 dark:text-white text-sm uppercase italic truncate">{u.nombre ? `${u.nombre} ${u.apellido || ''}` : u.email.split('@')[0]}</p>
+                    <p className="font-black text-gray-900 dark:text-gray-900 text-sm uppercase italic truncate">{u.nombre ? `${u.nombre} ${u.apellido || ''}` : u.email.split('@')[0]}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <span className={`text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${u.rol === 'admin' ? 'bg-indigo-50 text-indigo-600' : 'bg-emerald-50 text-emerald-600'}`}>{u.rol}</span>
                       {!u.activo && <span className="text-[8px] font-black uppercase tracking-widest px-2 py-0.5 bg-red-50 text-red-600 rounded-full">Inactivo</span>}
@@ -383,7 +383,7 @@ export default function UsuariosPage() {
                     {selectedUser.email.charAt(0).toUpperCase()}
                   </div>
                   <div className="text-center sm:text-left">
-                    <h3 className="text-xl sm:text-3xl font-black text-gray-900 dark:text-white uppercase italic tracking-tighter">{selectedUser.nombre ? `${selectedUser.nombre} ${selectedUser.apellido || ''}` : 'Usuario Genérico'}</h3>
+                    <h3 className="text-xl sm:text-3xl font-black text-gray-900 dark:text-gray-900 uppercase italic tracking-tighter">{selectedUser.nombre ? `${selectedUser.nombre} ${selectedUser.apellido || ''}` : 'Usuario Genérico'}</h3>
                     <p className="text-xs sm:text-sm text-gray-400 font-bold uppercase tracking-[0.2em] mt-1">{selectedUser.email} • <span className="text-blue-600">{selectedUser.rol.toUpperCase()}</span></p>
                   </div>
                 </div>
@@ -437,13 +437,13 @@ export default function UsuariosPage() {
               <div className="flex border-b border-gray-200 dark:border-gray-700 mb-8">
                 <button
                   onClick={() => setActiveTab('metrics')}
-                  className={`flex-1 py-4 font-black text-xs uppercase tracking-widest transition-all border-b-4 ${activeTab === 'metrics' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white'}`}
+                  className={`flex-1 py-4 font-black text-xs uppercase tracking-widest transition-all border-b-4 ${activeTab === 'metrics' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-900'}`}
                 >
                   📈 Ventas & Estadísticas
                 </button>
                 <button
                   onClick={() => setActiveTab('audit')}
-                  className={`flex-1 py-4 font-black text-xs uppercase tracking-widest transition-all border-b-4 ${activeTab === 'audit' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white'}`}
+                  className={`flex-1 py-4 font-black text-xs uppercase tracking-widest transition-all border-b-4 ${activeTab === 'audit' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-900'}`}
                 >
                   📜 Historial de Actividad
                 </button>
@@ -464,14 +464,14 @@ export default function UsuariosPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <StatCard title="Ventas Totales" value={formatCurrency(metrics?.totalVentas || 0)} icon="💰" color="text-gray-900 dark:text-white" />
+                    <StatCard title="Ventas Totales" value={formatCurrency(metrics?.totalVentas || 0)} icon="💰" color="text-gray-900 dark:text-gray-900" />
                     <StatCard title="Total Tickets" value={`${metrics?.cantidadVentas || 0} U.`} icon="🧾" color="text-blue-600" />
                     <StatCard title="Ticket Promedio" value={formatCurrency(metrics?.ticketPromedio || 0)} icon="📊" color="text-emerald-600" />
                   </div>
 
                   <div className="bg-white dark:bg-gray-800 rounded-[3rem] border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
                     <div className="p-8 border-b border-gray-50 dark:border-gray-700 bg-gray-50/20 dark:bg-gray-900/10 flex justify-between items-center">
-                      <h3 className="text-[10px] font-black text-gray-900 dark:text-white uppercase tracking-widest">Auditoría de Ventas</h3>
+                      <h3 className="text-[10px] font-black text-gray-900 dark:text-gray-900 uppercase tracking-widest">Auditoría de Ventas</h3>
                       <span className="text-[9px] font-black text-gray-400 uppercase opacity-50">Cajero ID: {selectedUser.id.slice(0,8)}</span>
                     </div>
                     <div className="max-h-[500px] overflow-auto custom-scrollbar">
@@ -490,7 +490,7 @@ export default function UsuariosPage() {
                           ) : historial.map(v => (
                             <tr key={v.id_venta} className="hover:bg-gray-50/50 dark:hover:bg-gray-700/20 transition-colors">
                               <td className="px-10 py-6">
-                                <p className="font-black text-gray-900 dark:text-white text-sm">{new Date(v.fecha_venta).toLocaleDateString()}</p>
+                                <p className="font-black text-gray-900 dark:text-gray-900 text-sm">{new Date(v.fecha_venta).toLocaleDateString()}</p>
                                 <p className="text-[9px] text-gray-400 font-black uppercase mt-1 tracking-widest">{new Date(v.fecha_venta).toLocaleTimeString()}</p>
                               </td>
                               <td className="px-10 py-6">
@@ -498,7 +498,7 @@ export default function UsuariosPage() {
                                   {v.forma_pago}
                                 </span>
                               </td>
-                              <td className="px-10 py-6 text-right font-black text-gray-900 dark:text-white text-xl tracking-tighter">
+                              <td className="px-10 py-6 text-right font-black text-gray-900 dark:text-gray-900 text-xl tracking-tighter">
                                 {formatCurrency(v.total_venta)}
                               </td>
                             </tr>
@@ -513,7 +513,7 @@ export default function UsuariosPage() {
                           <div key={v.id_venta} className="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 space-y-2">
                             <div className="flex justify-between items-center">
                               <div>
-                                <p className="font-black text-gray-900 dark:text-white text-sm">{new Date(v.fecha_venta).toLocaleDateString()}</p>
+                                <p className="font-black text-gray-900 dark:text-gray-900 text-sm">{new Date(v.fecha_venta).toLocaleDateString()}</p>
                                 <p className="text-[9px] text-gray-400 font-black uppercase tracking-widest">{new Date(v.fecha_venta).toLocaleTimeString()}</p>
                               </div>
                               <span className={`px-3 py-1 rounded-xl text-[8px] font-black uppercase tracking-widest ${v.forma_pago === 'efectivo' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'}`}>
@@ -522,7 +522,7 @@ export default function UsuariosPage() {
                             </div>
                             <div className="flex justify-between items-center pt-2 border-t border-gray-200 dark:border-gray-700">
                               <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Total</span>
-                              <span className="font-black text-gray-900 dark:text-white text-lg tracking-tighter">{formatCurrency(v.total_venta)}</span>
+                              <span className="font-black text-gray-900 dark:text-gray-900 text-lg tracking-tighter">{formatCurrency(v.total_venta)}</span>
                             </div>
                           </div>
                         ))}
@@ -661,7 +661,7 @@ export default function UsuariosPage() {
                                   </span>
                                 </div>
 
-                                <h4 className="font-bold text-gray-900 dark:text-white text-xs sm:text-sm">
+                                <h4 className="font-bold text-gray-900 dark:text-gray-900 text-xs sm:text-sm">
                                   {log.descripcion}
                                 </h4>
 
@@ -750,7 +750,7 @@ export default function UsuariosPage() {
       {isModalOpen && (
         <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md">
           <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-t-[2rem] sm:rounded-[3.5rem] p-8 sm:p-12 max-h-[90vh] overflow-y-auto shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
-            <h2 className="text-4xl font-black text-gray-900 dark:text-white mb-2 italic tracking-tighter">
+            <h2 className="text-4xl font-black text-gray-900 dark:text-gray-900 mb-2 italic tracking-tighter">
               Perfil Operativo
             </h2>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mb-10">Configuración de Acceso</p>
@@ -858,7 +858,7 @@ function StatCard({ title, value, icon, color }: StatCardProps) {
         <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{title}</p>
         <div className="w-10 h-10 bg-gray-50 dark:bg-gray-900 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform shrink-0">{icon}</div>
       </div>
-      <p className={`text-2xl sm:text-3xl font-black ${color || 'text-gray-900 dark:text-white'} tracking-tighter relative z-10 break-all`}>{value}</p>
+      <p className={`text-2xl sm:text-3xl font-black ${color || 'text-gray-900 dark:text-gray-900'} tracking-tighter relative z-10 break-all`}>{value}</p>
       <div className="absolute -right-4 -bottom-4 text-7xl opacity-5 group-hover:opacity-10 transition-opacity grayscale">{icon}</div>
     </div>
   );
