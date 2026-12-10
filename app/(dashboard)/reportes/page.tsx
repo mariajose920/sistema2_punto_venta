@@ -320,15 +320,31 @@ export default function ReportesPage() {
           </div>
 
           <div className="mt-6 sm:mt-8">
-             <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3 sm:mb-4">Alertas de Inventario</h4>
-             <div className="flex gap-3 sm:gap-4">
-                <div className="flex-1 p-3 sm:p-4 bg-amber-50 dark:bg-amber-900/10 rounded-xl border border-amber-100 dark:border-amber-900/30">
-                  <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest">{stats?.stockBajo.length || 0} Stock Bajo</p>
+            <h4 className="text-xs font-bold text-gray-500 mb-3">Alertas de inventario</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {[
+                { titulo: 'Sin stock', lista: stats?.sinStock || [], caja: 'bg-red-50 border-red-200', texto: 'text-red-700' },
+                { titulo: 'Stock bajo', lista: stats?.stockBajo || [], caja: 'bg-amber-50 border-amber-200', texto: 'text-amber-700' },
+              ].map(grupo => (
+                <div key={grupo.titulo} className={`min-w-0 rounded-xl border p-3 ${grupo.caja}`}>
+                  <p className={`text-sm font-bold mb-2 ${grupo.texto}`}>{grupo.titulo}: {grupo.lista.length}</p>
+                  {grupo.lista.length === 0 ? (
+                    <p className="text-sm text-gray-500">No hay productos.</p>
+                  ) : (
+                    <ul className="max-h-72 overflow-y-auto custom-scrollbar rounded-lg bg-white divide-y divide-gray-100">
+                      {[...grupo.lista]
+                        .sort((x, y) => (x.stock_actual || 0) - (y.stock_actual || 0) || String(x.nombre).localeCompare(String(y.nombre)))
+                        .map(p => (
+                          <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                            <span className="min-w-0 text-gray-900">{p.nombre}</span>
+                            <span className={`shrink-0 font-bold whitespace-nowrap ${grupo.texto}`}>{p.stock_actual ?? 0} un.</span>
+                          </li>
+                        ))}
+                    </ul>
+                  )}
                 </div>
-                <div className="flex-1 p-3 sm:p-4 bg-red-50 dark:bg-red-900/10 rounded-xl border border-red-100 dark:border-red-900/30">
-                  <p className="text-[10px] font-black text-red-600 uppercase tracking-widest">{stats?.sinStock.length || 0} Sin Stock</p>
-                </div>
-             </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
