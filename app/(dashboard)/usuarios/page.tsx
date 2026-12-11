@@ -359,7 +359,7 @@ export default function UsuariosPage() {
                     {u.email.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-black text-gray-900 dark:text-gray-900 text-sm uppercase italic truncate">{u.nombre ? `${u.nombre} ${u.apellido || ''}` : u.email.split('@')[0]}</p>
+                    <p className="font-black text-gray-900 dark:text-gray-900 text-sm uppercase italic break-words">{u.nombre ? `${u.nombre} ${u.apellido || ''}` : u.email.split('@')[0]}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <span className={`text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${u.rol === 'admin' ? 'bg-indigo-50 text-indigo-600' : 'bg-emerald-50 text-emerald-600'}`}>{u.rol}</span>
                       {!u.activo && <span className="text-[8px] font-black uppercase tracking-widest px-2 py-0.5 bg-red-50 text-red-600 rounded-full">Inactivo</span>}

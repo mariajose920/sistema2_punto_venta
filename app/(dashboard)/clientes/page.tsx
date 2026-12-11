@@ -403,7 +403,7 @@ export default function ClientesPage() {
             <div key={c.id} className="bg-white dark:bg-gray-800 p-5 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-gray-100 dark:border-gray-700 shadow-sm group hover:shadow-2xl hover:-translate-y-2 transition-all">
               <div className="flex justify-between items-start mb-8">
                 <div>
-                  <h3 className="text-2xl font-black text-gray-900 dark:text-white uppercase italic truncate max-w-[200px]">{c.nombre}</h3>
+                  <h3 className="text-2xl font-black text-gray-900 dark:text-white uppercase italic break-words">{c.nombre}</h3>
                   <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{c.rut || 'RUT NO REGISTRADO'}</p>
                 </div>
                 <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-white shadow-2xl text-xl ${c.saldo_deudado > 0 ? 'bg-red-500' : 'bg-emerald-500'}`}>
@@ -598,7 +598,7 @@ export default function ClientesPage() {
             <div className="flex justify-between items-start mb-6 sm:mb-8">
               <div className="min-w-0 flex-1 mr-4">
                 <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tighter italic">Historial de Cuenta</h2>
-                <p className="text-gray-400 font-black uppercase text-[10px] tracking-[0.3em] mt-1 truncate">{selectedCliente.nombre} • RUT {selectedCliente.rut}</p>
+                <p className="text-gray-400 font-black uppercase text-[10px] tracking-[0.3em] mt-1 break-words">{selectedCliente.nombre} • RUT {selectedCliente.rut}</p>
               </div>
               <button onClick={() => setIsStatementOpen(false)} className="w-10 h-10 sm:w-14 sm:h-14 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center text-2xl sm:text-3xl hover:rotate-90 transition-transform shrink-0">✕</button>
             </div>
@@ -686,7 +686,7 @@ export default function ClientesPage() {
                           <div key={i} className="flex justify-between text-xs sm:text-sm items-center bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-[1rem] border border-gray-100 dark:border-gray-700">
                             <span className="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-3">
                               <span className="bg-gray-100 dark:bg-gray-700 text-[10px] font-black text-gray-500 px-2 py-1 rounded-lg shrink-0 w-8 text-center">{d.cantidad}x</span>
-                              <span className="truncate max-w-[150px] sm:max-w-xs block">{d.Producto?.nombre || (d as any).descripcion_personalizada || 'Producto sin nombre'}</span>
+                              <span className="break-words max-w-[150px] sm:max-w-xs block">{d.Producto?.nombre || (d as any).descripcion_personalizada || 'Producto sin nombre'}</span>
                             </span>
                             <span className="font-black text-gray-900 dark:text-white shrink-0">{formatCurrency(d.subtotal)}</span>
                           </div>

@@ -185,7 +185,9 @@ textarea {
 [class*="shadow-blue-"] { box-shadow: none; }
 
 /* Textos dentro de sus recuadros */
-button, a, p, h1, h2, h3, li { overflow-wrap: anywhere; }
+/* Las palabras largas se parten solo si no caben; nunca se achican las cajas a una letra de ancho */
+p, h1, h2, h3, h4, li, a, label { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+button { overflow-wrap: normal; word-break: normal; }
 span.rounded-full { white-space: nowrap; }
 th, td { overflow-wrap: normal; }
 th.px-8, td.px-8 { padding-left: 0.875rem; padding-right: 0.875rem; }

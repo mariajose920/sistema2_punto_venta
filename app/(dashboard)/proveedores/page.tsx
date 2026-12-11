@@ -246,7 +246,7 @@ export default function ProveedoresPage() {
           <div key={p.id_proveedor} className="bg-white dark:bg-gray-800 p-8 rounded-[2rem] border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all group">
             <div className="flex justify-between items-start mb-6">
               <div className="min-w-0">
-                <h2 className="text-xl font-black text-gray-900 dark:text-white truncate uppercase">{p.nombre_empresa}</h2>
+                <h2 className="text-xl font-black text-gray-900 dark:text-white break-words uppercase">{p.nombre_empresa}</h2>
                 <p className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mt-1">{p.rut_empresa || 'Sin Identificación'}</p>
               </div>
               <div className="flex gap-2 shrink-0">
@@ -263,11 +263,11 @@ export default function ProveedoresPage() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-lg">✉️</span>
-                <p className="text-sm font-bold text-gray-700 dark:text-gray-300 truncate lowercase">{p.correo_}</p>
+                <p className="text-sm font-bold text-gray-700 dark:text-gray-300 break-words lowercase">{p.correo_}</p>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-lg">📍</span>
-                <p className="text-xs text-gray-400 font-medium truncate uppercase">{p.direccion}</p>
+                <p className="text-xs text-gray-400 font-medium break-words uppercase">{p.direccion}</p>
               </div>
             </div>
           </div>

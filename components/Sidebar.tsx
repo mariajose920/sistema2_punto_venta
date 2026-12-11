@@ -36,9 +36,9 @@ interface SidebarProps {
 
 export default function Sidebar({ role, user, pathname }: SidebarProps) {
   return (
-    <aside className="fixed inset-y-0 left-0 w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 hidden lg:flex flex-col z-30">
+    <aside className="fixed inset-y-0 left-0 w-60 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 hidden lg:flex flex-col z-30">
       {/* Logo / Marca */}
-      <div className="h-20 flex items-center px-8 border-b border-gray-100 dark:border-gray-800">
+      <div className="h-16 flex items-center px-5 border-b border-gray-100 dark:border-gray-800">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-xl group-hover:rotate-6 transition-transform shadow-lg shadow-blue-200 dark:shadow-none">
             B
@@ -100,7 +100,7 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
             {user?.email?.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{user?.email}</p>
+            <p className="text-sm font-bold text-gray-900 dark:text-white break-all">{user?.email}</p>
             <p className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">{role}</p>
           </div>
         </div>

@@ -304,17 +304,17 @@ export default function ReportesPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             <div className="p-4 sm:p-6 bg-blue-50 dark:bg-blue-900/10 rounded-2xl border border-blue-100 dark:border-blue-900/30">
               <p className="text-[9px] font-black text-blue-600 uppercase tracking-widest mb-2">Más Vendido (Cantidad)</p>
-              <p className="text-lg font-black text-gray-900 dark:text-white uppercase truncate">{stats?.masVendido?.nombre || 'N/A'}</p>
+              <p className="text-lg font-black text-gray-900 dark:text-white uppercase break-words">{stats?.masVendido?.nombre || 'N/A'}</p>
               <p className="text-2xl font-black text-blue-600 mt-1">{stats?.masVendido?.cant || 0} <span className="text-[10px] uppercase opacity-50">Unidades</span></p>
             </div>
             <div className="p-6 bg-emerald-50 dark:bg-emerald-900/10 rounded-2xl border border-emerald-100 dark:border-emerald-900/30">
               <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mb-2">Mayor Utilidad</p>
-              <p className="text-lg font-black text-gray-900 dark:text-white uppercase truncate">{stats?.mayorGanancia?.nombre || 'N/A'}</p>
+              <p className="text-lg font-black text-gray-900 dark:text-white uppercase break-words">{stats?.mayorGanancia?.nombre || 'N/A'}</p>
               <p className="text-2xl font-black text-emerald-600 mt-1">{formatCurrency(stats?.mayorGanancia?.ganancia || 0)} <span className="text-[10px] uppercase opacity-50">Ganancia Neta</span></p>
             </div>
             <div className="p-6 bg-rose-50 dark:bg-rose-900/10 rounded-2xl border border-rose-100 dark:border-rose-900/30">
               <p className="text-[9px] font-black text-rose-600 uppercase tracking-widest mb-2">Menor Utilidad</p>
-              <p className="text-lg font-black text-gray-900 dark:text-white uppercase truncate">{stats?.menorGanancia?.nombre || 'N/A'}</p>
+              <p className="text-lg font-black text-gray-900 dark:text-white uppercase break-words">{stats?.menorGanancia?.nombre || 'N/A'}</p>
               <p className="text-2xl font-black text-rose-600 mt-1">{formatCurrency(stats?.menorGanancia?.ganancia || 0)} <span className="text-[10px] uppercase opacity-50">Ganancia Neta</span></p>
             </div>
           </div>
@@ -400,7 +400,7 @@ export default function ReportesPage() {
                   {c.nombre.charAt(0)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-black text-gray-900 dark:text-white uppercase text-sm italic truncate">{c.nombre}</p>
+                  <p className="font-black text-gray-900 dark:text-white uppercase text-sm italic break-words">{c.nombre}</p>
                   <p className="text-[10px] font-bold text-gray-500">{c.cant} Ventas</p>
                 </div>
                 <p className="font-black text-gray-900 dark:text-white text-lg tracking-tighter">{formatCurrency(c.monto)}</p>

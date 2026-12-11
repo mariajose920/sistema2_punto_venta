@@ -290,7 +290,7 @@ export default function DashboardLayout({
                 {user?.email?.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{user?.email}</p>
+                <p className="text-sm font-bold text-gray-900 dark:text-white break-all">{user?.email}</p>
                 <p className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">{role}</p>
               </div>
             </div>
@@ -302,10 +302,10 @@ export default function DashboardLayout({
         <Sidebar role={role} user={user} pathname={pathname} />
 
         {/* Contenido Principal */}
-        <div className="lg:ml-72 flex-1 flex flex-col min-h-screen min-w-0">
+        <div className="lg:ml-60 flex-1 flex flex-col min-h-screen min-w-0">
 
           {/* Header Superior */}
-          <header className="min-h-[4rem] lg:h-20 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 sticky top-0 z-20 px-3 sm:px-4 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 overflow-x-hidden">
+          <header className="min-h-[3.5rem] lg:h-16 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 sticky top-0 z-20 px-3 sm:px-4 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 overflow-x-hidden">
             <div className="flex items-center gap-2 lg:gap-4 min-w-0">
               {/* Botón hamburguesa — solo mobile */}
               <button
@@ -402,7 +402,7 @@ export default function DashboardLayout({
           )}
 
           {/* Área de Página — pb-20 en mobile para no quedar bajo la barra inferior */}
-          <main className="w-full max-w-full p-3 sm:p-4 lg:p-8 flex-1 pb-24 lg:pb-8 overflow-x-hidden min-w-0">
+          <main className="w-full max-w-full p-3 sm:p-4 lg:p-6 flex-1 pb-24 lg:pb-8 overflow-x-hidden min-w-0">
             {sinPermiso ? (
               <p className="p-8 text-center font-bold text-gray-600 dark:text-gray-300">No tienes permiso para esta sección. Pídeselo a la administradora.</p>
             ) : children}

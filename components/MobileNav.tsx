@@ -73,7 +73,7 @@ export default function MobileNav({ role, user, pathname }: MobileNavProps) {
                 {user?.email?.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{user?.email}</p>
+                <p className="text-sm font-bold text-gray-900 dark:text-white break-all">{user?.email}</p>
                 <p className="text-xs font-bold text-blue-600 uppercase tracking-wider">{role}</p>
               </div>
             </div>

@@ -366,8 +366,8 @@ export default function NuevaCompraPage() {
               <div key={item.id} className="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-5 border border-gray-200 dark:border-gray-700 space-y-3">
                 <div className="flex justify-between items-start">
                   <div className="min-w-0 flex-1">
-                    <p className="font-black text-gray-900 dark:text-white uppercase italic text-sm truncate">{item.nombre}</p>
-                    <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest truncate">{item.codigo_barra}</p>
+                    <p className="font-black text-gray-900 dark:text-white uppercase italic text-sm break-words">{item.nombre}</p>
+                    <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest break-words">{item.codigo_barra}</p>
                   </div>
                   <button onClick={() => setCart(cart.filter(i => i.id !== item.id))} className="text-red-400 hover:text-red-600 p-2 shrink-0">✕</button>
                 </div>

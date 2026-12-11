@@ -566,7 +566,7 @@ export default function NuevaVentaPage() {
                       className="w-full p-6 text-left hover:bg-gray-50 dark:hover:bg-gray-900/50 flex justify-between items-center border-b border-gray-50 dark:border-gray-700 last:border-0 transition-colors"
                     >
                       <div className="min-w-0">
-                        <p className="font-black text-gray-900 dark:text-white text-lg uppercase italic truncate">{p.nombre}</p>
+                        <p className="font-black text-gray-900 dark:text-white text-lg uppercase italic break-words">{p.nombre}</p>
                         <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest">Stock Disponible: {p.stock_actual}</p>
                       </div>
                       <div className="text-right ml-4">
@@ -700,7 +700,7 @@ export default function NuevaVentaPage() {
                           className="w-full p-4 text-left hover:bg-blue-50 dark:hover:bg-blue-900/20 border-b last:border-0 border-gray-50 dark:border-gray-700 transition-colors"
                         >
                           <div className="flex justify-between items-center">
-                            <span className="font-bold text-sm text-gray-900 dark:text-white truncate">
+                            <span className="font-bold text-sm text-gray-900 dark:text-white break-words">
                               {c.nombre} {c.rut && <span className="text-gray-400 font-normal text-xs ml-1">({formatRUTVisual(c.rut)})</span>}
                             </span>
                             {(c.saldo_favor || 0) > 0 && <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 rounded-lg">Saldo: ${ (c.saldo_favor || 0).toLocaleString() }</span>}
