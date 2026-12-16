@@ -232,6 +232,36 @@ export default function UsuariosPage() {
     }
   };
 
+  const [guardandoCuenta, setGuardandoCuenta] = useState(false);
+  const [claveNueva, setClaveNueva] = useState<{ id: string; valor: string } | null>(null);
+
+  // Guarda un cambio puntual (un permiso o la contraseña) sin abrir el formulario.
+  const actualizarCuenta = async (user: UsuarioRow, cambios: { permisos?: Permisos; password?: string }) => {
+    setGuardandoCuenta(true);
+    try {
+      const permisos = cambios.permisos ?? (user as any).permisos ?? PERMISOS_POR_DEFECTO;
+      await llamarApiUsuarios('PATCH', { ...user, permisos, password: cambios.password ?? '' });
+      const nuevo = { ...user, permisos } as UsuarioRow;
+      setSelectedUser(actual => (actual?.id === user.id ? nuevo : actual));
+      setUsuarios(lista => lista.map(u => (u.id === user.id ? nuevo : u)));
+      return true;
+    } catch (err: any) {
+      alert('No se pudo guardar el cambio: ' + err.message);
+      return false;
+    } finally {
+      setGuardandoCuenta(false);
+    }
+  };
+
+  const guardarClave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedUser || !claveNueva) return;
+    if (await actualizarCuenta(selectedUser, { password: claveNueva.valor })) {
+      setClaveNueva(null);
+      alert('Contraseña cambiada.');
+    }
+  };
+
   const handleToggleStatus = async (user: UsuarioRow) => {
     if (user.id === currentUser?.id) {
       alert('No puedes deshabilitar tu propia cuenta.');
@@ -325,7 +355,7 @@ export default function UsuariosPage() {
             }}
             className="w-full sm:w-auto px-6 py-4 bg-blue-600 text-white rounded-2xl font-black text-sm min-h-[44px]"
           >
-            ➕ Nueva cajera
+            ➕ Nueva cuenta
           </button>
         </div>
         <div className="relative">
@@ -406,6 +436,12 @@ export default function UsuariosPage() {
                   >
                     ✏️ Editar
                   </button>
+                  <button
+                    onClick={() => setClaveNueva({ id: selectedUser.id, valor: '' })}
+                    className="px-6 py-4 bg-blue-50 text-blue-700 rounded-2xl font-black text-[10px] uppercase tracking-widest"
+                  >
+                    🔑 Cambiar contraseña
+                  </button>
                   <button 
                     onClick={() => handleToggleStatus(selectedUser)}
                     className={`px-6 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all shadow-sm ${selectedUser.activo ? 'bg-amber-50 text-amber-600 hover:bg-amber-600 hover:text-white' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white'}`}
@@ -419,6 +455,53 @@ export default function UsuariosPage() {
                     🗑️ Eliminar
                   </button>
                 </div>
+              </div>
+
+              {claveNueva?.id === selectedUser.id && (
+                <form onSubmit={guardarClave} className="mt-4 bg-white p-4 sm:p-6 rounded-2xl border border-blue-200 flex flex-col sm:flex-row gap-3">
+                  <input
+                    autoFocus
+                    required
+                    type="text"
+                    minLength={8}
+                    autoComplete="off"
+                    placeholder="Contraseña nueva (mínimo 8 caracteres)"
+                    value={claveNueva.valor}
+                    onChange={e => setClaveNueva({ id: selectedUser.id, valor: e.target.value })}
+                    className="min-w-0 flex-1 p-3 rounded-xl border border-gray-300 text-gray-900"
+                  />
+                  <button disabled={guardandoCuenta} className="px-5 py-3 rounded-xl bg-blue-600 text-white font-bold disabled:opacity-50">Guardar</button>
+                  <button type="button" onClick={() => setClaveNueva(null)} className="px-5 py-3 rounded-xl text-gray-600 font-bold">Cancelar</button>
+                </form>
+              )}
+
+              {/* Permisos */}
+              <div className="my-6 bg-white p-4 sm:p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+                <h4 className="text-lg font-bold text-gray-900">Permisos</h4>
+                {selectedUser.rol === 'admin' ? (
+                  <p className="text-sm text-gray-600 mt-1">La administradora puede hacer todo. Para limitarla, edita la cuenta y cámbiala a cajera.</p>
+                ) : (
+                  <>
+                    <p className="text-sm text-gray-600 mt-1 mb-3">Cada cambio se guarda al momento. La cajera lo ve al recargar la página.</p>
+                    <div className="grid sm:grid-cols-2 gap-2">
+                      {PERMISOS.map(p => {
+                        const actuales: Permisos = (selectedUser as any).permisos ?? PERMISOS_POR_DEFECTO;
+                        return (
+                          <label key={p.key} className="flex items-center gap-3 p-3 min-h-[44px] rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              className="w-5 h-5 shrink-0"
+                              disabled={guardandoCuenta}
+                              checked={actuales[p.key] === true}
+                              onChange={e => actualizarCuenta(selectedUser, { permisos: { ...actuales, [p.key]: e.target.checked } })}
+                            />
+                            {p.label}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Nota Interna */}
@@ -751,11 +834,19 @@ export default function UsuariosPage() {
         <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md">
           <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-t-[2rem] sm:rounded-[3.5rem] p-8 sm:p-12 max-h-[90vh] overflow-y-auto shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
             <h2 className="text-4xl font-black text-gray-900 dark:text-gray-900 mb-2 italic tracking-tighter">
-              Perfil Operativo
+              {formData.id ? 'Editar cuenta' : 'Nueva cuenta'}
             </h2>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mb-10">Configuración de Acceso</p>
 
             <form onSubmit={handleSaveUser} className="space-y-6">
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Tipo de cuenta</label>
+                  <select value={formData.rol} onChange={e => setFormData({...formData, rol: e.target.value as UsuarioRow['rol']})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
+                    <option value="cajera">Cajera</option>
+                    <option value="admin">Administradora</option>
+                  </select>
+                </div>
+
               <div className="grid grid-cols-2 gap-6">
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Nombre</label>
@@ -814,13 +905,6 @@ export default function UsuariosPage() {
               )}
 
               <div className="grid grid-cols-2 gap-6">
-                <div>
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Rango Operativo</label>
-                  <select value={formData.rol} onChange={e => setFormData({...formData, rol: e.target.value as UsuarioRow['rol']})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
-                    <option value="cajera">Cajero/a</option>
-                    <option value="admin">Administrador</option>
-                  </select>
-                </div>
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Vigencia</label>
                   <select value={formData.activo ? 'true' : 'false'} onChange={e => setFormData({...formData, activo: e.target.value === 'true'})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
