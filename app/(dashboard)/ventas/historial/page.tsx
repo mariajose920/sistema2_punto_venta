@@ -57,8 +57,9 @@ export default function HistorialVentasPage() {
 
   const fetchVentas = useCallback(async () => {
     try {
+      if (!user?.id || !role) return;
       setLoading(true);
-      const { data, error } = await (supabase as any)
+      let consulta = (supabase as any)
         .from('Venta')
         .select(`
           *,
@@ -66,6 +67,9 @@ export default function HistorialVentasPage() {
           usuario:Usuario!Venta_id_usuario_cajera_fkey(nombre)
         `)
         .order('fecha_venta', { ascending: false });
+      // Cada cajera ve solo sus ventas; la administradora, todas.
+      if (role !== 'admin') consulta = consulta.eq('id_usuario_cajera', user.id);
+      const { data, error } = await consulta;
 
       if (error) throw error;
       setVentas(data || []);
@@ -74,7 +78,7 @@ export default function HistorialVentasPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id, role]);
 
   useEffect(() => {
     fetchVentas();
