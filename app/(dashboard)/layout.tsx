@@ -1,5 +1,6 @@
 "use client";
 
+import { puedeAbrir } from '@/lib/permisos';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
@@ -193,13 +194,10 @@ export default function DashboardLayout({
     : 'Modo Atención: Registrando ventas y atendiendo clientes.';
 
   // Pantallas que requieren un permiso
-  const permisoRuta = ([
-    ['/ventas/nueva', 'vender'],
-    ['/clientes', 'clientes'],
-    ['/pedidos', 'pedidos'],
-    ['/caja', 'caja'],
-  ] as const).find(([ruta]) => pathname === ruta || pathname.startsWith(`${ruta}/`))?.[1];
-  const sinPermiso = !!permisoRuta && listo && !puede(permisoRuta);
+  const ver = (ruta: string) => listo && puedeAbrir(ruta, role, puede);
+  // A una cajera no se le muestra nada hasta conocer sus permisos.
+  const cargandoPermisos = role === 'cajera' && !listo;
+  const sinPermiso = role === 'cajera' && listo && !puedeAbrir(pathname, role, puede);
 
   // Ítems de navegación rápida para la barra inferior mobile
   const quickNavItems = role === 'admin'
@@ -248,7 +246,7 @@ export default function DashboardLayout({
                 {role === 'admin' && NAV_ITEMS.admin.slice(0, 2).map(item => (
                   <NavLink key={item.href} item={item} active={pathname === item.href} onNavigate={() => setMobileOpen(false)} />
                 ))}
-                {role === 'cajera' && NAV_ITEMS.cajera.slice(0, 2).map(item => (
+                {role === 'cajera' && NAV_ITEMS.cajera.slice(0, 2).filter(i => ver(i.href)).map(item => (
                   <NavLink key={item.href} item={item} active={pathname === item.href} onNavigate={() => setMobileOpen(false)} />
                 ))}
               </div>
@@ -259,7 +257,7 @@ export default function DashboardLayout({
                 {role === 'admin' && NAV_ITEMS.admin.slice(8, 10).map(item => (
                   <NavLink key={item.href} item={item} active={pathname === item.href} onNavigate={() => setMobileOpen(false)} />
                 ))}
-                {role === 'cajera' && NAV_ITEMS.cajera.slice(2).map(item => (
+                {role === 'cajera' && NAV_ITEMS.cajera.slice(2).filter(i => ver(i.href)).map(item => (
                   <NavLink key={item.href} item={item} active={pathname === item.href} onNavigate={() => setMobileOpen(false)} />
                 ))}
               </div>
@@ -267,7 +265,7 @@ export default function DashboardLayout({
             <div>
               <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Catálogos</p>
               <div className="space-y-1">
-                {NAV_ITEMS.shared.map(item => (
+                {NAV_ITEMS.shared.filter(i => ver(i.href)).map(item => (
                   <NavLink key={item.href} item={item} active={pathname === item.href} onNavigate={() => setMobileOpen(false)} />
                 ))}
               </div>
@@ -404,7 +402,9 @@ export default function DashboardLayout({
 
           {/* Área de Página — pb-20 en mobile para no quedar bajo la barra inferior */}
           <main className="w-full max-w-full p-3 sm:p-4 lg:p-6 flex-1 pb-24 lg:pb-8 overflow-x-hidden min-w-0">
-            {sinPermiso ? (
+            {cargandoPermisos ? (
+              <p className="p-8 text-center text-gray-500">Cargando...</p>
+            ) : sinPermiso ? (
               <p className="p-8 text-center font-bold text-gray-600 dark:text-gray-300">No tienes permiso para esta sección. Pídeselo a la administradora.</p>
             ) : children}
           </main>
@@ -413,7 +413,7 @@ export default function DashboardLayout({
         {/* ── Barra de navegación rápida inferior — solo mobile ── */}
         <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 z-30 lg:hidden safe-area-bottom">
           <div className="grid grid-cols-5 gap-1 px-1 py-1.5">
-            {quickNavItems.map(item => {
+            {quickNavItems.filter(i => role === 'admin' || ver(i.href)).map(item => {
               const isActive = pathname === item.href;
               return (
                 <Link

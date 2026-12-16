@@ -1,5 +1,7 @@
 "use client";
 
+import { usePermisos } from '@/hooks/usePermisos';
+import { puedeAbrir } from '@/lib/permisos';
 import { conMedida } from '@/lib/medidas';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -28,6 +30,8 @@ interface Promotion {
 
 export default function CajeraDashboardPage() {
   const { user, role, isMounted } = useAuth();
+  const { puede } = usePermisos();
+  const ver = (ruta: string) => puedeAbrir(ruta, role, puede);
   const [productos, setProductos] = useState<ProductBrief[]>([]);
   const [clientesFiado, setClientesFiado] = useState<ClientCredit[]>([]);
   const [promociones, setPromociones] = useState<Promotion[]>([]);
@@ -96,12 +100,14 @@ export default function CajeraDashboardPage() {
           <p className="text-gray-400 font-bold uppercase text-[10px] sm:text-xs tracking-[0.3em] break-words">Operador: {user?.email}</p>
         </div>
         
+        {puede('vender') && (
         <Link 
           href="/ventas/nueva" 
           className="relative z-10 bg-blue-600 hover:bg-blue-700 text-white px-6 sm:px-10 py-3 sm:py-5 rounded-[2rem] font-black text-base sm:text-xl shadow-2xl shadow-blue-200 dark:shadow-none transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto text-center"
         >
           <span>🛒</span> NUEVA VENTA (F1)
         </Link>
+        )}
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -110,6 +116,7 @@ export default function CajeraDashboardPage() {
         <div className="lg:col-span-2 space-y-8">
           
           {/* Consulta Rápida de Inventario */}
+          {ver('/productos') && (
           <section className="bg-white dark:bg-gray-800 rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-8 border border-gray-100 dark:border-gray-700 shadow-sm">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
               <h2 className="text-sm sm:text-lg font-black text-gray-900 dark:text-white uppercase tracking-widest flex items-center gap-3">
@@ -140,8 +147,10 @@ export default function CajeraDashboardPage() {
                   ))}
             </div>
           </section>
+          )}
 
           {/* Registro de Actividad Personal */}
+          {ver('/ventas/historial') && (
           <section className="bg-white dark:bg-gray-800 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
             <div className="p-4 sm:p-8 border-b border-gray-50 dark:border-gray-700">
               <h2 className="text-sm sm:text-lg font-black text-gray-900 dark:text-white uppercase tracking-widest">Mis Últimas Ventas</h2>
@@ -189,12 +198,14 @@ export default function CajeraDashboardPage() {
               )}
             </div>
           </section>
+          )}
         </div>
 
         {/* Columna Lateral: Alertas y Promociones */}
         <div className="space-y-6 sm:space-y-8">
           
           {/* Alertas de Stock Bajo */}
+          {ver('/productos') && (
           <section className="bg-red-50 dark:bg-red-900/10 p-4 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-red-100 dark:border-red-900/30">
             <h2 className="text-[10px] sm:text-xs font-black text-red-600 uppercase tracking-widest mb-4 sm:mb-6">Alerta: Stock Crítico</h2>
             <div className="space-y-3 sm:space-y-4">
@@ -218,8 +229,10 @@ export default function CajeraDashboardPage() {
             </div>
             <Link href="/productos" className="mt-6 block text-center py-3 bg-red-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-red-200 dark:shadow-none">Revisar Inventario</Link>
           </section>
+          )}
           
           {/* Monitor de Créditos / Fiados */}
+          {ver('/clientes') && (
           <section className="bg-amber-50 dark:bg-amber-900/10 p-4 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-amber-100 dark:border-amber-900/30">
             <h2 className="text-[10px] sm:text-xs font-black text-amber-700 uppercase tracking-widest mb-4 sm:mb-6">Pendientes de Pago</h2>
             <div className="space-y-3 sm:space-y-4">
@@ -243,8 +256,10 @@ export default function CajeraDashboardPage() {
             </div>
             <Link href="/clientes" className="mt-6 block text-center py-3 bg-amber-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-amber-100 dark:shadow-none">Cobrar / Abonar</Link>
           </section>
+          )}
 
           {/* Tablero de Ofertas */}
+          {puede('vender') && (
           <section className="bg-indigo-600 p-4 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-2xl"></div>
             <h2 className="text-[10px] sm:text-xs font-black text-indigo-100 uppercase tracking-widest mb-4 sm:mb-6 relative z-10">Promociones Activas</h2>
@@ -273,6 +288,7 @@ export default function CajeraDashboardPage() {
               <p className="text-[10px] text-white/70 font-bold leading-relaxed uppercase italic">"Las promociones se aplican automáticamente en la pantalla de Nueva Venta."</p>
             </div>
           </section>
+          )}
 
         </div>
       </div>

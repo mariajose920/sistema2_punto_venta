@@ -3,6 +3,7 @@ export const PERMISOS = [
   { key: 'vender', label: 'Hacer ventas' },
   { key: 'fiar', label: 'Vender fiado' },
   { key: 'anular_ventas', label: 'Anular ventas' },
+  { key: 'ver_productos', label: 'Ver la lista de productos' },
   { key: 'agregar_stock', label: 'Agregar stock (llegó mercadería)' },
   { key: 'modificar_stock', label: 'Descontar stock sin pedir permiso' },
   { key: 'editar_productos', label: 'Crear y editar productos, precios y categorías' },
@@ -25,3 +26,20 @@ export const PERMISOS_POR_DEFECTO: Permisos = {
   pedidos: true,
   caja: true,
 };
+
+// Apartados que puede abrir una cajera: basta con tener uno de los permisos.
+// Lo que no está aquí es solo para la administradora.
+const APARTADOS: [string, Permiso[]][] = [
+  ['/ventas/nueva', ['vender']],
+  ['/ventas/historial', ['vender', 'anular_ventas']],
+  ['/productos', ['ver_productos', 'agregar_stock', 'modificar_stock', 'editar_productos', 'eliminar_productos']],
+  ['/clientes', ['clientes']],
+  ['/pedidos', ['pedidos']],
+  ['/caja', ['caja']],
+];
+
+export function puedeAbrir(ruta: string, role: string | null | undefined, puede: (p: Permiso) => boolean): boolean {
+  if (role === 'admin' || ruta === '/cajera') return true;
+  const apartado = APARTADOS.find(([base]) => ruta === base || ruta.startsWith(`${base}/`));
+  return !!apartado && apartado[1].some(puede);
+}

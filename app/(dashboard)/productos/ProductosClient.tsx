@@ -694,9 +694,11 @@ export default function ProductosClient({
               </div>
 
               <div className="flex gap-2">
+                {(puede('editar_productos') || puede('agregar_stock') || puede('modificar_stock')) && (
                 <button onClick={() => openEdit(p)} className="flex-1 py-2 bg-blue-50 text-blue-700 rounded-lg font-semibold text-sm hover:bg-blue-100 transition-colors">
                   Editar
                 </button>
+                )}
                 {puede('eliminar_productos') && <button
                   onClick={() => handleEliminar(p.id)}
                   className="w-10 shrink-0 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center"
@@ -827,6 +829,7 @@ export default function ProductosClient({
                   />
                   <p className="mt-2 text-sm font-bold text-gray-700 dark:text-gray-300">Precio de venta con IVA: ${(formData.precio_venta_publico || 0).toLocaleString('es-CL')}</p>
                 </div>
+                {puede('editar_productos') && (
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Costo Compra ($)</label>
                   <input
@@ -844,6 +847,7 @@ export default function ProductosClient({
                     className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-xl"
                   />
                 </div>
+                )}
                 <div>
                   {editingId ? (
                     // MODO EDICIÓN: Campo de ajuste por signo (+/-)

@@ -1,3 +1,5 @@
+import { usePermisos } from '@/hooks/usePermisos';
+import { puedeAbrir } from '@/lib/permisos';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import { Role } from '@/hooks/useAuth';
@@ -36,6 +38,8 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ role, user, pathname }: SidebarProps) {
+  const { puede, listo } = usePermisos();
+  const ver = (ruta: string) => listo && puedeAbrir(ruta, role, puede);
   return (
     <aside className="fixed inset-y-0 left-0 w-60 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 hidden lg:flex flex-col z-30">
       {/* Logo / Marca */}
@@ -58,7 +62,7 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
             {role === 'admin' && NAV_ITEMS.admin.slice(0, 2).map(item => (
               <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
             ))}
-            {role === 'cajera' && NAV_ITEMS.cajera.slice(0, 2).map(item => (
+            {role === 'cajera' && NAV_ITEMS.cajera.slice(0, 2).filter(i => ver(i.href)).map(item => (
               <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
             ))}
           </div>
@@ -69,7 +73,7 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
             {role === 'admin' && NAV_ITEMS.admin.slice(8, 10).map(item => (
               <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
             ))}
-            {role === 'cajera' && NAV_ITEMS.cajera.slice(2).map(item => (
+            {role === 'cajera' && NAV_ITEMS.cajera.slice(2).filter(i => ver(i.href)).map(item => (
               <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
             ))}
           </div>
@@ -77,7 +81,7 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
         <div>
           <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Catálogos</p>
           <div className="space-y-1">
-            {NAV_ITEMS.shared.map(item => (
+            {NAV_ITEMS.shared.filter(i => ver(i.href)).map(item => (
               <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
             ))}
           </div>
