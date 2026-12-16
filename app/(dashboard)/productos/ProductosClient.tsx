@@ -2,6 +2,7 @@
 
 export const maxDuration = 60;
 
+import { conIva, sinIva } from '@/lib/precios';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
@@ -812,21 +813,19 @@ export default function ProductosClient({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Precio Venta ($)</label>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Precio sin IVA ($)</label>
                   <input
+                    key={editingId || 'nuevo'}
                     required
                     type="number"
                     step="1"
                     min="0"
-                    value={formData.precio_venta_publico || 0}
+                    defaultValue={formData.precio_venta_publico ? sinIva(formData.precio_venta_publico) : ''}
                     disabled={!!editingId && !puede('editar_productos')}
-                    onChange={e => {
-                      e.target.value = e.target.value.replace(/^0+(?=\d)/, '');
-                      const cleaned = Math.floor(Number(e.target.value) || 0);
-                      setFormData({ ...formData, precio_venta_publico: Math.max(0, cleaned) });
-                    }}
+                    onChange={e => setFormData({ ...formData, precio_venta_publico: conIva(Math.max(0, Number(e.target.value) || 0)) })}
                     className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-xl text-blue-600"
                   />
+                  <p className="mt-2 text-sm font-bold text-gray-700 dark:text-gray-300">Precio de venta con IVA: ${(formData.precio_venta_publico || 0).toLocaleString('es-CL')}</p>
                 </div>
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Costo Compra ($)</label>

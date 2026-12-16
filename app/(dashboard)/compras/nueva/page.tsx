@@ -1,5 +1,6 @@
 "use client";
 
+import { conIva } from '@/lib/precios';
 import { UNIDADES, nombreConMedida } from '@/lib/medidas';
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -145,7 +146,7 @@ export default function NuevaCompraPage() {
           unidad_medida: unidad,
           codigo_barra: String(newProdData.codigo || '').trim() || null,
           precio_compra: newProdData.costo,
-          precio_venta_publico: newProdData.venta,
+          precio_venta_publico: conIva(newProdData.venta),
           categoria: normalizeText(newProdData.categoria),
           stock_minimo: newProdData.stockMin,
           stock_actual: 0 
@@ -489,8 +490,9 @@ export default function NuevaCompraPage() {
                   <input type="number" value={newProdData.costo} onChange={e => { e.target.value = e.target.value.replace(/^0+(?=\d)/, ''); setNewProdData({...newProdData, costo: Number(e.target.value)}) }} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-blue-600" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Venta ($)</label>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Venta sin IVA ($)</label>
                   <input type="number" value={newProdData.venta} onChange={e => { e.target.value = e.target.value.replace(/^0+(?=\d)/, ''); setNewProdData({...newProdData, venta: Number(e.target.value)}) }} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-emerald-600" />
+                  <p className="mt-2 px-2 text-xs font-bold text-gray-600">Con IVA: ${conIva(newProdData.venta).toLocaleString('es-CL')}</p>
                 </div>
               </div>
               <div className="flex gap-4 pt-6">

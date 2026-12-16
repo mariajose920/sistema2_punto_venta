@@ -1,5 +1,6 @@
 "use client";
 
+import { redondear10 } from '@/lib/precios';
 import { conMedida } from '@/lib/medidas';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -288,7 +289,7 @@ export default function NuevaVentaPage() {
   const addVariableItem = () => {
     const precioUnitarioInt = normalizeAmount(calcData.precioUnitario);
     const cantidadInt = normalizeAmount(calcData.cantidad);
-    const totalCalc = precioUnitarioInt * cantidadInt;
+    const totalCalc = redondear10(precioUnitarioInt * cantidadInt);
     if (totalCalc <= 0) {
       alert('El total debe ser mayor a 0');
       return;
@@ -348,11 +349,11 @@ export default function NuevaVentaPage() {
     return () => window.clearTimeout(timer);
   }, [draftRestored]);
 
-  const subtotalVenta = Math.round(cart.reduce((acc, curr) => acc + curr.subtotal, 0));
+  const subtotalVenta = redondear10(cart.reduce((acc, curr) => acc + curr.subtotal, 0));
   const selectedClient = useMemo(() => clientes.find(c => c.id === selectedClientId), [clientes, selectedClientId]);
   
   // Cálculo de Recargo (1,5% para tarjeta) - normalizado a entero
-  const recargoTarjeta = normalizeAmount(paymentMethod === 'tarjeta' ? subtotalVenta * 0.015 : 0);
+  const recargoTarjeta = redondear10(paymentMethod === 'tarjeta' ? subtotalVenta * 0.015 : 0);
   
   // Cálculo de Wallet / Saldo a Favor - normalizado
   const saldoFavorAplicado = normalizeAmount(selectedClient ? Math.min(selectedClient.saldo_favor || 0, subtotalVenta + recargoTarjeta) : 0);

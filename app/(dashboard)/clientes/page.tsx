@@ -499,6 +499,8 @@ export default function ClientesPage() {
                   type="number"
                   required
                   autoFocus
+                  step="10"
+                  min="10"
                   value={montoAbono || ''}
                   onChange={e => { e.target.value = e.target.value.replace(/^0+(?=\d)/, ''); setMontoAbono(Number(e.target.value)) }}
                   className="w-full p-5 sm:p-6 bg-gray-50 dark:bg-gray-900 rounded-[2rem] border-none font-black text-3xl sm:text-4xl text-emerald-600 text-center"
