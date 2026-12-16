@@ -524,8 +524,8 @@ export default function HistorialVentasPage() {
                   </div>
                 )}
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-black text-gray-400 uppercase tracking-widest">IVA (19%)</span>
-                  <span className="font-bold text-gray-900 dark:text-white">${(selectedVenta.total_venta * 0.19).toLocaleString()}</span>
+                  <span className="text-xs font-black text-gray-400 uppercase tracking-widest">IVA incluido (19%)</span>
+                  <span className="font-bold text-gray-900 dark:text-white">${(selectedVenta.total_venta - Math.round(selectedVenta.total_venta / 1.19)).toLocaleString('es-CL')}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">Total Cobrado</span>

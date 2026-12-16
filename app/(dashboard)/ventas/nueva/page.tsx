@@ -351,8 +351,8 @@ export default function NuevaVentaPage() {
   const subtotalVenta = Math.round(cart.reduce((acc, curr) => acc + curr.subtotal, 0));
   const selectedClient = useMemo(() => clientes.find(c => c.id === selectedClientId), [clientes, selectedClientId]);
   
-  // Cálculo de Recargo (0.15% para tarjeta) - normalizado a entero
-  const recargoTarjeta = normalizeAmount(paymentMethod === 'tarjeta' ? subtotalVenta * 0.0015 : 0);
+  // Cálculo de Recargo (1,5% para tarjeta) - normalizado a entero
+  const recargoTarjeta = normalizeAmount(paymentMethod === 'tarjeta' ? subtotalVenta * 0.015 : 0);
   
   // Cálculo de Wallet / Saldo a Favor - normalizado
   const saldoFavorAplicado = normalizeAmount(selectedClient ? Math.min(selectedClient.saldo_favor || 0, subtotalVenta + recargoTarjeta) : 0);
@@ -418,7 +418,7 @@ export default function NuevaVentaPage() {
       const observacionNorm = normalizeText(
         advertenciaStock +
         (saldoFavorAplicado > 0 ? `Se aplicó saldo a favor de ${formatCurrency(saldoFavorAplicado)}. ` : "") +
-        (recargoTarjeta > 0 ? `Recargo por tarjeta del 0.15% (${formatCurrency(recargoTarjeta)}).` : "")
+        (recargoTarjeta > 0 ? `Recargo por tarjeta del 1,5% (${formatCurrency(recargoTarjeta)}).` : "")
       );
 
       // Todo se guarda en una sola operación: o queda completa o no queda nada.
@@ -749,7 +749,7 @@ export default function NuevaVentaPage() {
 
               {recargoTarjeta > 0 && (
                 <div className="flex justify-between items-center text-sm text-blue-600">
-                  <span className="font-bold uppercase text-[10px]">Recargo Tarjeta (0.15%)</span>
+                  <span className="font-bold uppercase text-[10px]">Recargo Tarjeta (1,5%)</span>
                   <span className="font-black">+${recargoTarjeta.toLocaleString()}</span>
                 </div>
               )}

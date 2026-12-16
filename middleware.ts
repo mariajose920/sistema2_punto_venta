@@ -29,6 +29,7 @@ export const config = {
     '/reportes/:path*',
     '/usuarios/:path*',
     '/proveedores/:path*',
+    '/mermas/:path*',
     '/promociones/:path*',
   ],
 }

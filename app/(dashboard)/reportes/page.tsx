@@ -28,8 +28,8 @@ export default function ReportesPage() {
   const [error, setError] = useState<string | null>(null);
 
   // Filtros de fecha
-  const [fechaDesde, setFechaDesde] = useState(new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0]);
-  const [fechaHasta, setFechaHasta] = useState(new Date().toISOString().split('T')[0]);
+  const [fechaDesde, setFechaDesde] = useState(new Date(new Date().setDate(new Date().getDate() - 30)).toLocaleDateString('en-CA'));
+  const [fechaHasta, setFechaHasta] = useState(new Date().toLocaleDateString('en-CA'));
 
   const fetchData = useCallback(async () => {
     try {
@@ -42,8 +42,9 @@ export default function ReportesPage() {
       console.log('🔍 REPORTES DIAGNÓSTICO — Sesión:', { hasSession, userId, error: sessionInfo.error?.message ?? null });
 
       // 1. Fetch Ventas en rango
-      const desde = `${fechaDesde}T00:00:00`;
-      const hasta = `${fechaHasta}T23:59:59`;
+      // Los días se cuentan en la hora del equipo; la base guarda en UTC.
+      const desde = new Date(`${fechaDesde}T00:00:00`).toISOString();
+      const hasta = new Date(`${fechaHasta}T23:59:59.999`).toISOString();
       console.log('🔍 REPORTES DIAGNÓSTICO — Query Venta:', { desde, hasta });
       const { data: vData, error: vError } = await (supabase.from('Venta') as any)
         .select('*')

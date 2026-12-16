@@ -1,7 +1,7 @@
 "use client";
 
 import { nombreConMedida } from '@/lib/medidas';
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { normalizeText, normalizeRUT, formatCurrency, normalizeAmount, formatRUTVisual } from '@/lib/utils';
@@ -241,6 +241,8 @@ export default function ClientesPage() {
   // ============================================================================
   // LOGICA DE ABONO con compensación obligatoria en ambos extremos
   // ============================================================================
+  const abonoEnCurso = useRef<{ clave: string; id: string } | null>(null);
+
   const handleGeneralAbono = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCliente || montoAbono <= 0) return;
@@ -248,93 +250,20 @@ export default function ClientesPage() {
     try {
       setLoading(true);
 
-      const { data: freshCliente, error: fError } = await (supabase.from('Cliente') as any)
-        .select('saldo_deudado, saldo_favor')
-        .eq('id', selectedCliente.id)
-        .single();
+      // El id se conserva si hay que reintentar, para no cobrar dos veces.
+      const clave = `${selectedCliente.id}:${montoAbono}:${metodoPago}`;
+      if (abonoEnCurso.current?.clave !== clave) abonoEnCurso.current = { clave, id: crypto.randomUUID() };
 
-      console.log('Paso 0: Datos frescos del cliente:', { freshCliente, fError });
-
-      if (fError || !freshCliente) throw new Error('No se pudo obtener el saldo actual del cliente');
-
-      // PASO 0-B: Compensar saldos preexistentes antes de aplicar el abono.
-      // Garantiza que si la BD tenía deuda+favor simultáneos (inconsistencia
-      // generada por otro flujo), se resuelve primero antes de calcular el impacto.
-      const compensado = compensarSaldo(
-        Number(freshCliente.saldo_deudado || 0),
-        Number(freshCliente.saldo_favor   || 0)
-      );
-      let nuevaDeuda      = normalizeAmount(compensado.deuda);
-      let nuevoSaldoFavor = normalizeAmount(compensado.favor);
-
-      console.log('Paso 0-B: Saldos compensados antes del abono:', { nuevaDeuda, nuevoSaldoFavor });
-
-      // 1. Registrar el Pago
-      const montoAbonoNorm = normalizeAmount(montoAbono);
-      const { error: pError } = await (supabase.from('Pago') as any).insert([{
-        cliente_id: selectedCliente.id,
-        monto: montoAbonoNorm,
-        metodo_pago: metodoPago
-      }]);
-
-      console.log('Paso 1: Registro de Pago:', { pError });
-      if (pError) throw pError;
-
-      // 2. Aplicar el monto del abono: primero paga deuda, el resto va a favor
-      let restante = montoAbonoNorm;
-
-      if (nuevaDeuda > 0) {
-        if (restante >= nuevaDeuda) {
-          restante -= nuevaDeuda;
-          nuevaDeuda = 0;
-        } else {
-          nuevaDeuda -= restante;
-          restante = 0;
-        }
-      }
-
-      if (restante > 0) {
-        nuevoSaldoFavor += restante;
-      }
-
-      // 2-B: Compensación final por seguridad (garantía de invariante)
-      const final = compensarSaldo(nuevaDeuda, nuevoSaldoFavor);
-      nuevaDeuda      = normalizeAmount(final.deuda);
-      nuevoSaldoFavor = normalizeAmount(final.favor);
-
-      // 3. Actualizar Cliente
-      const { error: cError } = await (supabase.from('Cliente') as any)
-        .update({
-          saldo_deudado: normalizeAmount(nuevaDeuda),
-          saldo_favor:   normalizeAmount(nuevoSaldoFavor)
-        })
-        .eq('id', selectedCliente.id);
-
-      console.log('Paso 3: Actualización Cliente:', { cError, nuevaDeuda, nuevoSaldoFavor });
-      if (cError) throw cError;
-
-      // 4. Saldar créditos individuales
-      const { data: creditos } = await (supabase.from('Credito') as any)
-        .select('*')
-        .eq('cliente_id', selectedCliente.id)
-        .eq('estado', 'vigente')
-        .order('created_at', { ascending: true });
-
-      if (creditos && (creditos as CreditoRow[]).length > 0) {
-        let montoParaCreditos = montoAbonoNorm;
-        for (const cred of (creditos as CreditoRow[])) {
-          if (montoParaCreditos <= 0) break;
-          const aPagar = Math.min(normalizeAmount(cred.saldo_pendiente), montoParaCreditos);
-          const nuevoSaldoCred = normalizeAmount(cred.saldo_pendiente - aPagar);
-          await (supabase.from('Credito') as any)
-            .update({
-              saldo_pendiente: nuevoSaldoCred,
-              estado: nuevoSaldoCred <= 0 ? 'pagado' : 'vigente'
-            })
-            .eq('id', cred.id);
-          montoParaCreditos -= aPagar;
-        }
-      }
+      const { data: saldos, error } = await (supabase as any).rpc('registrar_abono', {
+        p_id: abonoEnCurso.current.id,
+        p_cliente: selectedCliente.id,
+        p_monto: normalizeAmount(montoAbono),
+        p_metodo: metodoPago
+      });
+      if (error) throw error;
+      abonoEnCurso.current = null;
+      const nuevaDeuda = Number(saldos.saldo_deudado);
+      const nuevoSaldoFavor = Number(saldos.saldo_favor);
 
       alert('Abono registrado con éxito.');
       setIsAbonoOpen(false);

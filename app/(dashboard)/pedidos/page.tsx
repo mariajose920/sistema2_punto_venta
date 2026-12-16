@@ -257,8 +257,17 @@ export default function PedidosPage() {
                   </div>
                 </div>
 
+                <a
+                  href={`https://wa.me/56${String(pedido.telefono_cliente).replace(/\D/g, '').slice(-9)}?text=${encodeURIComponent(`Hola ${pedido.nombre_cliente}, tu pedido en Balague Group ya está listo. Total estimado: $${total.toLocaleString('es-CL')}.`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mb-3 block text-center py-2.5 rounded-xl border border-green-300 text-green-700 font-bold hover:bg-green-50"
+                >
+                  Avisar por WhatsApp que está listo
+                </a>
+
                 <div className="flex gap-3">
-                  <button 
+                  <button
                     onClick={() => openDeliveryModal(pedido)}
                     className="flex-1 bg-blue-600 text-white font-bold py-2.5 rounded-xl hover:bg-blue-700 transition-colors"
                   >

@@ -9,7 +9,7 @@ import { usePermisos } from '@/hooks/usePermisos';
 import { normalizeText, formatCurrency, normalizeAmount, getProductSearchScore } from '@/lib/utils';
 import { Database } from '@/types/database.types';
 
-import { UNIDADES, nombreConMedida } from '@/lib/medidas';
+import { UNIDADES, nombreConMedida, precioPorUnidad } from '@/lib/medidas';
 
 type ProductoRow = Database['public']['Tables']['Producto']['Row'];
 type CategoriaRow = Database['public']['Tables']['Categoria']['Row'];
@@ -684,7 +684,9 @@ export default function ProductosClient({
               </div>
 
               <div className="flex items-center justify-between gap-2 mt-auto">
-                <p className="text-lg font-bold text-blue-600 whitespace-nowrap">{formatCurrency(p.precio_venta_publico || 0)}</p>
+                <p className="text-lg font-bold text-blue-600 whitespace-nowrap">{formatCurrency(p.precio_venta_publico || 0)}
+                  {precioPorUnidad(p.precio_venta_publico, p) && <span className="block text-xs font-normal text-gray-500">{precioPorUnidad(p.precio_venta_publico, p)}</span>}
+                </p>
                 <span className={`text-xs font-semibold px-2 py-1 rounded-full ${(p.stock_actual || 0) <= (p.stock_minimo || 0) ? 'bg-red-50 text-red-700' : 'bg-gray-100 text-gray-700'}`}>
                   Stock: {p.stock_actual}
                 </span>

@@ -35,7 +35,7 @@ BEGIN
 
   SELECT round(sum(i.subtotal)) INTO v_subtotal
   FROM jsonb_to_recordset(p_items) AS i(subtotal numeric);
-  v_recargo := CASE WHEN p_forma_pago = 'tarjeta' THEN round(v_subtotal * 0.0015) ELSE 0 END;
+  v_recargo := CASE WHEN p_forma_pago = 'tarjeta' THEN round(v_subtotal * 0.015) ELSE 0 END;
   v_total := v_subtotal + v_recargo;
 
   IF p_id_cliente IS NOT NULL THEN
@@ -52,7 +52,7 @@ BEGIN
   VALUES (p_id_venta, auth.uid(), p_id_cliente,
           (SELECT id FROM "Caja" WHERE estado = 'abierta' AND id_usuario_apertura = auth.uid()
            ORDER BY fecha_apertura LIMIT 1),
-          v_subtotal, v_recargo, v_total, v_favor, v.forma_pago, round(v_total * 0.19), 'cerrada', p_observacion)
+          v_subtotal, v_recargo, v_total, v_favor, v.forma_pago, v_total - round(v_total / 1.19), 'cerrada', p_observacion)
   RETURNING * INTO v;
 
   INSERT INTO "DetalleVenta" (id_venta, id_producto, cantidad, precio_unitario_venta,

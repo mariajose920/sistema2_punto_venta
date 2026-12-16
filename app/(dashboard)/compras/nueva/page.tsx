@@ -1,7 +1,7 @@
 "use client";
 
 import { UNIDADES, nombreConMedida } from '@/lib/medidas';
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
@@ -11,8 +11,6 @@ import { Database } from '@/types/database.types';
 type ProductoRow = Database['public']['Tables']['Producto']['Row'];
 type ProveedorRow = Database['public']['Tables']['Proveedor']['Row'];
 type CategoriaRow = Database['public']['Tables']['Categoria']['Row'];
-type CompraInsert = Database['public']['Tables']['Compra']['Insert'];
-type DetalleCompraInsert = Database['public']['Tables']['DetalleCompra']['Insert'];
 
 interface CompraItem extends ProductoRow {
   cantidad: number;
@@ -193,6 +191,8 @@ export default function NuevaCompraPage() {
 
   const totalCompra = useMemo(() => cart.reduce((acc, curr) => acc + curr.subtotal, 0), [cart]);
 
+  const compraEnCurso = useRef<{ clave: string; id: string } | null>(null);
+
   const handleGuardarCompra = async () => {
     if (!selectedProviderId || cart.length === 0) {
       alert('Seleccione un proveedor y añada productos.');
@@ -201,38 +201,18 @@ export default function NuevaCompraPage() {
 
     try {
       setLoading(true);
-      const compraPayload: CompraInsert = { 
-        id_proveedor: selectedProviderId, 
-        total_compra: totalCompra,
-        fecha_compra: new Date().toISOString(),
-        forma_pago_compra: 'efectivo'
-      };
+      const items = cart.map(item => ({ id_producto: item.id, cantidad: item.cantidad, costo: item.costo_unitario }));
+      // El id se conserva si hay que reintentar, para no sumar el stock dos veces.
+      const clave = JSON.stringify([selectedProviderId, items]);
+      if (compraEnCurso.current?.clave !== clave) compraEnCurso.current = { clave, id: crypto.randomUUID() };
 
-      const { data: compra, error: cError } = await (supabase.from('Compra') as any)
-        .insert([compraPayload])
-        .select().single();
-
-      if (cError || !compra) throw cError;
-
-      for (const item of cart) {
-        const detallePayload: DetalleCompraInsert = {
-          id_compra: compra.id_compra,
-          id_producto: item.id,
-          cantidad_comprada: item.cantidad,
-          precio_compra_unitario: item.costo_unitario
-          // subtotal no está en Row de DetalleCompra según schema
-        };
-
-        const { error: dError } = await (supabase.from('DetalleCompra') as any).insert([detallePayload]);
-        if (dError) throw dError;
-
-        // Actualizar Stock y Precio de Compra
-        const { data: currentProd } = await (supabase.from('Producto') as any).select('stock_actual').eq('id', item.id).single();
-        await (supabase.from('Producto') as any).update({
-          stock_actual: (currentProd?.stock_actual || 0) + item.cantidad,
-          precio_compra: item.costo_unitario 
-        }).eq('id', item.id);
-      }
+      const { error } = await (supabase as any).rpc('registrar_compra', {
+        p_id: compraEnCurso.current.id,
+        p_proveedor: selectedProviderId,
+        p_items: items
+      });
+      if (error) throw new Error(error.message);
+      compraEnCurso.current = null;
 
       alert('Compra registrada exitosamente.');
       router.push('/compras');

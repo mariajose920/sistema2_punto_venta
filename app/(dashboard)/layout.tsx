@@ -23,6 +23,7 @@ const NAV_ITEMS = {
     { href: '/usuarios', label: 'Gestión de Usuarios', icon: '👮' },
     { href: '/admin/calculadora', label: 'Calculadora de Costos', icon: '🧮' },
     { href: '/compras', label: 'Compras y Proveedores', icon: '📥' },
+    { href: '/mermas', label: 'Mermas', icon: '🗑️' },
     { href: '/reportes', label: 'Reportes y Análisis', icon: '📈' },
     { href: '/comparar-precios', label: 'Comparar Precios', icon: '🏷️' },
     { href: '/ventas/nueva', label: 'Nueva Venta', icon: '🛒' },
@@ -255,7 +256,7 @@ export default function DashboardLayout({
             <div>
               <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Ventas</p>
               <div className="space-y-1">
-                {role === 'admin' && NAV_ITEMS.admin.slice(7, 9).map(item => (
+                {role === 'admin' && NAV_ITEMS.admin.slice(8, 10).map(item => (
                   <NavLink key={item.href} item={item} active={pathname === item.href} onNavigate={() => setMobileOpen(false)} />
                 ))}
                 {role === 'cajera' && NAV_ITEMS.cajera.slice(2).map(item => (
@@ -275,7 +276,7 @@ export default function DashboardLayout({
               <div>
                 <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Gestión</p>
                 <div className="space-y-1">
-                  {NAV_ITEMS.admin.slice(2, 7).map(item => (
+                  {NAV_ITEMS.admin.slice(2, 8).map(item => (
                     <NavLink key={item.href} item={item} active={pathname === item.href} onNavigate={() => setMobileOpen(false)} />
                   ))}
                 </div>
