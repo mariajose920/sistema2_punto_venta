@@ -1,5 +1,6 @@
 "use client";
 
+import { nombreConMedida } from '@/lib/medidas';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
@@ -87,7 +88,7 @@ export default function HistorialVentasPage() {
         .from('DetalleVenta')
         .select(`
           *,
-          producto:Producto!detalleventa_id_producto_fkey(nombre)
+          producto:Producto!detalleventa_id_producto_fkey(nombre, contenido, unidad_medida)
         `)
         .eq('id_venta', venta.id_venta);
 
@@ -120,7 +121,7 @@ export default function HistorialVentasPage() {
         .from('DetalleVenta')
         .select(`
           *,
-          producto:Producto!detalleventa_id_producto_fkey(nombre)
+          producto:Producto!detalleventa_id_producto_fkey(nombre, contenido, unidad_medida)
         `)
         .eq('id_venta', venta.id_venta);
 
@@ -494,7 +495,7 @@ export default function HistorialVentasPage() {
                 <tbody className="divide-y divide-gray-50 dark:divide-gray-700">
                   {detalles.map(d => (
                     <tr key={d.id_detalle_venta}>
-                      <td className="py-4 font-bold text-sm text-gray-900 dark:text-white">{d.producto?.nombre || 'Producto Variable'}</td>
+                      <td className="py-4 font-bold text-sm text-gray-900 dark:text-white">{nombreConMedida(d.producto) || 'Producto Variable'}</td>
                       <td className="py-4 text-center font-black text-sm">{d.cantidad}</td>
                       <td className="py-4 text-right text-gray-500 font-bold text-sm">${(d.precio_unitario_venta || 0).toLocaleString()}</td>
                       <td className="py-4 text-right font-black text-sm">${(d.subtotal || 0).toLocaleString()}</td>
@@ -599,7 +600,7 @@ export default function HistorialVentasPage() {
             <div className="space-y-2">
               {boletaPreview.detalles.map((d, index) => (
                 <div key={`${d.id_detalle_venta || d.id_producto || index}`} className="flex justify-between gap-3 text-sm py-2 border-b border-gray-50 dark:border-gray-700">
-                  <span className="font-bold text-gray-700 dark:text-gray-200">{d.producto?.nombre || d.nombre || 'Producto'}</span>
+                  <span className="font-bold text-gray-700 dark:text-gray-200">{nombreConMedida(d.producto) || d.nombre || 'Producto'}</span>
                   <span className="font-black text-gray-900 dark:text-white whitespace-nowrap">${(d.subtotal || 0).toLocaleString()}</span>
                 </div>
               ))}

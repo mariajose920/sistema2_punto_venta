@@ -1,5 +1,6 @@
 "use client";
 
+import { conMedida } from '@/lib/medidas';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
@@ -70,12 +71,12 @@ export default function CompararPreciosPage() {
   const cargar = useCallback(async () => {
     setCargando(true);
     const [p, c] = await Promise.all([
-      (supabase.from('Producto') as any).select('id, nombre, categoria, precio_venta_publico, stock_actual').order('nombre'),
+      (supabase.from('Producto') as any).select('id, nombre, categoria, precio_venta_publico, stock_actual, contenido, unidad_medida').order('nombre'),
       (supabase.from('ComparacionPrecio') as any).select('*'),
     ]);
     if (p.error) setAviso('No se pudieron cargar los productos.');
     else if (c.error) setAviso('Falta crear la tabla de comparación en la base (ver instrucciones).');
-    setProductos(p.data || []);
+    setProductos(conMedida(p.data));
     setConfirmados(c.data || []);
     setCargando(false);
   }, []);

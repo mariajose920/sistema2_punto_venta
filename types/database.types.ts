@@ -55,6 +55,8 @@ export interface Database {
           id_proveedor: string | null
           fuente_datos: 'manual' | 'api' | 'interno'
           imagen_url: string | null
+          contenido: number | null
+          unidad_medida: string | null
           created_at: string
         }
         Insert: {
@@ -70,6 +72,8 @@ export interface Database {
           id_proveedor?: string | null
           fuente_datos?: 'manual' | 'api' | 'interno'
           imagen_url?: string | null
+          contenido?: number | null
+          unidad_medida?: string | null
           created_at?: string
         }
         Update: {
@@ -85,6 +89,8 @@ export interface Database {
           id_proveedor?: string | null
           fuente_datos?: 'manual' | 'api' | 'interno'
           imagen_url?: string | null
+          contenido?: number | null
+          unidad_medida?: string | null
           created_at?: string
         }
       }

@@ -1,5 +1,6 @@
 "use client";
 
+import { conMedida } from '@/lib/medidas';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
@@ -156,7 +157,7 @@ export default function NuevaVentaPage() {
             '[Venta] cargar productos',
             async () =>
               (supabase.from('Producto') as any)
-                .select('id, nombre, precio_venta_publico, stock_actual, codigo_barra')
+                .select('id, nombre, precio_venta_publico, stock_actual, codigo_barra, contenido, unidad_medida')
                 .order('nombre')
           ),
           measureAsync(
@@ -184,7 +185,7 @@ export default function NuevaVentaPage() {
           promociones: promoRes.data?.length ?? 0,
         });
 
-        setProductos((pRes.data || []) as ProductoRow[]);
+        setProductos(conMedida((pRes.data || []) as ProductoRow[]));
         setClientes((cRes.data || []) as ClienteRow[]);
         setPromociones((promoRes.data || []) as PromocionRow[]);
       } catch (err: unknown) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { nombreConMedida } from '@/lib/medidas';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
@@ -201,7 +202,7 @@ export default function ClientesPage() {
               subtotal,
               descripcion_personalizada,
               Producto:Producto!detalleventa_id_producto_fkey (
-                nombre
+                nombre, contenido, unidad_medida
               )
             )
           `)
@@ -686,7 +687,7 @@ export default function ClientesPage() {
                           <div key={i} className="flex justify-between text-xs sm:text-sm items-center bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-[1rem] border border-gray-100 dark:border-gray-700">
                             <span className="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-3">
                               <span className="bg-gray-100 dark:bg-gray-700 text-[10px] font-black text-gray-500 px-2 py-1 rounded-lg shrink-0 w-8 text-center">{d.cantidad}x</span>
-                              <span className="break-words max-w-[150px] sm:max-w-xs block">{d.Producto?.nombre || (d as any).descripcion_personalizada || 'Producto sin nombre'}</span>
+                              <span className="break-words max-w-[150px] sm:max-w-xs block">{nombreConMedida(d.Producto) || (d as any).descripcion_personalizada || 'Producto sin nombre'}</span>
                             </span>
                             <span className="font-black text-gray-900 dark:text-white shrink-0">{formatCurrency(d.subtotal)}</span>
                           </div>

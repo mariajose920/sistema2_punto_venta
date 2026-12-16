@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       usuario:Usuario!Venta_id_usuario_cajera_fkey(nombre, email),
       DetalleVenta:DetalleVenta!detalleventa_id_venta_fkey(
         *,
-        producto:Producto!detalleventa_id_producto_fkey(nombre, codigo_barra)
+        producto:Producto!detalleventa_id_producto_fkey(nombre, codigo_barra, contenido, unidad_medida)
       )
     `)
     .eq('id_venta', ventaId)

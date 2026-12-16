@@ -1,5 +1,6 @@
 "use client";
 
+import { nombreConMedida } from '@/lib/medidas';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
@@ -70,7 +71,7 @@ export default function PedidosPage() {
       .select(`
         *,
         Producto (
-          nombre,
+          nombre, contenido, unidad_medida,
           precio_venta_publico,
           stock_actual
         )
@@ -176,7 +177,7 @@ export default function PedidosPage() {
     const headers = ['Fecha', 'Cliente', 'RUT', 'Teléfono', 'Productos', 'Total'];
     const rows = pedidos.map(p => {
       const total = p.detalles.reduce((sum, d) => sum + d.subtotal, 0);
-      const prods = p.detalles.map(d => `${d.cantidad}x ${d.Producto?.nombre || '?'}`).join(', ');
+      const prods = p.detalles.map(d => `${d.cantidad}x ${nombreConMedida(d.Producto) || '?'}`).join(', ');
       return [
         new Date(p.created_at).toLocaleString(),
         p.nombre_cliente,
@@ -246,7 +247,7 @@ export default function PedidosPage() {
                   <h4 className="font-bold text-xs text-gray-400 uppercase tracking-wider">Productos</h4>
                   {pedido.detalles.map(det => (
                     <div key={det.id} className="flex justify-between text-sm">
-                      <span>{det.cantidad}x {det.Producto?.nombre || 'Producto Desconocido'}</span>
+                      <span>{det.cantidad}x {nombreConMedida(det.Producto) || 'Producto Desconocido'}</span>
                       <span className="font-medium">${det.subtotal.toLocaleString('es-CL')}</span>
                     </div>
                   ))}

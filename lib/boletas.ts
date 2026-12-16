@@ -1,3 +1,4 @@
+import { nombreConMedida } from './medidas';
 export type EstadoBoleta = 'pendiente' | 'emitida' | 'rechazada' | null;
 
 export interface BoletaVenta {
@@ -50,7 +51,7 @@ export function buildBoletaHtml(documento: BoletaDocumento) {
   const folio = venta.folio_boleta || venta.id_venta.slice(0, 8).toUpperCase();
   const fecha = venta.fecha_emision_boleta || venta.fecha_venta;
   const rows = detalles.map((d) => {
-    const nombre = d.producto?.nombre || d.nombre || 'Producto';
+    const nombre = nombreConMedida(d.producto) || d.nombre || 'Producto';
     return `
       <tr>
         <td>${escapeHtml(nombre)}</td>

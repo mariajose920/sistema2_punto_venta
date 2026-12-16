@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { measureAsync } from './perf';
+import { nombreConMedida } from './medidas';
 
 export type CatalogProduct = {
   id: string;
@@ -11,6 +12,8 @@ export type CatalogProduct = {
 };
 
 type CatalogQueryItem = {
+  contenido: number | null;
+  unidad_medida: string | null;
   id: string;
   nombre: string;
   categoria: string | null;
@@ -25,7 +28,7 @@ async function loadCatalogProducts(): Promise<CatalogProduct[]> {
     async () => {
       const response = await supabase
         .from('Producto')
-        .select('id, nombre, categoria, precio_venta_publico, stock_actual, imagen_url')
+        .select('id, nombre, categoria, precio_venta_publico, stock_actual, imagen_url, contenido, unidad_medida')
         .gt('stock_actual', 0)
         .order('nombre');
 
@@ -38,7 +41,7 @@ async function loadCatalogProducts(): Promise<CatalogProduct[]> {
 
       return (data ?? []).map(item => ({
         id: item.id,
-        nombre: item.nombre,
+        nombre: nombreConMedida(item),
         categoria: item.categoria ?? null,
         precio_venta_publico: item.precio_venta_publico ?? 0,
         stock_actual: item.stock_actual ?? 0,

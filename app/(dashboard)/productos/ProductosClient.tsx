@@ -9,6 +9,8 @@ import { usePermisos } from '@/hooks/usePermisos';
 import { normalizeText, formatCurrency, normalizeAmount, getProductSearchScore } from '@/lib/utils';
 import { Database } from '@/types/database.types';
 
+import { UNIDADES, nombreConMedida } from '@/lib/medidas';
+
 type ProductoRow = Database['public']['Tables']['Producto']['Row'];
 type CategoriaRow = Database['public']['Tables']['Categoria']['Row'];
 type OrderType = 'stock_asc' | 'stock_desc' | 'price_asc' | 'price_desc' | 'name_asc';
@@ -259,6 +261,8 @@ export default function ProductosClient({
     setFormData({
       codigo_barra: '',
       nombre: '',
+      contenido: null,
+      unidad_medida: null,
       categoria: '',
       precio_compra: 0,
       precio_venta_publico: 0,
@@ -339,6 +343,12 @@ export default function ProductosClient({
         const categoriaNorm = normalizeText(formData.categoria || '');
         const codigoStr = String(rawBarcode || '').trim();
 
+        const contenido = Number(formData.contenido) || null;
+        const unidadMedida = formData.unidad_medida || null;
+        if (!!contenido !== !!unidadMedida) {
+          throw new Error("Para la medida completa el contenido y la unidad, o deja ambos vacíos.");
+        }
+
         if (!nombreNorm || !categoriaNorm) {
           throw new Error("El nombre y la categoría son obligatorios.");
         }
@@ -382,6 +392,8 @@ export default function ProductosClient({
           if (original) {
             if (nombreNorm !== original.nombre) finalData.nombre = nombreNorm;
             if (puede('editar_productos')) {
+              if (contenido !== (original.contenido ?? null)) finalData.contenido = contenido;
+              if (unidadMedida !== (original.unidad_medida ?? null)) finalData.unidad_medida = unidadMedida;
               if (categoriaNorm !== original.categoria) finalData.categoria = categoriaNorm;
               if (codigoStr !== (original.codigo_barra || '')) finalData.codigo_barra = codigoStr || null;
             }
@@ -447,6 +459,8 @@ export default function ProductosClient({
           // Modo creación: Todo el payload completo (sin cambios)
           finalData = {
             nombre: nombreNorm,
+            contenido,
+            unidad_medida: unidadMedida,
             categoria: categoriaNorm,
             codigo_barra: codigoStr || null,
             precio_compra: normalizeAmount(formData.precio_compra),
@@ -663,7 +677,7 @@ export default function ProductosClient({
                   ) : '📦'}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-bold text-gray-900 dark:text-white leading-snug line-clamp-2" title={p.nombre}>{p.nombre}</h3>
+                  <h3 className="text-sm font-bold text-gray-900 dark:text-white leading-snug line-clamp-2" title={nombreConMedida(p)}>{nombreConMedida(p)}</h3>
                   <p className="text-xs text-gray-500 truncate">{p.categoria || 'Sin categoría'}</p>
                   <p className="text-xs text-gray-400 truncate">{p.codigo_barra || 'Sin código'}</p>
                 </div>
@@ -781,6 +795,18 @@ export default function ProductosClient({
                 <div className="sm:col-span-2">
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Nombre del Producto</label>
                   <input required disabled={!!editingId && !puede('editar_productos')} value={formData.nombre || ''} onChange={e => setFormData({ ...formData, nombre: e.target.value })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-base" />
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Contenido (opcional)</label>
+                  <input type="number" step="any" min="0" placeholder="Ej: 1.5" disabled={!!editingId && !puede('editar_productos')} value={formData.contenido ?? ''} onChange={e => setFormData({ ...formData, contenido: e.target.value === '' ? null : Number(e.target.value) })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-base" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Unidad</label>
+                  <select disabled={!!editingId && !puede('editar_productos')} value={formData.unidad_medida || ''} onChange={e => setFormData({ ...formData, unidad_medida: e.target.value || null })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-base">
+                    <option value="">Sin medida</option>
+                    {UNIDADES.map(u => <option key={u} value={u}>{u}</option>)}
+                  </select>
                 </div>
 
                 <div>

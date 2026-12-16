@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { conMedida, nombreConMedida } from '@/lib/medidas';
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
@@ -106,7 +107,7 @@ export default function ReportesPage() {
 
       setData({
         ventas: vData || [],
-        productos: pData || [],
+        productos: conMedida(pData as any[]),
         usuarios: uData || [],
         detalles: dData
       });
@@ -148,7 +149,7 @@ export default function ReportesPage() {
     detalles.forEach(d => {
       if (!d.id_producto) return;
       if (!prodStats[d.id_producto]) {
-        prodStats[d.id_producto] = { cant: 0, ganancia: 0, nombre: d.Producto?.nombre || 'Producto Eliminado' };
+        prodStats[d.id_producto] = { cant: 0, ganancia: 0, nombre: nombreConMedida(d.Producto) || 'Producto Eliminado' };
       }
       prodStats[d.id_producto].cant += (d.cantidad || 0);
       

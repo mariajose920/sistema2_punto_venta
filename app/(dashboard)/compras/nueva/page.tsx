@@ -1,5 +1,6 @@
 "use client";
 
+import { UNIDADES, nombreConMedida } from '@/lib/medidas';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
@@ -42,7 +43,7 @@ export default function NuevaCompraPage() {
   
   const [isNewProdOpen, setIsNewProdOpen] = useState(false);
   const [newProdData, setNewProdData] = useState({ 
-    nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5 
+    nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '' 
   });
 
   const fetchData = useCallback(async () => {
@@ -71,7 +72,7 @@ export default function NuevaCompraPage() {
     const term = normalizeText(search);
     if (!term) return [];
     return productos.filter(p => 
-      normalizeText(p.nombre).includes(term) || 
+      normalizeText(nombreConMedida(p)).includes(term) || 
       (p.codigo_barra && p.codigo_barra.includes(term))
     ).slice(0, 8);
   }, [search, productos]);
@@ -121,15 +122,20 @@ export default function NuevaCompraPage() {
   const handleCreateProduct = async () => {
     const nombreNorm = normalizeText(newProdData.nombre);
     if (!nombreNorm) return;
+    const contenido = Number(newProdData.contenido) || null;
+    const unidad = newProdData.unidad || null;
+    if (!!contenido !== !!unidad) {
+      alert('Para la medida completa el contenido y la unidad, o deja ambos vacíos.');
+      return;
+    }
 
     try {
       setLoading(true);
       const { data: exist } = await (supabase.from('Producto') as any)
-        .select('id')
-        .eq('nombre', nombreNorm)
-        .maybeSingle();
+        .select('contenido, unidad_medida')
+        .eq('nombre', nombreNorm);
       
-      if (exist) {
+      if (exist?.some((x: any) => (x.contenido ?? null) === contenido && (x.unidad_medida ?? null) === unidad)) {
         alert('Ya existe un producto con ese nombre.');
         return;
       }
@@ -137,6 +143,8 @@ export default function NuevaCompraPage() {
       const { data, error } = await (supabase.from('Producto') as any)
         .insert([{ 
           nombre: nombreNorm, 
+          contenido,
+          unidad_medida: unidad,
           codigo_barra: String(newProdData.codigo || '').trim() || null,
           precio_compra: newProdData.costo,
           precio_venta_publico: newProdData.venta,
@@ -151,7 +159,7 @@ export default function NuevaCompraPage() {
         setProductos([...productos, data]);
         addToCart(data);
         setIsNewProdOpen(false);
-        setNewProdData({ nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5 });
+        setNewProdData({ nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '' });
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error al crear producto';
@@ -291,7 +299,7 @@ export default function NuevaCompraPage() {
                       className="w-full p-6 text-left hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-colors flex justify-between items-center group"
                     >
                       <div>
-                        <p className="font-black text-gray-900 dark:text-white uppercase italic">{p.nombre}</p>
+                        <p className="font-black text-gray-900 dark:text-white uppercase italic">{nombreConMedida(p)}</p>
                         <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">{p.codigo_barra || 'SIN CÓDIGO'}</p>
                       </div>
                       <p className="font-black text-blue-600 text-lg group-hover:scale-110 transition-transform">{formatCurrency(p.precio_compra)}</p>
@@ -321,7 +329,7 @@ export default function NuevaCompraPage() {
                 {cart.map(item => (
                   <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-700/20 transition-colors">
                     <td className="px-10 py-6">
-                      <p className="font-black text-gray-900 dark:text-white uppercase italic">{item.nombre}</p>
+                      <p className="font-black text-gray-900 dark:text-white uppercase italic">{nombreConMedida(item)}</p>
                       <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{item.codigo_barra}</p>
                     </td>
                     <td className="px-10 py-6">
@@ -366,7 +374,7 @@ export default function NuevaCompraPage() {
               <div key={item.id} className="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-5 border border-gray-200 dark:border-gray-700 space-y-3">
                 <div className="flex justify-between items-start">
                   <div className="min-w-0 flex-1">
-                    <p className="font-black text-gray-900 dark:text-white uppercase italic text-sm break-words">{item.nombre}</p>
+                    <p className="font-black text-gray-900 dark:text-white uppercase italic text-sm break-words">{nombreConMedida(item)}</p>
                     <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest break-words">{item.codigo_barra}</p>
                   </div>
                   <button onClick={() => setCart(cart.filter(i => i.id !== item.id))} className="text-red-400 hover:text-red-600 p-2 shrink-0">✕</button>
@@ -468,6 +476,19 @@ export default function NuevaCompraPage() {
               <div>
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Descripción</label>
                 <input value={newProdData.nombre} onChange={e => setNewProdData({...newProdData, nombre: e.target.value})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold uppercase italic" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Contenido</label>
+                  <input type="number" step="any" min="0" placeholder="Ej: 1.5" value={newProdData.contenido} onChange={e => setNewProdData({...newProdData, contenido: e.target.value})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Unidad</label>
+                  <select value={newProdData.unidad} onChange={e => setNewProdData({...newProdData, unidad: e.target.value})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold">
+                    <option value="">Sin medida</option>
+                    {UNIDADES.map(u => <option key={u} value={u}>{u}</option>)}
+                  </select>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
