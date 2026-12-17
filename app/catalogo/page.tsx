@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { logPerf } from '@/lib/perf';
 import { supabase } from '@/lib/supabase';
+import Campanita from '@/components/Campanita';
 
 type CatalogProduct = {
   comparaciones?: { tienda: string; precio: number; ahorro: number }[];
@@ -307,6 +308,8 @@ export default function CatalogoPublico() {
             <div className="flex items-center justify-between gap-3">
               <h1 className="min-w-0 text-3xl md:text-4xl font-black text-gray-900 tracking-tight">Catálogo</h1>
 
+              <div className="shrink-0 flex items-center gap-1 sm:gap-2">
+              <Campanita variante="cliente" />
               {/* Botón de lista — visible siempre en el header (desktop y mobile) */}
               <button
                 aria-label="Mi Lista"
@@ -321,6 +324,7 @@ export default function CatalogoPublico() {
                   </span>
                 )}
               </button>
+              </div>
             </div>
             <p className="mt-2 text-gray-500 text-sm sm:text-base md:text-lg">Selecciona los productos que planeas comprar en tienda.</p>
           </header>

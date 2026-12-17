@@ -87,3 +87,36 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   }
 });
+
+// Avisos (notificaciones push): se muestran aunque la app esté cerrada
+self.addEventListener("push", (event) => {
+  let datos = {};
+  try { datos = event.data ? event.data.json() : {}; } catch (e) { datos = { titulo: "Balague Group", cuerpo: event.data ? event.data.text() : "" }; }
+  const titulo = datos.titulo || "Balague Group";
+  event.waitUntil(
+    self.registration.showNotification(titulo, {
+      body: datos.cuerpo || "",
+      icon: "/icons/icon-192x192.png",
+      badge: "/icons/icon-192x192.png",
+      tag: datos.tag || "aviso",
+      renotify: false,
+      data: { url: datos.url || "/" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const destino = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
+      for (const v of ventanas) {
+        if (v.url.startsWith(self.location.origin) && "focus" in v) {
+          v.navigate(destino).catch(() => {});
+          return v.focus();
+        }
+      }
+      return self.clients.openWindow(destino);
+    })
+  );
+});

@@ -10,6 +10,7 @@ import { usePermisos } from '@/hooks/usePermisos';
 import AuthGuard from '@/components/AuthGuard';
 import Sidebar from '@/components/Sidebar';
 import LogoutButton from '@/components/LogoutButton';
+import Campanita from '@/components/Campanita';
 
 // Definición de ítems de navegación según el rol para mobile
 const NAV_ITEMS = {
@@ -66,12 +67,7 @@ export default function DashboardLayout({
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
   const solicitudesRef = useRef<SolicitudAjuste[]>([]);
 
-  // Solicitar permiso de notificaciones del navegador (solo admin)
-  useEffect(() => {
-    if (role === 'admin' && 'Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
-  }, [role]);
+  // El permiso de notificaciones ahora se pide desde la campanita (botón Activar avisos).
 
   // Polling cada 20 segundos para detectar solicitudes nuevas (solo admin)
   useEffect(() => {
@@ -325,9 +321,7 @@ export default function DashboardLayout({
             </div>
 
             <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 shrink-0">
-              <button type="button" aria-label="Notificaciones" className="w-11 h-11 flex items-center justify-center text-gray-400 hover:text-blue-600 transition-colors">
-                <span className="text-xl">🔔</span>
-              </button>
+              <Campanita variante="personal" />
               <div className="h-8 w-px bg-gray-200 dark:bg-gray-800"></div>
               <div className="text-right hidden sm:block min-w-0">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">Fecha Hoy</p>
