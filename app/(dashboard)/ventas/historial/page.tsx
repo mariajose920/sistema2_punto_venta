@@ -39,7 +39,8 @@ interface Detalle {
 
 export default function HistorialVentasPage() {
   const { user, role } = useAuth();
-  const { puede } = usePermisos();
+  const { puede, listo } = usePermisos();
+  const veTodas = role === 'admin' || puede('historial_completo');
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -57,7 +58,7 @@ export default function HistorialVentasPage() {
 
   const fetchVentas = useCallback(async () => {
     try {
-      if (!user?.id || !role) return;
+      if (!user?.id || !role || !listo) return;
       setLoading(true);
       let consulta = (supabase as any)
         .from('Venta')
@@ -67,8 +68,8 @@ export default function HistorialVentasPage() {
           usuario:Usuario!Venta_id_usuario_cajera_fkey(nombre)
         `)
         .order('fecha_venta', { ascending: false });
-      // Cada cajera ve solo sus ventas; la administradora, todas.
-      if (role !== 'admin') consulta = consulta.eq('id_usuario_cajera', user.id);
+      // Cada cajera ve solo sus ventas, salvo que tenga el permiso de ver todas.
+      if (!veTodas) consulta = consulta.eq('id_usuario_cajera', user.id);
       const { data, error } = await consulta;
 
       if (error) throw error;
@@ -78,7 +79,7 @@ export default function HistorialVentasPage() {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, role]);
+  }, [user?.id, role, listo, veTodas]);
 
   useEffect(() => {
     fetchVentas();

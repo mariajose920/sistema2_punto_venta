@@ -16,6 +16,7 @@ export const PERMISOS = [
   { key: 'calculadora', label: 'Calculadora de costos' },
   { key: 'reportes', label: 'Reportes y análisis' },
   { key: 'comparar_precios', label: 'Comparar precios con otras tiendas' },
+  { key: 'historial_completo', label: 'Ver el historial de todas las ventas (sin esto, solo ve las suyas)' },
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number]['key'];
@@ -49,7 +50,8 @@ const APARTADOS: [string, Permiso[]][] = [
 ];
 
 export function puedeAbrir(ruta: string, role: string | null | undefined, puede: (p: Permiso) => boolean): boolean {
-  if (role === 'admin' || ruta === '/cajera') return true;
+  // Todas las cajeras pueden ver su propio historial de ventas.
+  if (role === 'admin' || ruta === '/cajera' || ruta === '/ventas/historial') return true;
   const apartado = APARTADOS.find(([base]) => ruta === base || ruta.startsWith(`${base}/`));
   return !!apartado && apartado[1].some(puede);
 }
