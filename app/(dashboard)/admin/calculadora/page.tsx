@@ -19,7 +19,7 @@ export default function CalculadoraCostos() {
     nombre: '',
     categoria: 'General',
     precio_venta: 0,
-    iva_incluido: false,
+    iva_incluido: true,
     codigo_barra: ''
   });
   const [loading, setLoading] = useState(false);

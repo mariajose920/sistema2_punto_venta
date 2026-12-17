@@ -63,7 +63,7 @@ export default function ProductosClient({
 
   const [isSearchingBarcode, setIsSearchingBarcode] = useState(false);
   const [precioTecleado, setPrecioTecleado] = useState('');
-  const [ivaIncluido, setIvaIncluido] = useState(false);
+  const [ivaIncluido, setIvaIncluido] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveProgress, setSaveProgress] = useState(0);
   const lastOpId = useRef(0);
@@ -256,7 +256,7 @@ export default function ProductosClient({
 
   const resetForm = useCallback(() => {
     setPrecioTecleado('');
-    setIvaIncluido(false);
+    setIvaIncluido(true);
     setEditingId(null);
     setImageFile(null);
     setShowNewCategoryInput(false);

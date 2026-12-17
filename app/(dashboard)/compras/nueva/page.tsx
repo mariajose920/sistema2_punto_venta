@@ -42,7 +42,7 @@ export default function NuevaCompraPage() {
   
   const [isNewProdOpen, setIsNewProdOpen] = useState(false);
   const [newProdData, setNewProdData] = useState({ 
-    nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '', ivaIncluido: false 
+    nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '', ivaIncluido: true 
   });
 
   const fetchData = useCallback(async () => {
@@ -158,7 +158,7 @@ export default function NuevaCompraPage() {
         setProductos([...productos, data]);
         addToCart(data);
         setIsNewProdOpen(false);
-        setNewProdData({ nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '', ivaIncluido: false });
+        setNewProdData({ nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '', ivaIncluido: true });
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error al crear producto';
