@@ -25,6 +25,18 @@ async function autorizar(request: NextRequest) {
   return { admin, yo: data.user.id };
 }
 
+// Siempre debe quedar al menos una administradora activa.
+const MENSAJE_ULTIMA = 'Debe quedar al menos una administradora activa. Primero deje a otra persona como administradora.';
+async function quedaOtraAdmin(admin: any, id: string) {
+  const { count } = await admin.from('Usuario').select('id', { count: 'exact', head: true })
+    .eq('rol', 'admin').eq('activo', true).neq('id', id);
+  return (count ?? 0) > 0;
+}
+async function esAdminActiva(admin: any, id: string) {
+  const { data } = await admin.from('Usuario').select('rol, activo').eq('id', id).single();
+  return data?.rol === 'admin' && data?.activo === true;
+}
+
 function limpiarPermisos(entrada: unknown): Permisos {
   const origen = (entrada ?? {}) as Record<string, unknown>;
   return Object.fromEntries(PERMISOS.map(p => [p.key, origen[p.key] === true]));
@@ -73,6 +85,10 @@ export async function PATCH(request: NextRequest) {
   if (password && password.length < 8) return error('La contraseña debe tener al menos 8 caracteres.');
   if (id === yo && (perfil.rol !== 'admin' || !perfil.activo)) return error('No puede quitarse a sí misma el acceso de administradora.');
 
+  if ((perfil.rol !== 'admin' || !perfil.activo) && (await esAdminActiva(admin, id)) && !(await quedaOtraAdmin(admin, id))) {
+    return error(MENSAJE_ULTIMA, 409);
+  }
+
   const { error: authError } = await admin.auth.admin.updateUserById(id, {
     email,
     email_confirm: true,
@@ -91,6 +107,8 @@ export async function DELETE(request: NextRequest) {
 
   const id = request.nextUrl.searchParams.get('id');
   if (!id || id === yo) return error('No se puede eliminar esta cuenta.');
+
+  if ((await esAdminActiva(admin, id)) && !(await quedaOtraAdmin(admin, id))) return error(MENSAJE_ULTIMA, 409);
 
   // Si tiene ventas u otros registros, la base lo impide: en ese caso se suspende.
   const { error: dbError } = await admin.from('Usuario').delete().eq('id', id);

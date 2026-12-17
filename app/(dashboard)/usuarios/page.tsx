@@ -262,18 +262,24 @@ export default function UsuariosPage() {
     }
   };
 
+  // La única administradora activa no puede dejar de serlo.
+  const esUnicaAdmin = (u?: { id?: string; rol?: string; activo?: boolean } | null) =>
+    !!u && u.rol === 'admin' && u.activo === true &&
+    usuarios.filter(x => x.rol === 'admin' && x.activo).length === 1;
+
   const handleToggleStatus = async (user: UsuarioRow) => {
     if (user.id === currentUser?.id) {
       alert('No puedes deshabilitar tu propia cuenta.');
       return;
     }
 
-    const { error } = await (supabase.from('Usuario') as any)
-      .update({ activo: !user.activo })
-      .eq('id', user.id);
-
-    if (error) alert('Error: ' + error.message);
-    else {
+    try {
+      await llamarApiUsuarios('PATCH', { ...user, activo: !user.activo, password: '' });
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+      return;
+    }
+    {
       fetchUsuarios();
       if (selectedUser?.id === user.id) {
         setSelectedUser({...user, activo: !user.activo});
@@ -444,12 +450,16 @@ export default function UsuariosPage() {
                   </button>
                   <button 
                     onClick={() => handleToggleStatus(selectedUser)}
+                    disabled={esUnicaAdmin(selectedUser)}
+                    title={esUnicaAdmin(selectedUser) ? 'Es la única administradora' : undefined}
                     className={`px-6 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all shadow-sm ${selectedUser.activo ? 'bg-amber-50 text-amber-600 hover:bg-amber-600 hover:text-white' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white'}`}
                   >
                     {selectedUser.activo ? 'Suspender' : 'Reactivar'}
                   </button>
                   <button 
                     onClick={() => handleDeleteUser(selectedUser.id)}
+                    disabled={esUnicaAdmin(selectedUser)}
+                    title={esUnicaAdmin(selectedUser) ? 'Es la única administradora' : undefined}
                     className="px-6 py-4 bg-red-50 text-red-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all shadow-sm"
                   >
                     🗑️ Eliminar
@@ -841,10 +851,13 @@ export default function UsuariosPage() {
             <form onSubmit={handleSaveUser} className="space-y-6">
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Tipo de cuenta</label>
-                  <select value={formData.rol} onChange={e => setFormData({...formData, rol: e.target.value as UsuarioRow['rol']})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
+                  <select disabled={formData.id !== '' && esUnicaAdmin(usuarios.find(u => u.id === formData.id))} value={formData.rol} onChange={e => setFormData({...formData, rol: e.target.value as UsuarioRow['rol']})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
                     <option value="cajera">Cajera</option>
                     <option value="admin">Administradora</option>
                   </select>
+                  {formData.id !== '' && esUnicaAdmin(usuarios.find(u => u.id === formData.id)) && (
+                    <p className="mt-2 px-2 text-xs font-bold text-amber-700">Es la única administradora: no se puede cambiar su tipo ni bloquearla. Primero deja a otra persona como administradora.</p>
+                  )}
                 </div>
 
               <div className="grid grid-cols-2 gap-6">
@@ -907,7 +920,7 @@ export default function UsuariosPage() {
               <div className="grid grid-cols-2 gap-6">
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Vigencia</label>
-                  <select value={formData.activo ? 'true' : 'false'} onChange={e => setFormData({...formData, activo: e.target.value === 'true'})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
+                  <select disabled={formData.id !== '' && esUnicaAdmin(usuarios.find(u => u.id === formData.id))} value={formData.activo ? 'true' : 'false'} onChange={e => setFormData({...formData, activo: e.target.value === 'true'})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
                     <option value="true">Activo</option>
                     <option value="false">Bloqueado</option>
                   </select>
