@@ -16,11 +16,6 @@ export const PERMISOS = [
   { key: 'calculadora', label: 'Calculadora de costos' },
   { key: 'reportes', label: 'Reportes y análisis' },
   { key: 'comparar_precios', label: 'Comparar precios con otras tiendas' },
-  { key: 'ver_costos', label: 'Ver y cambiar el costo de compra de los productos' },
-  { key: 'compras', label: 'Compras y proveedores' },
-  { key: 'calculadora', label: 'Calculadora de costos' },
-  { key: 'reportes', label: 'Reportes y análisis' },
-  { key: 'comparar_precios', label: 'Comparar precios con otras tiendas' },
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number]['key'];
@@ -46,11 +41,6 @@ const APARTADOS: [string, Permiso[]][] = [
   ['/clientes', ['clientes']],
   ['/pedidos', ['pedidos']],
   ['/caja', ['caja']],
-  ['/compras', ['compras']],
-  ['/proveedores', ['compras']],
-  ['/admin/calculadora', ['calculadora']],
-  ['/reportes', ['reportes']],
-  ['/comparar-precios', ['comparar_precios']],
   ['/compras', ['compras']],
   ['/proveedores', ['compras']],
   ['/admin/calculadora', ['calculadora']],

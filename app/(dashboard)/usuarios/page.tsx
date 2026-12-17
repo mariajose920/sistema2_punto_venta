@@ -931,7 +931,9 @@ export default function UsuariosPage() {
                 />
               </div>
 
-              {formData.rol === 'cajera' ? (
+              {formData.id ? (
+                <p className="text-sm font-bold text-gray-500 px-2">Los permisos se marcan y quitan en el panel de la cuenta, bajo "Permisos". Cada cambio se guarda al momento.</p>
+              ) : formData.rol === 'cajera' ? (
                 <fieldset className="space-y-1">
                   <legend className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 px-2">Qué puede hacer</legend>
                   {PERMISOS.map(p => (
