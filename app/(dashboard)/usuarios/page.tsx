@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import { PERMISOS, PERMISOS_POR_DEFECTO, type Permisos } from '@/lib/permisos';
+import { PERMISOS, PERMISOS_POR_DEFECTO, esAdminPrincipal, type Permisos } from '@/lib/permisos';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { normalizeText, formatCurrency } from '@/lib/utils';
@@ -263,9 +263,34 @@ export default function UsuariosPage() {
   };
 
   // La única administradora activa no puede dejar de serlo.
-  const esUnicaAdmin = (u?: { id?: string; rol?: string; activo?: boolean } | null) =>
-    !!u && u.rol === 'admin' && u.activo === true &&
-    usuarios.filter(x => x.rol === 'admin' && x.activo).length === 1;
+  const motivoBloqueo = (u?: { email?: string; rol?: string; activo?: boolean } | null): string | null => {
+    if (!u) return null;
+    if (esAdminPrincipal(u.email)) return 'Es la administradora principal: no se le puede cambiar el tipo, bloquear ni eliminar.';
+    if (u.rol === 'admin' && u.activo === true && usuarios.filter(x => x.rol === 'admin' && x.activo).length === 1) {
+      return 'Es la única administradora: primero deja a otra persona como administradora.';
+    }
+    return null;
+  };
+
+  // Pasa la cuenta de cajera a administradora o al revés.
+  const cambiarRango = async (u: UsuarioRow) => {
+    const nuevoRol = u.rol === 'admin' ? 'cajera' : 'admin';
+    const mensaje = nuevoRol === 'admin'
+      ? `¿Pasar a ${u.nombre || u.email} a administradora? Podrá ver todo y gestionar cuentas.`
+      : `¿Pasar a ${u.nombre || u.email} a cajera? Solo podrá hacer lo que le dejes marcado en Permisos.`;
+    if (!window.confirm(mensaje)) return;
+    setGuardandoCuenta(true);
+    try {
+      await llamarApiUsuarios('PATCH', { ...u, rol: nuevoRol, password: '' });
+      const nuevo = { ...u, rol: nuevoRol } as UsuarioRow;
+      setSelectedUser(actual => (actual?.id === u.id ? nuevo : actual));
+      setUsuarios(lista => lista.map(x => (x.id === u.id ? nuevo : x)));
+    } catch (err: any) {
+      alert('No se pudo cambiar el tipo de cuenta: ' + err.message);
+    } finally {
+      setGuardandoCuenta(false);
+    }
+  };
 
   const handleToggleStatus = async (user: UsuarioRow) => {
     if (user.id === currentUser?.id) {
@@ -448,18 +473,26 @@ export default function UsuariosPage() {
                   >
                     🔑 Cambiar contraseña
                   </button>
+                  <button
+                    onClick={() => cambiarRango(selectedUser)}
+                    disabled={!!motivoBloqueo(selectedUser) || selectedUser.id === currentUser?.id || guardandoCuenta}
+                    title={motivoBloqueo(selectedUser) ?? (selectedUser.id === currentUser?.id ? 'No puedes cambiar tu propio tipo de cuenta' : undefined)}
+                    className="px-6 py-4 bg-indigo-50 text-indigo-700 rounded-2xl font-black text-[10px] uppercase tracking-widest disabled:opacity-40"
+                  >
+                    {selectedUser.rol === 'admin' ? '⬇️ Pasar a cajera' : '⬆️ Pasar a administradora'}
+                  </button>
                   <button 
                     onClick={() => handleToggleStatus(selectedUser)}
-                    disabled={esUnicaAdmin(selectedUser)}
-                    title={esUnicaAdmin(selectedUser) ? 'Es la única administradora' : undefined}
+                    disabled={!!motivoBloqueo(selectedUser)}
+                    title={motivoBloqueo(selectedUser) ?? undefined}
                     className={`px-6 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all shadow-sm ${selectedUser.activo ? 'bg-amber-50 text-amber-600 hover:bg-amber-600 hover:text-white' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white'}`}
                   >
                     {selectedUser.activo ? 'Suspender' : 'Reactivar'}
                   </button>
                   <button 
                     onClick={() => handleDeleteUser(selectedUser.id)}
-                    disabled={esUnicaAdmin(selectedUser)}
-                    title={esUnicaAdmin(selectedUser) ? 'Es la única administradora' : undefined}
+                    disabled={!!motivoBloqueo(selectedUser)}
+                    title={motivoBloqueo(selectedUser) ?? undefined}
                     className="px-6 py-4 bg-red-50 text-red-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all shadow-sm"
                   >
                     🗑️ Eliminar
@@ -489,7 +522,7 @@ export default function UsuariosPage() {
               <div className="my-6 bg-white p-4 sm:p-8 rounded-[2rem] border border-gray-100 shadow-sm">
                 <h4 className="text-lg font-bold text-gray-900">Permisos</h4>
                 {selectedUser.rol === 'admin' ? (
-                  <p className="text-sm text-gray-600 mt-1">La administradora puede hacer todo. Para limitarla, edita la cuenta y cámbiala a cajera.</p>
+                  <p className="text-sm text-gray-600 mt-1">{esAdminPrincipal(selectedUser.email) ? 'Administradora principal: tiene todos los permisos y no se pueden quitar.' : 'La administradora puede hacer todo. Para elegir sus permisos, pásala a cajera.'}</p>
                 ) : (
                   <>
                     <p className="text-sm text-gray-600 mt-1 mb-3">Cada cambio se guarda al momento. La cajera lo ve al recargar la página.</p>
@@ -851,12 +884,12 @@ export default function UsuariosPage() {
             <form onSubmit={handleSaveUser} className="space-y-6">
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Tipo de cuenta</label>
-                  <select disabled={formData.id !== '' && esUnicaAdmin(usuarios.find(u => u.id === formData.id))} value={formData.rol} onChange={e => setFormData({...formData, rol: e.target.value as UsuarioRow['rol']})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
+                  <select disabled={formData.id !== '' && !!motivoBloqueo(usuarios.find(u => u.id === formData.id))} value={formData.rol} onChange={e => setFormData({...formData, rol: e.target.value as UsuarioRow['rol']})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
                     <option value="cajera">Cajera</option>
                     <option value="admin">Administradora</option>
                   </select>
-                  {formData.id !== '' && esUnicaAdmin(usuarios.find(u => u.id === formData.id)) && (
-                    <p className="mt-2 px-2 text-xs font-bold text-amber-700">Es la única administradora: no se puede cambiar su tipo ni bloquearla. Primero deja a otra persona como administradora.</p>
+                  {formData.id !== '' && !!motivoBloqueo(usuarios.find(u => u.id === formData.id)) && (
+                    <p className="mt-2 px-2 text-xs font-bold text-amber-700">{motivoBloqueo(usuarios.find(u => u.id === formData.id))}</p>
                   )}
                 </div>
 
@@ -920,7 +953,7 @@ export default function UsuariosPage() {
               <div className="grid grid-cols-2 gap-6">
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Vigencia</label>
-                  <select disabled={formData.id !== '' && esUnicaAdmin(usuarios.find(u => u.id === formData.id))} value={formData.activo ? 'true' : 'false'} onChange={e => setFormData({...formData, activo: e.target.value === 'true'})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
+                  <select disabled={formData.id !== '' && !!motivoBloqueo(usuarios.find(u => u.id === formData.id))} value={formData.activo ? 'true' : 'false'} onChange={e => setFormData({...formData, activo: e.target.value === 'true'})} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-[10px] uppercase tracking-widest appearance-none">
                     <option value="true">Activo</option>
                     <option value="false">Bloqueado</option>
                   </select>

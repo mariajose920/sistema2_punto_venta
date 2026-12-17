@@ -43,3 +43,7 @@ export function puedeAbrir(ruta: string, role: string | null | undefined, puede:
   const apartado = APARTADOS.find(([base]) => ruta === base || ruta.startsWith(`${base}/`));
   return !!apartado && apartado[1].some(puede);
 }
+
+// Cuenta principal: siempre administradora y activa; no se le puede cambiar el rango ni quitar permisos.
+export const ADMIN_PRINCIPAL = 'admin@gmail.com';
+export const esAdminPrincipal = (email?: string | null) => (email ?? '').trim().toLowerCase() === ADMIN_PRINCIPAL;

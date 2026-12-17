@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
-import { PERMISOS, type Permisos } from '@/lib/permisos';
+import { PERMISOS, esAdminPrincipal, type Permisos } from '@/lib/permisos';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +31,11 @@ async function quedaOtraAdmin(admin: any, id: string) {
   const { count } = await admin.from('Usuario').select('id', { count: 'exact', head: true })
     .eq('rol', 'admin').eq('activo', true).neq('id', id);
   return (count ?? 0) > 0;
+}
+const MENSAJE_PRINCIPAL = 'Esta es la cuenta de administradora principal: no se le puede cambiar el tipo, bloquear ni eliminar.';
+async function esPrincipal(admin: any, id: string) {
+  const { data } = await admin.from('Usuario').select('email').eq('id', id).single();
+  return esAdminPrincipal(data?.email);
 }
 async function esAdminActiva(admin: any, id: string) {
   const { data } = await admin.from('Usuario').select('rol, activo').eq('id', id).single();
@@ -85,6 +90,7 @@ export async function PATCH(request: NextRequest) {
   if (password && password.length < 8) return error('La contraseña debe tener al menos 8 caracteres.');
   if (id === yo && (perfil.rol !== 'admin' || !perfil.activo)) return error('No puede quitarse a sí misma el acceso de administradora.');
 
+  if ((perfil.rol !== 'admin' || !perfil.activo) && (await esPrincipal(admin, id))) return error(MENSAJE_PRINCIPAL, 409);
   if ((perfil.rol !== 'admin' || !perfil.activo) && (await esAdminActiva(admin, id)) && !(await quedaOtraAdmin(admin, id))) {
     return error(MENSAJE_ULTIMA, 409);
   }
@@ -108,6 +114,7 @@ export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get('id');
   if (!id || id === yo) return error('No se puede eliminar esta cuenta.');
 
+  if (await esPrincipal(admin, id)) return error(MENSAJE_PRINCIPAL, 409);
   if ((await esAdminActiva(admin, id)) && !(await quedaOtraAdmin(admin, id))) return error(MENSAJE_ULTIMA, 409);
 
   // Si tiene ventas u otros registros, la base lo impide: en ese caso se suspende.
