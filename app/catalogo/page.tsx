@@ -5,6 +5,7 @@ import { logPerf } from '@/lib/perf';
 import { supabase } from '@/lib/supabase';
 
 type CatalogProduct = {
+  comparaciones?: { tienda: string; precio: number; ahorro: number }[];
   id: string;
   nombre: string;
   categoria: string | null;
@@ -21,6 +22,7 @@ interface CartItem {
 export default function CatalogoPublico() {
   const [productos, setProductos] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busqueda, setBusqueda] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
   
@@ -61,6 +63,30 @@ export default function CatalogoPublico() {
       setLoading(false);
     }
   };
+
+  // Buscador: sin tildes ni mayúsculas; primero lo que más se parece a lo escrito.
+  const limpiar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const productosVisibles = (() => {
+    const palabras = limpiar(busqueda).split(/\s+/).filter(Boolean);
+    if (palabras.length === 0) return productos;
+    const consulta = palabras.join(' ');
+    return productos
+      .map(p => {
+        const nombre = limpiar(p.nombre);
+        const cat = limpiar(p.categoria ?? '');
+        if (!palabras.every(w => nombre.includes(w) || cat.includes(w))) return null;
+        let puntos = 1;
+        if (nombre === consulta) puntos = 100;
+        else if (nombre.startsWith(consulta)) puntos = 80;
+        else if (nombre.split(/\s+/).some(w => w.startsWith(palabras[0]))) puntos = 50;
+        else if (nombre.includes(consulta)) puntos = 30;
+        else if (palabras.every(w => nombre.includes(w))) puntos = 10;
+        return { p, puntos };
+      })
+      .filter((x): x is { p: CatalogProduct; puntos: number } => x !== null)
+      .sort((a, b) => b.puntos - a.puntos || a.p.nombre.localeCompare(b.p.nombre, 'es'))
+      .map(x => x.p);
+  })();
 
   const getStockStatus = (stock: number | null) => {
     const normalizedStock = stock ?? 0;
@@ -307,11 +333,25 @@ export default function CatalogoPublico() {
             </div>
           </div>
 
+          <div className="mb-6">
+            <label htmlFor="buscador" className="sr-only">Buscar producto</label>
+            <input
+              id="buscador"
+              type="search"
+              value={busqueda}
+              onChange={e => setBusqueda(e.target.value)}
+              placeholder="🔍 Buscar producto… (ej: leche, arroz, galletas)"
+              className="w-full p-4 md:p-5 bg-white border border-gray-300 rounded-2xl text-base md:text-lg font-semibold text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
           {loading ? (
             <div className="flex justify-center py-20 text-blue-600">Cargando catálogo...</div>
+          ) : productosVisibles.length === 0 ? (
+            <div className="text-center py-16 text-gray-500 font-semibold">No encontramos productos con "{busqueda}". Prueba con otra palabra.</div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-              {productos.map(producto => {
+              {productosVisibles.map(producto => {
                 const stockActual = producto.stock_actual ?? 0;
                 const precioProducto = producto.precio_venta_publico ?? 0;
                 const status = getStockStatus(producto.stock_actual);
@@ -344,6 +384,15 @@ export default function CatalogoPublico() {
                           ${precioProducto.toLocaleString('es-CL')}
                         </span>
                       </div>
+                      {(producto.comparaciones ?? []).length > 0 && (
+                        <div className="mt-2 space-y-1">
+                          {(producto.comparaciones ?? []).map(c => (
+                            <p key={c.tienda} className="text-[11px] md:text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-2 py-1 font-semibold leading-snug">
+                              En {c.tienda} está a ${c.precio.toLocaleString('es-CL')}: <strong>te ahorras ${c.ahorro.toLocaleString('es-CL')}</strong>
+                            </p>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <button
                       onClick={() => addToCart(producto)}
