@@ -399,19 +399,38 @@ export default function CatalogoPublico() {
                         </div>
                       )}
                     </div>
-                    <button
-                      onClick={() => addToCart(producto)}
-                      disabled={isOutOfStock}
-                      className={`mt-4 w-full py-2.5 md:py-3 rounded-xl font-bold transition-all text-sm md:text-base border ${
-                        isOutOfStock
-                          ? 'bg-gray-50 border-gray-200 text-gray-500 cursor-not-allowed'
-                          : inCart
-                          ? 'bg-blue-700 border-blue-600 text-white hover:bg-blue-600 active:scale-95 shadow-sm'
-                          : 'bg-gray-100 border-gray-200 text-gray-900 hover:bg-blue-600 hover:border-blue-500 active:scale-95 shadow-sm'
-                      }`}
-                    >
-                      {isOutOfStock ? 'Agotado' : inCart ? `+ Agregar otra` : 'Agregar a la Lista'}
-                    </button>
+                    {inCart && !isOutOfStock ? (
+                      <div className="mt-4 w-full flex items-center justify-between rounded-xl border border-blue-600 bg-blue-700 text-white overflow-hidden shadow-sm">
+                        <button
+                          onClick={() => (inCart.cantidad <= 1 ? removeFromCart(producto.id) : updateQuantity(producto.id, -1))}
+                          aria-label={`Quitar una unidad de ${producto.nombre}`}
+                          className="w-14 py-2.5 md:py-3 text-xl md:text-2xl font-black hover:bg-blue-600 active:scale-95 transition-all"
+                        >
+                          −
+                        </button>
+                        <span className="font-black text-base md:text-lg" aria-live="polite">{inCart.cantidad}</span>
+                        <button
+                          onClick={() => addToCart(producto)}
+                          disabled={inCart.cantidad >= stockActual}
+                          aria-label={`Agregar una unidad de ${producto.nombre}`}
+                          className="w-14 py-2.5 md:py-3 text-xl md:text-2xl font-black hover:bg-blue-600 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          +
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => addToCart(producto)}
+                        disabled={isOutOfStock}
+                        className={`mt-4 w-full py-2.5 md:py-3 rounded-xl font-bold transition-all text-sm md:text-base border ${
+                          isOutOfStock
+                            ? "bg-gray-50 border-gray-200 text-gray-500 cursor-not-allowed"
+                            : "bg-gray-100 border-gray-200 text-gray-900 hover:bg-blue-600 hover:border-blue-500 active:scale-95 shadow-sm"
+                        }`}
+                      >
+                        {isOutOfStock ? "Agotado" : "Agregar a la Lista"}
+                      </button>
+                    )}
                   </div>
                 );
               })}
