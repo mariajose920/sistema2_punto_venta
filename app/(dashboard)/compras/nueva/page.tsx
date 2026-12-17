@@ -5,6 +5,7 @@ import { UNIDADES, nombreConMedida } from '@/lib/medidas';
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import { useRouter } from 'next/navigation';
 import { normalizeText, formatCurrency } from '@/lib/utils';
 import { Database } from '@/types/database.types';
@@ -20,7 +21,8 @@ interface CompraItem extends ProductoRow {
 }
 
 export default function NuevaCompraPage() {
-  const { role, isMounted } = useAuth();
+  const { isMounted } = useAuth();
+  const { puede, listo } = usePermisos();
   const router = useRouter();
   
   const [productos, setProductos] = useState<ProductoRow[]>([]);
@@ -61,10 +63,10 @@ export default function NuevaCompraPage() {
   }, []);
 
   useEffect(() => {
-    if (!isMounted) return;
-    if (role !== 'admin') { router.push('/login'); return; }
+    if (!isMounted || !listo) return;
+    if (!puede('compras')) { router.push('/cajera'); return; }
     fetchData();
-  }, [role, router, isMounted, fetchData]);
+  }, [puede, listo, router, isMounted, fetchData]);
 
   // Búsqueda Robusta
   const filteredProducts = useMemo(() => {

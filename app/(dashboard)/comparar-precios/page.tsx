@@ -4,6 +4,7 @@ import { conMedida } from '@/lib/medidas';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import { formatCurrency } from '@/lib/utils';
 
 type Tienda = 'lider' | 'jumbo';
@@ -54,7 +55,9 @@ async function llamarApi(metodo: 'POST' | 'GET', query = '', cuerpo?: unknown) {
 }
 
 export default function CompararPreciosPage() {
-  const { role, user } = useAuth();
+  const { user } = useAuth();
+  const { puede, listo } = usePermisos();
+  const autorizado = puede('comparar_precios');
   const [productos, setProductos] = useState<ProductoMio[]>([]);
   const [confirmados, setConfirmados] = useState<Confirmado[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -82,8 +85,8 @@ export default function CompararPreciosPage() {
   }, []);
 
   useEffect(() => {
-    if (role === 'admin') void cargar();
-  }, [role, cargar]);
+    if (listo && autorizado) void cargar();
+  }, [listo, autorizado, cargar]);
 
   const porProducto = useMemo(() => {
     const mapa = new Map<string, Confirmado[]>();
@@ -149,8 +152,9 @@ export default function CompararPreciosPage() {
     else await cargar();
   };
 
-  if (role !== 'admin') {
-    return <p className="p-8 text-center font-semibold text-gray-600">Esta sección es solo para la administradora.</p>;
+  if (!listo) return null;
+  if (!autorizado) {
+    return <p className="p-8 text-center font-semibold text-gray-600">No tienes permiso para comparar precios.</p>;
   }
 
   const misConfirmados = seleccionado ? porProducto.get(seleccionado.id) || [] : [];

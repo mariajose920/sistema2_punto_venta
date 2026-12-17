@@ -30,8 +30,9 @@ async function autorizar(request: NextRequest) {
   const { data } = await admin.auth.getUser(token);
   if (!data.user) return error('Sesión no válida.', 401);
 
-  const { data: perfil } = await admin.from('Usuario').select('rol, activo').eq('id', data.user.id).single();
-  if (perfil?.rol !== 'admin' || !perfil.activo) return error('Solo la administradora puede comparar precios.', 403);
+  const { data: perfil } = await admin.from('Usuario').select('rol, activo, permisos').eq('id', data.user.id).single();
+  const puede = perfil?.activo && (perfil.rol === 'admin' || (perfil.permisos as any)?.comparar_precios === true);
+  if (!puede) return error('No tienes permiso para comparar precios.', 403);
   return null;
 }
 

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import Link from 'next/link';
 import { Database } from '@/types/database.types';
 import { normalizeText } from '@/lib/utils';
@@ -11,7 +12,9 @@ type ProveedorRow = Database['public']['Tables']['Proveedor']['Row'];
 type CompraRow = Database['public']['Tables']['Compra']['Row'];
 
 export default function ProveedoresPage() {
-  const { role, isMounted } = useAuth();
+  const { isMounted } = useAuth();
+  const { puede, listo } = usePermisos();
+  const autorizado = puede('compras');
 
   // Estados de datos
   const [proveedores, setProveedores] = useState<ProveedorRow[]>([]);
@@ -49,8 +52,8 @@ export default function ProveedoresPage() {
   }, []);
 
   useEffect(() => {
-    if (isMounted && role === 'admin') fetchProveedores();
-  }, [role, isMounted, fetchProveedores]);
+    if (isMounted && listo && autorizado) fetchProveedores();
+  }, [autorizado, listo, isMounted, fetchProveedores]);
 
   useEffect(() => {
     const term = normalizeText(search);
@@ -200,11 +203,12 @@ export default function ProveedoresPage() {
     );
   }
 
-  if (role !== 'admin') {
+  if (!listo) return null;
+  if (!autorizado) {
     return (
       <div className="p-12 text-center">
         <h2 className="text-2xl font-black text-red-500 uppercase italic">Acceso Restringido</h2>
-        <p className="text-gray-500 font-bold mt-2">Solo los administradores pueden gestionar proveedores.</p>
+        <p className="text-gray-500 font-bold mt-2">No tienes permiso para gestionar proveedores.</p>
         <Link href="/" className="mt-6 inline-block bg-gray-900 text-white px-8 py-3 rounded-xl font-bold uppercase text-xs">Volver</Link>
       </div>
     );

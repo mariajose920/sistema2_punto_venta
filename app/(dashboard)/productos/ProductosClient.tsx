@@ -845,7 +845,7 @@ export default function ProductosClient({
                   </label>
                   <p className="mt-2 text-sm font-bold text-gray-700 dark:text-gray-300">Se venderá a: ${(formData.precio_venta_publico || 0).toLocaleString('es-CL')} (IVA incluido)</p>
                 </div>
-                {puede('editar_productos') && (
+                {puede('ver_costos') && (
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Costo Compra ($)</label>
                   <input

@@ -6,6 +6,7 @@ import { conMedida, nombreConMedida } from '@/lib/medidas';
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import { formatCurrency, normalizeText, roundMoney } from '@/lib/utils';
 import { Database } from '@/types/database.types';
 
@@ -22,7 +23,9 @@ interface ReportData {
 }
 
 export default function ReportesPage() {
-  const { role, isMounted } = useAuth();
+  const { isMounted } = useAuth();
+  const { puede, listo } = usePermisos();
+  const autorizado = puede('reportes');
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<ReportData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -122,10 +125,10 @@ export default function ReportesPage() {
   }, [fechaDesde, fechaHasta]);
 
   useEffect(() => {
-    if (isMounted && role === 'admin') {
+    if (isMounted && listo && autorizado) {
       fetchData();
     }
-  }, [isMounted, role, fetchData]);
+  }, [isMounted, listo, autorizado, fetchData]);
 
   // Cálculos Memorizados
   const stats = useMemo(() => {
@@ -243,12 +246,13 @@ export default function ReportesPage() {
     return <div className="p-20 text-center animate-pulse font-black text-gray-400 uppercase tracking-widest">Generando Inteligencia de Negocios...</div>;
   }
 
-  if (role !== 'admin') {
+  if (!listo) return null;
+  if (!autorizado) {
     return (
       <div className="p-16 text-center max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-[3rem] border border-gray-100 shadow-2xl">
         <div className="text-6xl mb-6">🔒</div>
         <h2 className="text-3xl font-black text-gray-900 dark:text-white uppercase italic tracking-tighter">Área Restringida</h2>
-        <p className="text-gray-400 font-bold mt-4 leading-relaxed">Se requiere perfil de Administrador para acceder a Reportes y Análisis.</p>
+        <p className="text-gray-400 font-bold mt-4 leading-relaxed">No tienes permiso para ver Reportes y Análisis.</p>
       </div>
     );
   }

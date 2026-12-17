@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import Link from 'next/link';
 
 interface Compra {
@@ -16,6 +17,8 @@ interface Compra {
 
 export default function ComprasPage() {
   const { role } = useAuth();
+  const { puede, listo } = usePermisos();
+  const autorizado = puede('compras');
   const [compras, setCompras] = useState<Compra[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -37,11 +40,12 @@ export default function ComprasPage() {
   }, []);
 
   useEffect(() => {
-    if (role === 'admin') fetchCompras();
-  }, [role, fetchCompras]);
+    if (listo && autorizado) fetchCompras();
+  }, [listo, autorizado, fetchCompras]);
 
-  if (role !== 'admin') {
-    return <div className="p-12 text-center font-bold text-red-500">Acceso Restringido: Solo el administrador puede gestionar compras.</div>;
+  if (!listo) return null;
+  if (!autorizado) {
+    return <div className="p-12 text-center font-bold text-red-500">No tienes permiso para ver las compras.</div>;
   }
 
   return (

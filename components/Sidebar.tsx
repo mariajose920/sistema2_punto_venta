@@ -86,11 +86,11 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
             ))}
           </div>
         </div>
-        {role === 'admin' && (
+        {(role === 'admin' || [3, 4, 6, 7].some(i => ver(NAV_ITEMS.admin[i].href))) && (
           <div>
             <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Gestión</p>
             <div className="space-y-1">
-              {NAV_ITEMS.admin.slice(2, 8).map(item => (
+              {NAV_ITEMS.admin.slice(2, 8).filter(item => role === 'admin' || ver(item.href)).map(item => (
                 <SidebarNavLink key={item.href} item={item} active={pathname === item.href} />
               ))}
             </div>
