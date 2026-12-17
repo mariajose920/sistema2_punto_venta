@@ -1,6 +1,6 @@
 "use client";
 
-import { conIva } from '@/lib/precios';
+import { precioFinal } from '@/lib/precios';
 import { UNIDADES, nombreConMedida } from '@/lib/medidas';
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -42,7 +42,7 @@ export default function NuevaCompraPage() {
   
   const [isNewProdOpen, setIsNewProdOpen] = useState(false);
   const [newProdData, setNewProdData] = useState({ 
-    nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '' 
+    nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '', ivaIncluido: false 
   });
 
   const fetchData = useCallback(async () => {
@@ -146,7 +146,7 @@ export default function NuevaCompraPage() {
           unidad_medida: unidad,
           codigo_barra: String(newProdData.codigo || '').trim() || null,
           precio_compra: newProdData.costo,
-          precio_venta_publico: conIva(newProdData.venta),
+          precio_venta_publico: precioFinal(newProdData.venta, newProdData.ivaIncluido),
           categoria: normalizeText(newProdData.categoria),
           stock_minimo: newProdData.stockMin,
           stock_actual: 0 
@@ -158,7 +158,7 @@ export default function NuevaCompraPage() {
         setProductos([...productos, data]);
         addToCart(data);
         setIsNewProdOpen(false);
-        setNewProdData({ nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '' });
+        setNewProdData({ nombre: '', codigo: '', costo: 0, venta: 0, categoria: '', stockMin: 5, contenido: '', unidad: '', ivaIncluido: false });
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error al crear producto';
@@ -490,9 +490,13 @@ export default function NuevaCompraPage() {
                   <input type="number" value={newProdData.costo} onChange={e => { e.target.value = e.target.value.replace(/^0+(?=\d)/, ''); setNewProdData({...newProdData, costo: Number(e.target.value)}) }} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-blue-600" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Venta sin IVA ($)</label>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Precio de venta ($)</label>
                   <input type="number" value={newProdData.venta} onChange={e => { e.target.value = e.target.value.replace(/^0+(?=\d)/, ''); setNewProdData({...newProdData, venta: Number(e.target.value)}) }} className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-emerald-600" />
-                  <p className="mt-2 px-2 text-xs font-bold text-gray-600">Con IVA: ${conIva(newProdData.venta).toLocaleString('es-CL')}</p>
+                  <label className="mt-2 flex items-center gap-2 text-sm font-bold text-gray-800 cursor-pointer">
+                    <input type="checkbox" className="w-5 h-5" checked={newProdData.ivaIncluido} onChange={e => setNewProdData({...newProdData, ivaIncluido: e.target.checked})} />
+                    El precio que escribí ya incluye IVA
+                  </label>
+                  <p className="mt-2 px-2 text-xs font-bold text-gray-600">Se venderá a: ${precioFinal(newProdData.venta, newProdData.ivaIncluido).toLocaleString('es-CL')}</p>
                 </div>
               </div>
               <div className="flex gap-4 pt-6">

@@ -2,7 +2,7 @@
 
 export const maxDuration = 60;
 
-import { conIva, sinIva } from '@/lib/precios';
+import { precioFinal } from '@/lib/precios';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
@@ -62,6 +62,8 @@ export default function ProductosClient({
   });
 
   const [isSearchingBarcode, setIsSearchingBarcode] = useState(false);
+  const [precioTecleado, setPrecioTecleado] = useState('');
+  const [ivaIncluido, setIvaIncluido] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveProgress, setSaveProgress] = useState(0);
   const lastOpId = useRef(0);
@@ -253,6 +255,8 @@ export default function ProductosClient({
   };
 
   const resetForm = useCallback(() => {
+    setPrecioTecleado('');
+    setIvaIncluido(false);
     setEditingId(null);
     setImageFile(null);
     setShowNewCategoryInput(false);
@@ -552,6 +556,9 @@ export default function ProductosClient({
 
   const openEdit = (p: ProductoRow) => {
     setEditingId(p.id);
+    // Al editar se muestra el precio ya guardado (con IVA); solo cambia si lo modifican.
+    setPrecioTecleado(String(p.precio_venta_publico || ''));
+    setIvaIncluido(true);
     setImageFile(null);
     setAjusteStock('');
     setMotivoSolicitud('');
@@ -815,19 +822,28 @@ export default function ProductosClient({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Precio sin IVA ($)</label>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Precio ($)</label>
                   <input
-                    key={editingId || 'nuevo'}
                     required
                     type="number"
                     step="1"
                     min="0"
-                    defaultValue={formData.precio_venta_publico ? sinIva(formData.precio_venta_publico) : ''}
+                    value={precioTecleado}
                     disabled={!!editingId && !puede('editar_productos')}
-                    onChange={e => setFormData({ ...formData, precio_venta_publico: conIva(Math.max(0, Number(e.target.value) || 0)) })}
+                    onChange={e => {
+                      setPrecioTecleado(e.target.value);
+                      setFormData({ ...formData, precio_venta_publico: precioFinal(Number(e.target.value) || 0, ivaIncluido) });
+                    }}
                     className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-xl text-blue-600"
                   />
-                  <p className="mt-2 text-sm font-bold text-gray-700 dark:text-gray-300">Precio de venta con IVA: ${(formData.precio_venta_publico || 0).toLocaleString('es-CL')}</p>
+                  <label className="mt-2 flex items-center gap-2 text-sm font-bold text-gray-800 cursor-pointer">
+                    <input type="checkbox" className="w-5 h-5" checked={ivaIncluido} onChange={e => {
+                    setIvaIncluido(e.target.checked);
+                    setFormData({ ...formData, precio_venta_publico: precioFinal(Number(precioTecleado) || 0, e.target.checked) });
+                  }} />
+                    El precio que escribí ya incluye IVA
+                  </label>
+                  <p className="mt-2 text-sm font-bold text-gray-700 dark:text-gray-300">Se venderá a: ${(formData.precio_venta_publico || 0).toLocaleString('es-CL')} (IVA incluido)</p>
                 </div>
                 {puede('editar_productos') && (
                 <div>

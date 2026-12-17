@@ -1,6 +1,6 @@
 "use client";
 
-import { conIva } from '@/lib/precios';
+import { precioFinal } from '@/lib/precios';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
@@ -19,6 +19,7 @@ export default function CalculadoraCostos() {
     nombre: '',
     categoria: 'General',
     precio_venta: 0,
+    iva_incluido: false,
     codigo_barra: ''
   });
   const [loading, setLoading] = useState(false);
@@ -56,7 +57,7 @@ export default function CalculadoraCostos() {
   };
 
   const costoTotal = componentes.reduce((acc, c) => acc + (c.precio_compra * c.cantidad), 0);
-  const margen = conIva(nuevoProducto.precio_venta || 0) - costoTotal;
+  const margen = precioFinal(nuevoProducto.precio_venta || 0, nuevoProducto.iva_incluido) - costoTotal;
 
   const guardarProducto = async () => {
     if (!nuevoProducto.nombre || nuevoProducto.precio_venta <= 0) {
@@ -71,7 +72,7 @@ export default function CalculadoraCostos() {
         nombre: nuevoProducto.nombre,
         categoria: nuevoProducto.categoria,
         precio_compra: costoTotal,
-        precio_venta_publico: conIva(nuevoProducto.precio_venta),
+        precio_venta_publico: precioFinal(nuevoProducto.precio_venta, nuevoProducto.iva_incluido),
         codigo_barra: nuevoProducto.codigo_barra || null,
         stock_actual: 0,
         stock_minimo: 5
@@ -188,14 +189,18 @@ export default function CalculadoraCostos() {
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase">Precio sin IVA</label>
+              <label className="text-xs font-bold text-gray-400 uppercase">Precio</label>
               <input 
                 type="number" 
                 className="w-full p-3 mt-1 rounded-xl border border-gray-200 dark:bg-gray-900 font-bold text-blue-600"
                 value={nuevoProducto.precio_venta}
                 onChange={(e) => { e.target.value = e.target.value.replace(/^0+(?=\d)/, ''); setNuevoProducto({ ...nuevoProducto, precio_venta: parseFloat(e.target.value) }) }}
               />
-              <p className="mt-1 text-sm font-bold text-gray-700">Precio de venta con IVA: ${conIva(nuevoProducto.precio_venta || 0).toLocaleString('es-CL')}</p>
+              <label className="mt-2 flex items-center gap-2 text-sm font-bold text-gray-800 cursor-pointer">
+                <input type="checkbox" className="w-5 h-5" checked={nuevoProducto.iva_incluido} onChange={e => setNuevoProducto({ ...nuevoProducto, iva_incluido: e.target.checked })} />
+                El precio que escribí ya incluye IVA
+              </label>
+              <p className="mt-1 text-sm font-bold text-gray-700">Se venderá a: ${precioFinal(nuevoProducto.precio_venta || 0, nuevoProducto.iva_incluido).toLocaleString('es-CL')} (IVA incluido)</p>
             </div>
             <button 
               onClick={guardarProducto}
