@@ -1,4 +1,4 @@
-const CACHE_NAME = 'posmaster-v2';
+const CACHE_NAME = 'posmaster-v3';
 
 const STATIC_ASSETS = [
   '/',
@@ -91,8 +91,8 @@ self.addEventListener('message', (event) => {
 // Avisos (notificaciones push): se muestran aunque la app esté cerrada
 self.addEventListener("push", (event) => {
   let datos = {};
-  try { datos = event.data ? event.data.json() : {}; } catch (e) { datos = { titulo: "Balague Group", cuerpo: event.data ? event.data.text() : "" }; }
-  const titulo = datos.titulo || "Balague Group";
+  try { datos = event.data ? event.data.json() : {}; } catch (e) { datos = { titulo: "BG", cuerpo: event.data ? event.data.text() : "" }; }
+  const titulo = datos.titulo || "BG";
   event.waitUntil(
     self.registration.showNotification(titulo, {
       body: datos.cuerpo || "",

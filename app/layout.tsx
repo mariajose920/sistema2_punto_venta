@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Balague Group",
+    title: "BG",
   },
   formatDetection: {
     telephone: false,
@@ -56,9 +56,8 @@ export default function RootLayout({
         <link rel="icon" href="/icons/icon-512x512.png" sizes="512x512" type="image/png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="Balague Group" />
-        {/* No hay PNG de 180x180: el de 192 (cuadrado, sin transparencia) es el más cercano */}
-        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" sizes="192x192" />
+        <meta name="apple-mobile-web-app-title" content="BG" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" />
       </head>
       <body className="min-h-dvh flex flex-col">
         <PWAInstaller />
