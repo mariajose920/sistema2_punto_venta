@@ -2,6 +2,7 @@
 export const PERMISOS = [
   { key: 'vender', label: 'Hacer ventas' },
   { key: 'fiar', label: 'Vender fiado' },
+  { key: 'dar_descuentos', label: 'Dar descuentos al vender' },
   { key: 'anular_ventas', label: 'Anular ventas' },
   { key: 'ver_productos', label: 'Ver la lista de productos' },
   { key: 'agregar_stock', label: 'Agregar stock (llegó mercadería)' },

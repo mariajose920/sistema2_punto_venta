@@ -50,8 +50,39 @@ type CalcData = {
   cantidad: number;
 };
 
+type AjusteTipo = 'porcentaje' | 'monto' | 'precio_unitario' | 'precio_total';
+type AjusteItem = { tipo: AjusteTipo; valor: number };
+type DescVenta = { tipo: 'porcentaje' | 'monto'; valor: number } | null;
+
+const MOTIVOS_DESCUENTO = ['Producto por vencer', 'Cliente frecuente', 'Oferta del día', 'Otro'];
+
+// Descuento a mano de un producto. Devuelve cuánto se rebaja de la línea (nunca más que la línea).
+function calcularAjusteItem(ajuste: AjusteItem | undefined, base: number, cantidad: number): number {
+  if (!ajuste || base <= 0) return 0;
+  const v = Math.max(0, ajuste.valor);
+  let rebaja = 0;
+  if (ajuste.tipo === 'porcentaje') rebaja = base * Math.min(v, 100) / 100;
+  else if (ajuste.tipo === 'monto') rebaja = v;
+  else if (ajuste.tipo === 'precio_unitario') rebaja = base - v * cantidad;
+  else rebaja = base - v;
+  return Math.min(base, Math.max(0, Math.round(rebaja)));
+}
+
+// Descuento a mano de toda la venta.
+function calcularDescVenta(desc: DescVenta, subtotal: number): number {
+  if (!desc || subtotal <= 0) return 0;
+  const v = Math.max(0, desc.valor);
+  const rebaja = desc.tipo === 'porcentaje' ? subtotal * Math.min(v, 100) / 100 : v;
+  return Math.min(subtotal, Math.max(0, Math.round(rebaja)));
+}
+
+// Si cambia la cantidad, un descuento en % o por unidad sigue valiendo; uno en $ o en total ya no.
+const conservarAjuste = (a?: AjusteItem) => (a && (a.tipo === 'porcentaje' || a.tipo === 'precio_unitario') ? a : undefined);
+
 type VentaDraft = {
   cart: CartItem[];
+  descVenta?: DescVenta;
+  motivoDesc?: string;
   paymentMethod: 'efectivo' | 'transferencia' | 'tarjeta' | 'fiado';
   selectedClientId: string;
   search: string;
@@ -96,6 +127,8 @@ interface CartItem extends ProductoRow {
   descuento: number;
   subtotal: number;
   isVariable?: boolean;
+  ajuste?: AjusteItem;
+  descuentoManual?: number;
 }
 
 export default function NuevaVentaPage() {
@@ -108,6 +141,16 @@ export default function NuevaVentaPage() {
   const [clientes, setClientes] = useState<ClienteRow[]>([]);
   const [promociones, setPromociones] = useState<PromocionRow[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
+
+  // Descuentos hechos a mano en esta venta (no cambian el precio del producto)
+  const [descVenta, setDescVenta] = useState<DescVenta>(null);
+  const [motivoDesc, setMotivoDesc] = useState('');
+  const [dlg, setDlg] = useState<{ alcance: 'producto' | 'venta'; itemId?: string } | null>(null);
+  const [dlgTipo, setDlgTipo] = useState<AjusteTipo>('porcentaje');
+  const [dlgValor, setDlgValor] = useState('');
+  const [dlgMotivo, setDlgMotivo] = useState(MOTIVOS_DESCUENTO[0]);
+  const [dlgTexto, setDlgTexto] = useState('');
+  const puedeDescuento = role === 'admin' || puede('dar_descuentos');
   
   // Estados de búsqueda y UI
   const [search, setSearch] = useState('');
@@ -205,6 +248,8 @@ export default function NuevaVentaPage() {
         if (Array.isArray(storedDraft.cart)) {
           setCart(storedDraft.cart as CartItem[]);
         }
+        setDescVenta(storedDraft.descVenta ?? null);
+        setMotivoDesc(storedDraft.motivoDesc || '');
         setPaymentMethod(storedDraft.paymentMethod || 'efectivo');
         setSelectedClientId(storedDraft.selectedClientId || '');
         setSearch(storedDraft.search || '');
@@ -228,12 +273,19 @@ export default function NuevaVentaPage() {
     if (!isDraftLoaded) return; // Evitar sobrescribir con datos vacíos en el primer render
     saveDraft({
       cart,
+      descVenta,
+      motivoDesc,
       paymentMethod,
       selectedClientId,
       search,
       calcData,
     });
-  }, [cart, paymentMethod, selectedClientId, search, calcData, isDraftLoaded]);
+  }, [cart, descVenta, motivoDesc, paymentMethod, selectedClientId, search, calcData, isDraftLoaded]);
+
+  // Sin productos no hay descuento al total
+  useEffect(() => {
+    if (cart.length === 0 && descVenta) setDescVenta(null);
+  }, [cart.length, descVenta]);
 
   const applyPromotions = useCallback((items: CartItem[]) => {
     return items.map(item => {
@@ -251,8 +303,9 @@ export default function NuevaVentaPage() {
         }
       });
 
-      const subtotal = ((item.precio_venta_publico || 0) * item.cantidad) - totalDescuento;
-      return { ...item, descuento: totalDescuento, subtotal: Math.max(0, subtotal) };
+      const base = Math.max(0, ((item.precio_venta_publico || 0) * item.cantidad) - totalDescuento);
+      const manual = calcularAjusteItem(item.ajuste, base, item.cantidad);
+      return { ...item, descuento: totalDescuento + manual, descuentoManual: manual, subtotal: Math.max(0, base - manual) };
     });
   }, [promociones]);
 
@@ -267,7 +320,7 @@ export default function NuevaVentaPage() {
 
     if (existing) {
       newCart = cart.map(item => 
-        item.id === product.id ? { ...item, cantidad: item.cantidad + 1 } : item
+        item.id === product.id ? { ...item, cantidad: item.cantidad + 1, ajuste: conservarAjuste(item.ajuste) } : item
       );
     } else {
       newCart = [...cart, { 
@@ -324,7 +377,7 @@ export default function NuevaVentaPage() {
   const updateQuantity = (id: string, qty: number) => {
     const qtyNorm = normalizeAmount(qty);
     const newCart = cart.map(item => 
-      item.id === id ? { ...item, cantidad: Math.max(1, qtyNorm) } : item
+      item.id === id ? { ...item, cantidad: Math.max(1, qtyNorm), ajuste: conservarAjuste(item.ajuste) } : item
     );
     updateCartWithPromos(newCart);
   };
@@ -349,7 +402,12 @@ export default function NuevaVentaPage() {
     return () => window.clearTimeout(timer);
   }, [draftRestored]);
 
-  const subtotalVenta = redondear10(cart.reduce((acc, curr) => acc + curr.subtotal, 0));
+  const subtotalItems = cart.reduce((acc, curr) => acc + normalizeAmount(curr.subtotal), 0);
+  const descItemsTotal = cart.reduce((acc, curr) => acc + (curr.descuentoManual || 0), 0);
+  const descVentaMonto = calcularDescVenta(descVenta, subtotalItems);
+  const subtotalVenta = redondear10(subtotalItems - descVentaMonto);
+  // Lo que se muestra como «descuento al total» (para que las cifras sumen con el redondeo de $10)
+  const descVentaMostrar = descVentaMonto > 0 ? Math.max(0, redondear10(subtotalItems) - subtotalVenta) : 0;
   const selectedClient = useMemo(() => clientes.find(c => c.id === selectedClientId), [clientes, selectedClientId]);
   
   // Cálculo de Recargo (1,5% para tarjeta) - normalizado a entero
@@ -375,8 +433,73 @@ export default function NuevaVentaPage() {
       .map(item => item.product);
   }, [search, productos]);
 
+  // ─── Descuentos a mano ───
+  const abrirDescuento = (alcance: 'producto' | 'venta', itemId?: string) => {
+    const actual: { tipo: AjusteTipo; valor: number } | undefined = alcance === 'producto'
+      ? cart.find(i => i.id === itemId)?.ajuste
+      : descVenta ? { tipo: descVenta.tipo, valor: descVenta.valor } : undefined;
+    setDlg({ alcance, itemId });
+    setDlgTipo(actual?.tipo ?? 'porcentaje');
+    setDlgValor(actual ? String(actual.valor) : '');
+    const chip = MOTIVOS_DESCUENTO.find(m => m !== 'Otro' && motivoDesc.startsWith(m));
+    if (chip) {
+      setDlgMotivo(chip);
+      setDlgTexto(motivoDesc.slice(chip.length).replace(/^ — /, ''));
+    } else if (motivoDesc) {
+      setDlgMotivo('Otro');
+      setDlgTexto(motivoDesc);
+    } else {
+      setDlgMotivo(MOTIVOS_DESCUENTO[0]);
+      setDlgTexto('');
+    }
+  };
+
+  const dlgItem = dlg?.alcance === 'producto' ? cart.find(i => i.id === dlg.itemId) : undefined;
+  const dlgValorNum = Math.max(0, Math.round(Number(dlgValor.replace(/\D/g, '')) || 0));
+  // Cuánto vale la línea antes del descuento a mano (con las promociones ya aplicadas)
+  const dlgBase = dlg?.alcance === 'venta'
+    ? subtotalItems
+    : dlgItem ? Math.max(0, (dlgItem.precio_venta_publico || 0) * dlgItem.cantidad - (dlgItem.descuento - (dlgItem.descuentoManual || 0))) : 0;
+  const dlgRebaja = dlg?.alcance === 'venta'
+    ? calcularDescVenta({ tipo: dlgTipo === 'porcentaje' ? 'porcentaje' : 'monto', valor: dlgValorNum }, dlgBase)
+    : calcularAjusteItem({ tipo: dlgTipo, valor: dlgValorNum }, dlgBase, dlgItem?.cantidad || 1);
+  const dlgPorcentaje = dlgBase > 0 ? (dlgRebaja / dlgBase) * 100 : 0;
+  const dlgPideTexto = dlgMotivo === 'Otro' || dlgPorcentaje > 30;
+  const dlgMotivoFinal = dlgMotivo === 'Otro' ? dlgTexto.trim() : dlgTexto.trim() ? `${dlgMotivo} — ${dlgTexto.trim()}` : dlgMotivo;
+  const dlgValido = dlgValorNum > 0 && dlgRebaja > 0 && !(dlgTipo === 'porcentaje' && dlgValorNum > 100) && (!dlgPideTexto || dlgTexto.trim().length >= 3);
+
+  const aplicarDescuento = () => {
+    if (!dlg || !dlgValido) return;
+    if (dlg.alcance === 'producto') {
+      updateCartWithPromos(cart.map(i => i.id === dlg.itemId ? { ...i, ajuste: { tipo: dlgTipo, valor: dlgValorNum } } : i));
+    } else {
+      setDescVenta({ tipo: dlgTipo === 'porcentaje' ? 'porcentaje' : 'monto', valor: dlgValorNum });
+    }
+    setMotivoDesc(dlgMotivoFinal);
+    setDlg(null);
+  };
+
+  const quitarDescuento = () => {
+    if (!dlg) return;
+    if (dlg.alcance === 'producto') {
+      updateCartWithPromos(cart.map(i => i.id === dlg.itemId ? { ...i, ajuste: undefined } : i));
+    } else {
+      setDescVenta(null);
+    }
+    setDlg(null);
+  };
+
   const handleFinalizarVenta = async (confirmadoSinStock = false) => {
     if (cart.length === 0) return;
+    const hayDescuento = descItemsTotal + descVentaMonto > 0;
+    if (hayDescuento && !puedeDescuento) {
+      alert('No tienes permiso para dar descuentos.');
+      return;
+    }
+    if (hayDescuento && !motivoDesc.trim()) {
+      alert('Indica el motivo del descuento.');
+      return;
+    }
     if (paymentMethod === 'fiado' && !puede('fiar')) {
       alert('No tienes permiso para vender fiado.');
       return;
@@ -416,7 +539,40 @@ export default function NuevaVentaPage() {
         ? `⚠️ Venta con sobregiro de stock en: ${itemsSinStock.map(i => i.nombre).join(', ')}. `
         : "";
 
+      // El descuento al total se reparte entre los productos, para que el detalle sume lo cobrado.
+      const subtotalesEnteros = cart.map(item => normalizeAmount(item.subtotal));
+      const repartos = cart.map(() => 0);
+      if (descVentaMonto > 0 && subtotalItems > 0) {
+        cart.forEach((_, i) => { repartos[i] = Math.min(subtotalesEnteros[i], Math.floor(descVentaMonto * subtotalesEnteros[i] / subtotalItems)); });
+        let faltante = descVentaMonto - repartos.reduce((a, b) => a + b, 0);
+        for (let i = repartos.length - 1; i >= 0 && faltante > 0; i--) {
+          const cabe = Math.min(faltante, subtotalesEnteros[i] - repartos[i]);
+          repartos[i] += cabe;
+          faltante -= cabe;
+        }
+      }
+      const itemsEnviar = cart.map((item, i) => ({
+        id_producto: item.isVariable ? null : item.id,
+        nombre: item.nombre,
+        cantidad: normalizeAmount(item.cantidad),
+        precio: normalizeAmount(item.precio_venta_publico),
+        descuento: normalizeAmount(item.descuento) + repartos[i],
+        descuento_manual: (item.descuentoManual || 0) + repartos[i],
+        subtotal: subtotalesEnteros[i] - repartos[i],
+      }));
+
+      // Mensaje que queda en la venta cuando se vendió a un precio distinto del normal
+      const lineasDescuento = cart
+        .filter(item => (item.descuentoManual || 0) > 0)
+        .map(item => `${item.nombre} ×${item.cantidad}: ${formatCurrency(normalizeAmount(item.subtotal))} en vez de ${formatCurrency(normalizeAmount(item.subtotal) + (item.descuentoManual || 0))}`);
+      const notaDescuento = hayDescuento
+        ? `🏷️ Vendido con descuento (${motivoDesc.trim()}). ` +
+          (lineasDescuento.length ? lineasDescuento.join('; ') + '. ' : '') +
+          (descVentaMonto > 0 ? `Descuento al total: -${formatCurrency(descVentaMonto)}. ` : '')
+        : '';
+
       const observacionNorm = normalizeText(
+        notaDescuento +
         advertenciaStock +
         (saldoFavorAplicado > 0 ? `Se aplicó saldo a favor de ${formatCurrency(saldoFavorAplicado)}. ` : "") +
         (recargoTarjeta > 0 ? `Recargo por tarjeta del 1,5% (${formatCurrency(recargoTarjeta)}).` : "")
@@ -428,15 +584,9 @@ export default function NuevaVentaPage() {
         p_id_venta: ventaIdRef.current,
         p_forma_pago: paymentMethod,
         p_id_cliente: selectedClientId || null,
-        p_items: cart.map(item => ({
-          id_producto: item.isVariable ? null : item.id,
-          nombre: item.nombre,
-          cantidad: normalizeAmount(item.cantidad),
-          precio: normalizeAmount(item.precio_venta_publico),
-          descuento: normalizeAmount(item.descuento),
-          subtotal: normalizeAmount(item.subtotal)
-        })),
-        p_observacion: observacionNorm || null
+        p_items: itemsEnviar,
+        p_observacion: observacionNorm || null,
+        ...(hayDescuento ? { p_motivo_descuento: motivoDesc.trim() } : {})
       });
 
       if (vError || !venta) throw vError || new Error('No se pudo guardar la venta');
@@ -456,11 +606,11 @@ export default function NuevaVentaPage() {
           cliente: selectedClient ? { nombre: selectedClient.nombre } : null,
           usuario: { nombre: user.email || 'Usuario' }
         },
-        detalles: cart.map(item => ({
+        detalles: cart.map((item, i) => ({
           id_producto: item.isVariable ? null : item.id,
           cantidad: normalizeAmount(item.cantidad),
           precio_unitario_venta: normalizeAmount(item.precio_venta_publico),
-          subtotal: normalizeAmount(item.subtotal),
+          subtotal: itemsEnviar[i].subtotal,
           nombre: item.nombre,
           producto: { nombre: item.nombre }
         }))
@@ -470,6 +620,8 @@ export default function NuevaVentaPage() {
       
       // Limpiar estados para la siguiente venta inmediata
       setCart([]);
+      setDescVenta(null);
+      setMotivoDesc('');
       setSelectedClientId('');
       setSearch('');
       setClientSearch('');
@@ -492,6 +644,8 @@ export default function NuevaVentaPage() {
 
   const handleResetCart = () => {
     setCart([]);
+    setDescVenta(null);
+    setMotivoDesc('');
     setSelectedClientId('');
     setSearch('');
     setClientSearch('');
@@ -614,6 +768,11 @@ export default function NuevaVentaPage() {
                             </span>
                           )}
                         </div>
+                        {puedeDescuento && !item.isVariable && (
+                          <button type="button" onClick={() => abrirDescuento('producto', item.id)} className="mt-1 min-h-[44px] pr-2 text-left text-[11px] font-black text-blue-600 uppercase tracking-widest break-words">
+                            {item.descuentoManual ? `🏷️ Descuento -$${item.descuentoManual.toLocaleString()} (cambiar)` : '🏷️ Descuento'}
+                          </button>
+                        )}
                       </div>
                       <button onClick={() => removeFromCart(item.id)} aria-label={`Quitar ${item.nombre}`} className="shrink-0 w-11 h-11 flex items-center justify-center text-gray-400 hover:text-red-500 text-2xl transition-all">✕</button>
                     </div>
@@ -659,6 +818,11 @@ export default function NuevaVentaPage() {
                             </span>
                           )}
                         </div>
+                        {puedeDescuento && !item.isVariable && (
+                          <button type="button" onClick={() => abrirDescuento('producto', item.id)} className="mt-1 min-h-[44px] pr-2 text-left text-[10px] font-black text-blue-600 uppercase tracking-widest break-words">
+                            {item.descuentoManual ? `🏷️ Descuento -$${item.descuentoManual.toLocaleString()} (cambiar)` : '🏷️ Descuento'}
+                          </button>
+                        )}
                       </td>
                       <td className="px-3 lg:px-8 py-4 lg:py-6">
                         <div className="flex items-center justify-center gap-2 lg:gap-4">
@@ -784,8 +948,29 @@ export default function NuevaVentaPage() {
             <div className="bg-gray-50 dark:bg-gray-900/50 p-4 sm:p-6 rounded-3xl space-y-3">
               <div className="flex justify-between items-center gap-3 text-sm">
                 <span className="min-w-0 font-bold text-gray-500 uppercase text-[10px]">Subtotal Productos</span>
-                <span className="font-black text-gray-900 dark:text-white whitespace-nowrap">${subtotalVenta.toLocaleString()}</span>
+                <span className="font-black text-gray-900 dark:text-white whitespace-nowrap">${(subtotalVenta + descVentaMostrar).toLocaleString()}</span>
               </div>
+
+              {descItemsTotal > 0 && (
+                <p className="text-[11px] font-bold text-emerald-700 break-words">Incluye descuentos en productos: -${descItemsTotal.toLocaleString()}</p>
+              )}
+
+              {descVentaMostrar > 0 && (
+                <div className="flex justify-between items-center gap-3 text-sm text-emerald-600">
+                  <span className="min-w-0 font-bold uppercase text-[10px]">Descuento al total</span>
+                  <span className="font-black whitespace-nowrap">-${descVentaMostrar.toLocaleString()}</span>
+                </div>
+              )}
+
+              {puedeDescuento && cart.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => abrirDescuento('venta')}
+                  className="w-full min-h-[44px] px-2 rounded-xl border-2 border-dashed border-blue-300 text-[11px] font-black text-blue-600 uppercase tracking-widest hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors break-words"
+                >
+                  {descVentaMonto > 0 ? '🏷️ Descuento al total (cambiar)' : '🏷️ Descuento al total'}
+                </button>
+              )}
 
               {recargoTarjeta > 0 && (
                 <div className="flex justify-between items-center gap-3 text-sm text-blue-600">
@@ -921,6 +1106,104 @@ export default function NuevaVentaPage() {
                 className="w-full min-h-[52px] py-4 bg-red-600 text-white rounded-2xl font-black text-base"
               >
                 Sí, vender igual
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {dlg && (
+        <div className="fixed inset-0 z-[130] flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div role="dialog" aria-label="Descuento" className="bg-white dark:bg-gray-800 w-full max-w-md rounded-3xl sm:rounded-[2.5rem] p-5 sm:p-8 shadow-2xl animate-in zoom-in-95 duration-200 overflow-y-auto max-h-[calc(100dvh-2rem)] space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white italic">🏷️ Descuento</h2>
+                <p className="text-xs font-bold text-gray-500 break-words">{dlg.alcance === 'venta' ? 'A toda la venta' : dlgItem?.nombre}</p>
+              </div>
+              <button type="button" onClick={() => setDlg(null)} aria-label="Cerrar" className="shrink-0 w-11 h-11 -mt-2 -mr-2 flex items-center justify-center text-gray-400 hover:text-red-500 text-2xl">✕</button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                ['porcentaje', '% menos'],
+                ['monto', '$ menos'],
+                ...(dlg.alcance === 'producto' ? [['precio_unitario', 'Precio por unidad'], ['precio_total', 'Precio total']] : []),
+              ] as [AjusteTipo, string][]).map(([tipo, etiqueta]) => (
+                <button
+                  key={tipo}
+                  type="button"
+                  onClick={() => setDlgTipo(tipo)}
+                  className={`min-h-[44px] px-2 rounded-xl text-[11px] font-black uppercase border-2 transition-all break-words ${dlgTipo === tipo ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-50 dark:bg-gray-900 text-gray-500 border-transparent'}`}
+                >
+                  {etiqueta}
+                </button>
+              ))}
+            </div>
+
+            <div>
+              <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest block mb-2">
+                {dlgTipo === 'porcentaje' ? 'Porcentaje (%)' : dlgTipo === 'monto' ? 'Monto a descontar ($)' : dlgTipo === 'precio_unitario' ? 'Nuevo precio de cada unidad ($)' : `Precio final de las ${dlgItem?.cantidad ?? ''} unidades ($)`}
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoFocus
+                value={dlgValor}
+                onChange={(e) => setDlgValor(e.target.value.replace(/\D/g, '').slice(0, 9))}
+                className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl font-black text-lg border-none"
+              />
+            </div>
+
+            {dlgRebaja > 0 && (
+              <p className="text-sm font-bold text-emerald-700 break-words">
+                Se descuentan ${dlgRebaja.toLocaleString()} ({Math.round(dlgPorcentaje)}%). Queda en ${(dlgBase - dlgRebaja).toLocaleString()} en vez de ${dlgBase.toLocaleString()}.
+              </p>
+            )}
+            {dlgTipo === 'porcentaje' && dlgValorNum > 100 && (
+              <p className="text-sm font-bold text-red-600">El porcentaje no puede pasar de 100.</p>
+            )}
+
+            <div>
+              <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2">Motivo</p>
+              <div className="grid grid-cols-2 gap-2">
+                {MOTIVOS_DESCUENTO.map(m => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setDlgMotivo(m)}
+                    className={`min-h-[44px] px-2 rounded-xl text-[11px] font-black border-2 transition-all break-words ${dlgMotivo === m ? 'bg-gray-900 text-white border-gray-900' : 'bg-gray-50 dark:bg-gray-900 text-gray-600 border-transparent'}`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+              {dlgPideTexto && (
+                <input
+                  type="text"
+                  value={dlgTexto}
+                  onChange={(e) => setDlgTexto(e.target.value.slice(0, 80))}
+                  placeholder={dlgMotivo === 'Otro' ? 'Escribe el motivo' : 'Este descuento es grande: escribe por qué'}
+                  className="mt-2 w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl font-bold text-sm border-none"
+                />
+              )}
+            </div>
+
+            <div className="grid gap-2">
+              <button
+                type="button"
+                disabled={!dlgValido}
+                onClick={aplicarDescuento}
+                className={`w-full min-h-[52px] rounded-2xl font-black text-base ${dlgValido ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-100 text-gray-300 cursor-not-allowed'}`}
+              >
+                Aplicar descuento
+              </button>
+              {((dlg.alcance === 'producto' && dlgItem?.ajuste) || (dlg.alcance === 'venta' && descVenta)) && (
+                <button type="button" onClick={quitarDescuento} className="w-full min-h-[48px] rounded-2xl font-black text-sm text-red-600 border border-red-200 hover:bg-red-50">
+                  Quitar descuento
+                </button>
+              )}
+              <button type="button" onClick={() => setDlg(null)} className="w-full min-h-[44px] py-2 text-gray-500 font-black text-[11px] uppercase tracking-widest">
+                Cancelar
               </button>
             </div>
           </div>

@@ -14,6 +14,8 @@ interface Venta {
   forma_pago: string;
   estado: string;
   observacion: string;
+  descuento_manual?: number | null;
+  motivo_descuento?: string | null;
   subtotal: number;
   recargo: number;
   requiere_boleta?: boolean;
@@ -280,6 +282,9 @@ export default function HistorialVentasPage() {
                     }`}>
                       {v.estado === 'anulada' ? 'inactiva' : v.forma_pago}
                     </span>
+                    {(v.descuento_manual || 0) > 0 && (
+                      <span className="block mt-1 text-[10px] font-black text-emerald-700 uppercase tracking-wider">🏷️ con descuento</span>
+                    )}
                   </td>
                   <td className="px-8 py-6">
                     <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${
@@ -367,6 +372,9 @@ export default function HistorialVentasPage() {
                 <div className="min-w-0">
                   <p className="font-black text-gray-900 dark:text-white text-base break-words">#{v.id_venta.slice(0, 8).toUpperCase()}</p>
                   <p className="text-xs font-bold text-gray-400 uppercase break-words">{new Date(v.fecha_venta).toLocaleString()}</p>
+                  {(v.descuento_manual || 0) > 0 && (
+                    <p className="text-[11px] font-black text-emerald-700 uppercase tracking-wider">🏷️ con descuento</p>
+                  )}
                 </div>
                 <span className={`shrink-0 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest ${
                   v.estado === 'anulada' ? 'bg-red-100 text-red-700' : v.forma_pago === 'fiado' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'
