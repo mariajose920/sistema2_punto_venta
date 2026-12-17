@@ -220,64 +220,64 @@ export default function ProveedoresPage() {
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700 space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter">Directorio Proveedores</h1>
+          <h1 className="min-w-0 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter break-words">Directorio Proveedores</h1>
           <button
             onClick={() => { 
               setSelectedProveedor(null); 
               setFormData({ nombre_empresa: '', rut_empresa: '', telefono_: '', correo_: '', direccion: '' }); 
               setIsModalOpen(true); 
             }}
-            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-6 sm:px-10 py-3 sm:py-5 rounded-2xl font-black shadow-2xl shadow-blue-200 dark:shadow-none transition-all transform hover:scale-105 active:scale-95 text-center"
+            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-6 sm:px-10 py-3 sm:py-5 min-h-[48px] shrink-0 rounded-2xl font-black shadow-2xl shadow-blue-200 dark:shadow-none transition-all transform sm:hover:scale-105 active:scale-95 text-center"
           >
             Nuevo Proveedor
           </button>
         </div>
         <div className="relative">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 grayscale opacity-50 text-xl">🔍</span>
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 grayscale opacity-50 text-xl pointer-events-none">🔍</span>
           <input
             type="text"
             placeholder="Buscar por nombre de empresa o RUT/NIT..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-14 pr-4 py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl font-bold text-sm focus:ring-4 focus:ring-blue-600/10 transition-all"
+            className="w-full min-w-0 pl-14 pr-4 py-4 min-h-[52px] bg-gray-50 dark:bg-gray-900 border-none rounded-2xl font-bold text-sm focus:ring-4 focus:ring-blue-600/10 transition-all"
           />
         </div>
       </div>
 
       {/* Grid de Proveedores */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {filtered.map(p => (
-          <div key={p.id_proveedor} className="bg-white dark:bg-gray-800 p-8 rounded-[2rem] border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all group">
-            <div className="flex justify-between items-start mb-6">
+          <div key={p.id_proveedor} className="min-w-0 bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-[2rem] border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all group">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-4 sm:mb-6">
               <div className="min-w-0">
                 <h2 className="text-xl font-black text-gray-900 dark:text-white break-words uppercase">{p.nombre_empresa}</h2>
-                <p className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mt-1">{p.rut_empresa || 'Sin Identificación'}</p>
+                <p className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mt-1 break-words">{p.rut_empresa || 'Sin Identificación'}</p>
               </div>
-              <div className="flex gap-2 shrink-0">
-                <button onClick={() => openHistory(p)} className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-600 hover:text-white transition-all">📦 Compras</button>
-                <button onClick={() => { setSelectedProveedor(p); setFormData(p); setIsModalOpen(true); }} className="p-2.5 bg-gray-50 dark:bg-gray-700 text-gray-400 rounded-xl hover:bg-blue-600 hover:text-white transition-all">✏️</button>
-                <button onClick={() => handleEliminar(p.id_proveedor)} className="p-2.5 bg-red-50 dark:bg-red-900/20 text-red-600 rounded-xl hover:bg-red-600 hover:text-white transition-all">🗑️</button>
+              <div className="flex gap-2 sm:shrink-0">
+                <button onClick={() => openHistory(p)} className="flex-1 sm:flex-none min-h-[44px] px-3 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-600 hover:text-white transition-all whitespace-nowrap">📦 Compras</button>
+                <button aria-label="Editar proveedor" onClick={() => { setSelectedProveedor(p); setFormData(p); setIsModalOpen(true); }} className="w-11 h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-gray-700 text-gray-400 rounded-xl hover:bg-blue-600 hover:text-white transition-all">✏️</button>
+                <button aria-label="Eliminar proveedor" onClick={() => handleEliminar(p.id_proveedor)} className="w-11 h-11 shrink-0 flex items-center justify-center bg-red-50 dark:bg-red-900/20 text-red-600 rounded-xl hover:bg-red-600 hover:text-white transition-all">🗑️</button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 border-t border-gray-50 dark:border-gray-700 pt-6">
-              <div className="flex items-center gap-3">
-                <span className="text-lg">📞</span>
-                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">{p.telefono_ || 'Sin teléfono'}</p>
+            <div className="grid grid-cols-1 gap-3 sm:gap-4 border-t border-gray-50 dark:border-gray-700 pt-4 sm:pt-6">
+              <div className="flex items-start gap-3">
+                <span className="text-lg shrink-0">📞</span>
+                <p className="min-w-0 text-sm font-bold text-gray-700 dark:text-gray-300 break-all">{p.telefono_ || 'Sin teléfono'}</p>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="text-lg">✉️</span>
-                <p className="text-sm font-bold text-gray-700 dark:text-gray-300 break-words lowercase">{p.correo_}</p>
+              <div className="flex items-start gap-3">
+                <span className="text-lg shrink-0">✉️</span>
+                <p className="min-w-0 text-sm font-bold text-gray-700 dark:text-gray-300 break-all lowercase">{p.correo_ || 'Sin correo'}</p>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="text-lg">📍</span>
-                <p className="text-xs text-gray-400 font-medium break-words uppercase">{p.direccion}</p>
+              <div className="flex items-start gap-3">
+                <span className="text-lg shrink-0">📍</span>
+                <p className="min-w-0 text-xs text-gray-400 font-medium break-words uppercase">{p.direccion || 'Sin dirección'}</p>
               </div>
             </div>
           </div>
         ))}
         {filtered.length === 0 && !loading && (
-          <div className="col-span-full p-20 text-center bg-gray-50/50 dark:bg-gray-900/20 rounded-[3rem] border-2 border-dashed border-gray-100 dark:border-gray-800">
+          <div className="col-span-full p-8 sm:p-20 text-center bg-gray-50/50 dark:bg-gray-900/20 rounded-[3rem] border-2 border-dashed border-gray-100 dark:border-gray-800">
             <p className="text-gray-400 font-bold italic">No se encontraron proveedores que coincidan con la búsqueda.</p>
           </div>
         )}
@@ -286,36 +286,36 @@ export default function ProveedoresPage() {
       {/* Modal Proveedor */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-xl rounded-t-[2rem] sm:rounded-[2.5rem] p-6 sm:p-10 shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
-            <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-8 italic">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-xl rounded-t-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-8 shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-200 overflow-y-auto overscroll-contain max-h-[92dvh] sm:max-h-[90dvh]">
+            <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-4 sm:mb-8 italic break-words">
               {selectedProveedor ? 'Actualizar Ficha' : 'Nueva Ficha Proveedor'}
             </h2>
             <form onSubmit={handleSave} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
+                <div className="col-span-full">
                   <label className="text-[9px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Razón Social / Empresa</label>
-                  <input required value={formData.nombre_empresa || ''} onChange={e => setFormData({ ...formData, nombre_empresa: e.target.value })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="Nombre de la empresa" />
+                  <input required value={formData.nombre_empresa || ''} onChange={e => setFormData({ ...formData, nombre_empresa: e.target.value })} className="w-full min-w-0 p-4 min-h-[52px] bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="Nombre de la empresa" />
                 </div>
                 <div>
                   <label className="text-[9px] font-black text-gray-400 uppercase mb-2 block tracking-widest">RUT / Empresa</label>
-                  <input value={formData.rut_empresa || ''} onChange={e => setFormData({ ...formData, rut_empresa: e.target.value })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="Identificación" />
+                  <input value={formData.rut_empresa || ''} onChange={e => setFormData({ ...formData, rut_empresa: e.target.value })} className="w-full min-w-0 p-4 min-h-[52px] bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="Identificación" />
                 </div>
                 <div>
                   <label className="text-[9px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Teléfono Directo</label>
-                  <input value={formData.telefono_ || ''} onChange={e => setFormData({ ...formData, telefono_: e.target.value.replace(/\D/g, '').slice(0, 9) })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="+56 9..." />
+                  <input value={formData.telefono_ || ''} onChange={e => setFormData({ ...formData, telefono_: e.target.value.replace(/\D/g, '').slice(0, 9) })} className="w-full min-w-0 p-4 min-h-[52px] bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="+56 9..." />
                 </div>
-                <div className="col-span-2">
+                <div className="col-span-full">
                   <label className="text-[9px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Correo de Contacto</label>
-                  <input type="email" value={formData.correo_ || ''} onChange={e => setFormData({ ...formData, correo_: e.target.value })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="empresa@proveedor.com" />
+                  <input type="email" value={formData.correo_ || ''} onChange={e => setFormData({ ...formData, correo_: e.target.value })} className="w-full min-w-0 p-4 min-h-[52px] bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="empresa@proveedor.com" />
                 </div>
-                <div className="col-span-2">
+                <div className="col-span-full">
                   <label className="text-[9px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Dirección Comercial</label>
-                  <input value={formData.direccion || ''} onChange={e => setFormData({ ...formData, direccion: e.target.value })} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="Calle, Ciudad, Región" />
+                  <input value={formData.direccion || ''} onChange={e => setFormData({ ...formData, direccion: e.target.value })} className="w-full min-w-0 p-4 min-h-[52px] bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold" placeholder="Calle, Ciudad, Región" />
                 </div>
               </div>
-              <div className="flex gap-4 pt-8">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 font-bold text-gray-400 hover:text-gray-600 transition-colors">Cancelar</button>
-                <button type="submit" disabled={loading} className="flex-[2] py-5 bg-blue-600 text-white font-black rounded-2xl shadow-xl shadow-blue-100 dark:shadow-none hover:bg-blue-700 transition-all active:scale-95">
+              <div className="flex gap-3 sm:gap-4 pt-4 sm:pt-8">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 min-h-[52px] py-4 font-bold text-gray-400 hover:text-gray-600 transition-colors">Cancelar</button>
+                <button type="submit" disabled={loading} className="flex-[2] min-h-[52px] py-4 bg-blue-600 text-white font-black rounded-2xl shadow-xl shadow-blue-100 dark:shadow-none hover:bg-blue-700 transition-all active:scale-95">
                   {loading ? 'GUARDANDO...' : 'GUARDAR PROVEEDOR'}
                 </button>
               </div>
@@ -327,29 +327,29 @@ export default function ProveedoresPage() {
       {/* Modal Historial Compras */}
       {isHistoryOpen && (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-2xl rounded-t-[2rem] sm:rounded-[2.5rem] p-6 sm:p-10 shadow-2xl max-h-[80vh] overflow-auto animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
-            <div className="flex justify-between items-center mb-8">
-              <div>
-                <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter italic">Historial de Abastecimiento</h2>
-                <p className="text-emerald-600 font-bold uppercase text-[10px] tracking-[0.3em] mt-1">{selectedProveedor?.nombre_empresa}</p>
+          <div className="bg-white dark:bg-gray-800 w-full max-w-2xl rounded-t-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-8 shadow-2xl max-h-[92dvh] sm:max-h-[85dvh] overflow-auto overscroll-contain animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
+            <div className="flex justify-between items-start gap-3 mb-4 sm:mb-8">
+              <div className="min-w-0">
+                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter italic">Historial de Abastecimiento</h2>
+                <p className="text-emerald-600 font-bold uppercase text-[10px] tracking-[0.3em] mt-1 break-words">{selectedProveedor?.nombre_empresa}</p>
               </div>
-              <button onClick={() => setIsHistoryOpen(false)} className="w-12 h-12 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center text-2xl hover:rotate-90 transition-transform shadow-sm">✕</button>
+              <button onClick={() => setIsHistoryOpen(false)} aria-label="Cerrar" className="w-12 h-12 shrink-0 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center text-2xl hover:rotate-90 transition-transform shadow-sm">✕</button>
             </div>
 
             <div className="space-y-4">
               {compras.map(c => (
-                <div key={c.id_compra} className="p-6 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-gray-100 dark:border-gray-700 flex justify-between items-center group hover:border-emerald-200 transition-all">
-                  <div>
+                <div key={c.id_compra} className="p-4 sm:p-6 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-gray-100 dark:border-gray-700 flex justify-between items-center gap-3 group hover:border-emerald-200 transition-all">
+                  <div className="min-w-0">
                     <p className="text-[10px] font-black text-gray-400 uppercase mb-1 tracking-widest">FECHA: {c.fecha_compra ? new Date(c.fecha_compra).toLocaleDateString() : '---'}</p>
                     <p className="text-[10px] font-bold text-gray-500 uppercase">TRANSACCIÓN: #{c.id_compra.slice(0, 8)}</p>
                   </div>
-                  <p className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter group-hover:text-emerald-600 transition-colors">
+                  <p className="min-w-0 break-words text-right text-xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter group-hover:text-emerald-600 transition-colors">
                     ${(c.total_compra || 0).toLocaleString()}
                   </p>
                 </div>
               ))}
               {compras.length === 0 && (
-                <div className="text-center p-20 text-gray-400 bg-gray-50 dark:bg-gray-900 rounded-3xl border-2 border-dashed border-gray-100 dark:border-gray-800 font-bold italic uppercase tracking-widest text-xs">
+                <div className="text-center p-8 sm:p-20 text-gray-400 bg-gray-50 dark:bg-gray-900 rounded-3xl border-2 border-dashed border-gray-100 dark:border-gray-800 font-bold italic uppercase tracking-widest text-xs">
                   Sin registros de compras pasadas
                 </div>
               )}

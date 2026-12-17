@@ -104,9 +104,30 @@ body {
     min-height: 44px;
   }
 
+  /* Casillas, radios, rangos y archivos no deben estirarse a 44px de alto */
+  input:where([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]) {
+    min-height: 0;
+  }
+
   button {
     min-height: 40px;
     min-width: 40px;
+  }
+}
+
+/* Altura real de pantalla en móvil (la barra del navegador cambia el 100vh) */
+@supports (height: 100dvh) {
+  .min-h-screen { min-height: 100dvh; }
+  .h-screen { height: 100dvh; }
+  .max-h-screen { max-height: 100dvh; }
+}
+
+/* iOS hace zoom al enfocar un campo con letra menor a 16px: en pantallas táctiles, siempre 16px */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+  select:not([data-a]):not([data-b]),
+  textarea:not([data-a]):not([data-b]) {
+    font-size: 16px;
   }
 }
 

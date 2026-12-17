@@ -54,13 +54,13 @@ export default function ComprasPage() {
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-[2rem] sm:rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div>
-            <h1 className="text-2xl font-black text-gray-900 dark:text-white">Gestión de Compras</h1>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-black text-gray-900 dark:text-white break-words">Gestión de Compras</h1>
             <p className="text-sm text-gray-400 font-bold uppercase tracking-widest mt-1">Abastecimiento y Costos</p>
           </div>
           <Link 
             href="/compras/nueva"
-            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-2xl font-black shadow-xl shadow-emerald-100 dark:shadow-none transition-all transform active:scale-95 flex items-center justify-center gap-2 text-center"
+            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-6 sm:px-8 py-3 sm:py-4 min-h-[48px] rounded-2xl font-black shadow-xl shadow-emerald-100 dark:shadow-none transition-all transform active:scale-95 flex items-center justify-center gap-2 text-center"
           >
             <span>📦</span> Registrar Nueva Compra
           </Link>
@@ -69,7 +69,7 @@ export default function ComprasPage() {
 
       {/* Historial de Compras */}
       <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
-        <div className="p-6 border-b border-gray-50 dark:border-gray-700">
+        <div className="p-4 sm:p-6 border-b border-gray-50 dark:border-gray-700">
           <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em]">Historial Reciente</h2>
         </div>
         {/* Desktop table */}
@@ -113,15 +113,15 @@ export default function ComprasPage() {
           </table>
         </div>
         {/* Mobile cards */}
-        <div className="md:hidden p-4 space-y-4">
+        <div className="md:hidden p-3 sm:p-4 space-y-3 sm:space-y-4">
           {loading ? (
             <div className="p-8 text-center text-gray-400 font-bold animate-pulse">Cargando historial...</div>
           ) : compras.length === 0 ? (
             <div className="p-8 text-center text-gray-400 italic">No hay compras registradas.</div>
           ) : compras.map(compra => (
-            <div key={compra.id_compra} className="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-5 border border-gray-200 dark:border-gray-700 space-y-3">
-              <div className="flex justify-between items-start">
-                <div>
+            <div key={compra.id_compra} className="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 space-y-3">
+              <div className="flex justify-between items-start gap-3">
+                <div className="shrink-0">
                   <p className="text-xs font-black text-gray-400 uppercase tracking-widest">
                     {new Date(compra.fecha_compra).toLocaleDateString()}
                   </p>
@@ -129,15 +129,15 @@ export default function ComprasPage() {
                     {new Date(compra.fecha_compra).toLocaleTimeString()}
                   </p>
                 </div>
-                <span className="font-black text-emerald-600 uppercase text-xs tracking-tighter">
+                <span className="min-w-0 text-right break-words font-black text-emerald-600 uppercase text-xs tracking-tighter">
                   {compra.Proveedor?.nombre_empresa || 'Proveedor Desconocido'}
                 </span>
               </div>
-              <div className="flex justify-between items-center pt-2 border-t border-gray-200 dark:border-gray-700">
-                <span className="font-black text-gray-900 dark:text-white text-lg">
+              <div className="flex justify-between items-center gap-3 pt-2 border-t border-gray-200 dark:border-gray-700">
+                <span className="min-w-0 break-words font-black text-gray-900 dark:text-white text-lg">
                   ${compra.total_compra.toLocaleString()}
                 </span>
-                <button className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline py-2 px-3">Ver Detalle</button>
+                <button className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline min-h-[44px] px-3 shrink-0">Ver Detalle</button>
               </div>
             </div>
           ))}

@@ -206,15 +206,15 @@ export default function PedidosPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-        <div>
-          <h1 className="text-2xl font-black text-gray-900">Pedidos Web ({pedidos.length})</h1>
-          <p className="text-gray-500">Gestión de listas de compra tentativas.</p>
+    <div className="space-y-4 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-black text-gray-900 break-words">Pedidos Web ({pedidos.length})</h1>
+          <p className="text-sm sm:text-base text-gray-500">Gestión de listas de compra tentativas.</p>
         </div>
-        <button 
+        <button
           onClick={exportToCSV}
-          className="bg-green-600 text-white px-4 py-2 rounded-xl font-bold hover:bg-green-700 transition-colors shadow-sm"
+          className="w-full sm:w-auto shrink-0 min-h-[44px] bg-green-600 text-white px-4 py-2 rounded-xl font-bold hover:bg-green-700 transition-colors shadow-sm"
         >
           Exportar CSV
         </button>
@@ -223,37 +223,37 @@ export default function PedidosPage() {
       {loading ? (
         <p>Cargando pedidos...</p>
       ) : pedidos.length === 0 ? (
-        <div className="bg-white p-12 text-center rounded-2xl shadow-sm border border-gray-100">
-          <p className="text-gray-400 text-lg">No hay pedidos pendientes.</p>
+        <div className="bg-white p-8 sm:p-12 text-center rounded-2xl shadow-sm border border-gray-100">
+          <p className="text-gray-400 text-base sm:text-lg">No hay pedidos pendientes.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
           {pedidos.map(pedido => {
             const total = pedido.detalles.reduce((sum, d) => sum + d.subtotal, 0);
             return (
-              <div key={pedido.id} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 className="font-bold text-lg text-gray-900">{pedido.nombre_cliente}</h3>
-                    <p className="text-sm text-gray-500">RUT: {pedido.rut_cliente} | Tel: {pedido.telefono_cliente}</p>
+              <div key={pedido.id} className="min-w-0 bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+                <div className="flex justify-between items-start gap-3 mb-4">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-bold text-lg text-gray-900 break-words">{pedido.nombre_cliente}</h3>
+                    <p className="text-sm text-gray-500 break-words">RUT: {pedido.rut_cliente} | Tel: {pedido.telefono_cliente}</p>
                     <p className="text-xs text-gray-400 mt-1">{new Date(pedido.created_at).toLocaleString()}</p>
                   </div>
-                  <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                  <span className="shrink-0 bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
                     {pedido.estado}
                   </span>
                 </div>
-                
-                <div className="bg-gray-50 rounded-xl p-4 mb-4 space-y-2">
+
+                <div className="bg-gray-50 rounded-xl p-3 sm:p-4 mb-4 space-y-2">
                   <h4 className="font-bold text-xs text-gray-400 uppercase tracking-wider">Productos</h4>
                   {pedido.detalles.map(det => (
-                    <div key={det.id} className="flex justify-between text-sm">
-                      <span>{det.cantidad}x {nombreConMedida(det.Producto) || 'Producto Desconocido'}</span>
-                      <span className="font-medium">${det.subtotal.toLocaleString('es-CL')}</span>
+                    <div key={det.id} className="flex justify-between gap-3 text-sm">
+                      <span className="min-w-0 break-words">{det.cantidad}x {nombreConMedida(det.Producto) || 'Producto Desconocido'}</span>
+                      <span className="font-medium shrink-0 whitespace-nowrap">${det.subtotal.toLocaleString('es-CL')}</span>
                     </div>
                   ))}
-                  <div className="pt-2 mt-2 border-t border-gray-200 flex justify-between font-black text-gray-900">
-                    <span>Total Estimado</span>
-                    <span className="text-blue-600">${total.toLocaleString('es-CL')}</span>
+                  <div className="pt-2 mt-2 border-t border-gray-200 flex justify-between gap-3 font-black text-gray-900">
+                    <span className="min-w-0">Total Estimado</span>
+                    <span className="text-blue-600 shrink-0 whitespace-nowrap">${total.toLocaleString('es-CL')}</span>
                   </div>
                 </div>
 
@@ -261,21 +261,21 @@ export default function PedidosPage() {
                   href={`https://wa.me/56${String(pedido.telefono_cliente).replace(/\D/g, '').slice(-9)}?text=${encodeURIComponent(`Hola ${pedido.nombre_cliente}, tu pedido en Balague Group ya está listo. Total estimado: $${total.toLocaleString('es-CL')}.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mb-3 block text-center py-2.5 rounded-xl border border-green-300 text-green-700 font-bold hover:bg-green-50"
+                  className="mb-3 flex items-center justify-center min-h-[44px] px-3 text-center py-2.5 rounded-xl border border-green-300 text-green-700 font-bold hover:bg-green-50"
                 >
                   Avisar por WhatsApp que está listo
                 </a>
 
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   <button
                     onClick={() => openDeliveryModal(pedido)}
-                    className="flex-1 bg-blue-600 text-white font-bold py-2.5 rounded-xl hover:bg-blue-700 transition-colors"
+                    className="flex-1 basis-40 min-h-[44px] bg-blue-600 text-white font-bold py-2.5 px-3 rounded-xl hover:bg-blue-700 transition-colors"
                   >
                     Marcar como Entregado
                   </button>
-                  <button 
+                  <button
                     onClick={() => handleCancel(pedido.id)}
-                    className="px-4 py-2.5 rounded-xl border border-red-200 text-red-600 font-bold hover:bg-red-50 transition-colors"
+                    className="flex-1 sm:flex-none basis-24 min-h-[44px] px-4 py-2.5 rounded-xl border border-red-200 text-red-600 font-bold hover:bg-red-50 transition-colors"
                   >
                     Cancelar
                   </button>
@@ -288,14 +288,14 @@ export default function PedidosPage() {
 
       {/* Modal Entrega */}
       {selectedPedido && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl">
-            <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-              <h2 className="text-xl font-black text-gray-900">Finalizar Entrega</h2>
-              <button onClick={() => setSelectedPedido(null)} className="text-gray-400 hover:text-red-500">✕</button>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="shrink-0 p-4 sm:p-6 border-b border-gray-100 flex justify-between items-center gap-3">
+              <h2 className="text-xl font-black text-gray-900 min-w-0">Finalizar Entrega</h2>
+              <button aria-label="Cerrar" onClick={() => setSelectedPedido(null)} className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-gray-50">✕</button>
             </div>
-            
-            <form onSubmit={handleDelivery} className="p-6 space-y-6">
+
+            <form onSubmit={handleDelivery} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 space-y-5 sm:space-y-6">
               <div className="bg-blue-50 text-blue-800 p-4 rounded-xl text-sm border border-blue-100">
                 Al confirmar la entrega, se generará una venta normal y se descontará el stock de los productos.
               </div>
@@ -305,7 +305,7 @@ export default function PedidosPage() {
                 <select 
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all cursor-pointer"
+                  className="w-full min-w-0 px-4 py-3 min-h-[48px] text-base rounded-xl border border-gray-300 bg-white text-gray-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all cursor-pointer"
                 >
                   <option value="efectivo">Efectivo</option>
                   <option value="tarjeta">Tarjeta</option>
@@ -320,7 +320,7 @@ export default function PedidosPage() {
                   <select 
                     value={selectedClientId}
                     onChange={(e) => setSelectedClientId(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all cursor-pointer"
+                    className="w-full min-w-0 px-4 py-3 min-h-[48px] text-base rounded-xl border border-gray-300 bg-white text-gray-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all cursor-pointer"
                     required
                   >
                     <option value="" className="text-gray-400">-- Selecciona un cliente --</option>
@@ -332,18 +332,18 @@ export default function PedidosPage() {
                 </div>
               )}
 
-              <div className="flex gap-4 pt-4">
+              <div className="flex flex-col-reverse min-[400px]:flex-row gap-3 sm:gap-4 pt-2 sm:pt-4">
                 <button 
                   type="button"
                   onClick={() => setSelectedPedido(null)}
-                  className="flex-1 px-4 py-3 rounded-xl border border-gray-200 font-bold text-gray-600 hover:bg-gray-50 transition-colors"
+                  className="flex-1 min-h-[48px] px-4 py-3 rounded-xl border border-gray-200 font-bold text-gray-600 hover:bg-gray-50 transition-colors"
                 >
                   Cancelar
                 </button>
                 <button 
                   type="submit"
                   disabled={processing}
-                  className={`flex-1 px-4 py-3 rounded-xl font-bold text-white transition-colors ${
+                  className={`flex-1 min-h-[48px] px-4 py-3 rounded-xl font-bold text-white transition-colors ${
                     processing ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700 shadow-lg shadow-green-200'
                   }`}
                 >

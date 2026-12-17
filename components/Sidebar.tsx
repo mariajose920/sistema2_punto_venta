@@ -44,18 +44,18 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
     <aside className="fixed inset-y-0 left-0 w-60 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 hidden lg:flex flex-col z-30">
       {/* Logo / Marca */}
       <div className="h-16 flex items-center px-5 border-b border-gray-100 dark:border-gray-800">
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-xl group-hover:rotate-6 transition-transform shadow-lg shadow-blue-200 dark:shadow-none">
+        <Link href="/" className="flex items-center gap-3 group min-w-0">
+          <div className="w-10 h-10 shrink-0 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-xl group-hover:rotate-6 transition-transform shadow-lg shadow-blue-200 dark:shadow-none">
             B
           </div>
-          <span className="font-black text-xl tracking-tight text-gray-900 dark:text-white">
+          <span className="font-black text-xl tracking-tight text-gray-900 dark:text-white truncate">
             Balague <span className="text-blue-600">Group</span>
           </span>
         </Link>
       </div>
 
       {/* Navegación */}
-      <nav className="custom-scrollbar flex-1 overflow-y-auto py-4 px-3 space-y-4">
+      <nav className="custom-scrollbar flex-1 min-h-0 overflow-y-auto py-4 px-3 space-y-4">
         <div>
           <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Principal</p>
           <div className="space-y-1">
@@ -99,9 +99,9 @@ export default function Sidebar({ role, user, pathname }: SidebarProps) {
       </nav>
 
       {/* Footer del Sidebar (Perfil / Logout) */}
-      <div className="p-3 border-t border-gray-100 dark:border-gray-800">
+      <div className="p-3 border-t border-gray-100 dark:border-gray-800 shrink-0">
         <div className="flex items-center gap-3 mb-2 px-2">
-          <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 font-bold">
+          <div className="w-10 h-10 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 font-bold">
             {user?.email?.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -119,16 +119,16 @@ function SidebarNavLink({ item, active }: { item: any; active: boolean }) {
   return (
     <Link
       href={item.href}
-      className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-200 font-bold text-sm group ${
+      className={`flex items-center gap-3 px-3 py-2 min-h-10 rounded-xl transition-all duration-200 font-bold text-sm group ${
         active
           ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none'
           : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-800/50'
       }`}
     >
-      <span className={`text-xl transition-transform ${active ? 'scale-110' : 'group-hover:scale-110'}`}>
+      <span className={`text-xl shrink-0 transition-transform ${active ? 'scale-110' : 'group-hover:scale-110'}`}>
         {item.icon}
       </span>
-      <span>{item.label}</span>
+      <span className="min-w-0 break-words">{item.label}</span>
     </Link>
   );
 }

@@ -171,7 +171,7 @@ export default function DashboardLayout({
 
   if (!isMounted || loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-950">
+      <div className="flex min-h-dvh items-center justify-center bg-gray-50 dark:bg-gray-950">
         <div className="flex flex-col items-center gap-4">
           <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-widest animate-pulse">Cargando panel...</p>
@@ -217,7 +217,7 @@ export default function DashboardLayout({
   return (
     <>
       <AuthGuard />
-      <div className="flex min-h-screen overflow-x-hidden bg-[#F8FAFC] dark:bg-gray-950 font-sans selection:bg-blue-100 selection:text-blue-700">
+      <div className="flex min-h-dvh overflow-x-clip bg-[#F8FAFC] dark:bg-gray-950 font-sans selection:bg-blue-100 selection:text-blue-700">
 
         {/* ── Overlay mobile backdrop ── */}
         {mobileOpen && (
@@ -228,18 +228,18 @@ export default function DashboardLayout({
         )}
 
         {/* ── Drawer de navegación mobile ── */}
-        <div className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col z-50 transition-transform duration-300 lg:hidden ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col z-50 transition-transform duration-300 lg:hidden pl-[env(safe-area-inset-left)] ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           {/* Logo */}
-          <div className="h-16 flex items-center justify-between px-6 border-b border-gray-100 dark:border-gray-800">
-            <Link href="/" className="flex items-center gap-3" onClick={() => setMobileOpen(false)}>
-              <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-blue-200 dark:shadow-none">B</div>
-              <span className="font-black text-lg tracking-tight text-gray-900 dark:text-white">Balague <span className="text-blue-600">Group</span></span>
+          <div className="min-h-16 pt-[env(safe-area-inset-top)] flex items-center justify-between gap-2 px-4 border-b border-gray-100 dark:border-gray-800 shrink-0">
+            <Link href="/" className="flex items-center gap-3 min-w-0" onClick={() => setMobileOpen(false)}>
+              <div className="w-9 h-9 shrink-0 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-blue-200 dark:shadow-none">B</div>
+              <span className="font-black text-lg tracking-tight text-gray-900 dark:text-white truncate">Balague <span className="text-blue-600">Group</span></span>
             </Link>
-            <button onClick={() => setMobileOpen(false)} className="p-2 text-gray-400 hover:text-gray-600">✕</button>
+            <button type="button" onClick={() => setMobileOpen(false)} className="shrink-0 w-11 h-11 flex items-center justify-center text-gray-400 hover:text-gray-600" aria-label="Cerrar menú">✕</button>
           </div>
 
           {/* Nav mobile */}
-          <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-6">
+          <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-5 px-3 space-y-5">
             <div>
               <p className="px-4 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Principal</p>
               <div className="space-y-1">
@@ -283,9 +283,9 @@ export default function DashboardLayout({
           </nav>
 
           {/* Footer drawer mobile */}
-          <div className="p-4 bg-gray-50/50 dark:bg-gray-800/20 m-4 rounded-2xl border border-gray-100 dark:border-gray-800">
+          <div className="p-3 bg-gray-50/50 dark:bg-gray-800/20 mx-3 mt-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] rounded-2xl border border-gray-100 dark:border-gray-800 shrink-0">
             <div className="flex items-center gap-3 mb-3 px-2">
-              <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 font-bold text-sm">
+              <div className="w-9 h-9 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 font-bold text-sm">
                 {user?.email?.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -301,22 +301,22 @@ export default function DashboardLayout({
         <Sidebar role={role} user={user} pathname={pathname} />
 
         {/* Contenido Principal */}
-        <div className="lg:ml-60 flex-1 flex flex-col min-h-screen min-w-0">
+        <div className="lg:ml-60 flex-1 flex flex-col min-h-dvh min-w-0">
 
           {/* Header Superior */}
-          <header className="min-h-[3.5rem] lg:h-16 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 sticky top-0 z-20 px-3 sm:px-4 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 overflow-x-hidden">
+          <header className="min-h-[3.5rem] lg:h-16 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 sticky top-0 z-20 px-3 sm:px-4 lg:px-8 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 flex flex-wrap items-center justify-between gap-2 overflow-x-clip">
             <div className="flex items-center gap-2 lg:gap-4 min-w-0">
               {/* Botón hamburguesa — solo mobile */}
               <button
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors shrink-0"
+                className="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors shrink-0"
                 aria-label="Abrir menú"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
-              <div className={`px-3 py-1 rounded-full text-[9px] sm:text-xs font-black uppercase tracking-wider break-words ${role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700'}`}>
+              <div className={`px-3 py-1 rounded-full text-[9px] sm:text-xs font-black uppercase tracking-wider whitespace-nowrap ${role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700'}`}>
                 {role}
               </div>
               <p className="hidden md:block text-sm text-gray-500 font-medium truncate">
@@ -325,7 +325,7 @@ export default function DashboardLayout({
             </div>
 
             <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 shrink-0">
-              <button className="p-2 text-gray-400 hover:text-blue-600 transition-colors">
+              <button type="button" aria-label="Notificaciones" className="w-11 h-11 flex items-center justify-center text-gray-400 hover:text-blue-600 transition-colors">
                 <span className="text-xl">🔔</span>
               </button>
               <div className="h-8 w-px bg-gray-200 dark:bg-gray-800"></div>
@@ -340,7 +340,7 @@ export default function DashboardLayout({
 
           {/* ── Banda de notificaciones: Solicitudes de Ajuste de Stock Pendientes (solo admin) ── */}
           {role === 'admin' && solicitudesAjuste.length > 0 && (
-            <div className="bg-amber-50 dark:bg-amber-900/20 border-b-2 border-amber-200 dark:border-amber-700 px-4 lg:px-8 py-3 space-y-2">
+            <div className="bg-amber-50 dark:bg-amber-900/20 border-b-2 border-amber-200 dark:border-amber-700 px-3 sm:px-4 lg:px-8 py-3 space-y-2">
               <p className="text-[10px] font-black text-amber-700 dark:text-amber-400 uppercase tracking-widest flex items-center gap-2">
                 <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse inline-block"></span>
                 {solicitudesAjuste.length} solicitud(es) de ajuste de stock pendiente(s)
@@ -348,7 +348,7 @@ export default function DashboardLayout({
               {solicitudesAjuste.map(s => (
                 <div key={s.id} className="bg-white dark:bg-gray-800 rounded-2xl p-3 sm:p-4 border border-amber-200 dark:border-amber-800 flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-black text-gray-900 dark:text-white">
+                    <p className="text-xs font-black text-gray-900 dark:text-white break-words">
                       👤 <span>{s.cajera?.nombre || s.cajera?.email || 'Cajera'}</span>
                       <span className="mx-2 text-gray-400">•</span>
                       📦 <span>{s.producto?.nombre || '...'}</span>
@@ -362,27 +362,27 @@ export default function DashboardLayout({
                       {new Date(s.created_at).toLocaleString()}
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                     <button
                       onClick={() => handleResponderSolicitud(s, 'una_vez')}
                       disabled={!!procesandoId}
-                      className="px-3 py-2 bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all disabled:opacity-50 active:scale-95"
+                      className="flex-1 sm:flex-none min-h-11 px-3 py-2 bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all disabled:opacity-50 active:scale-95"
                     >
                       ✓ Aceptar (1 vez)
                     </button>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 w-full sm:w-auto">
                       <input
                         type="number"
                         min="1"
                         placeholder="Min"
                         value={duracionMap[s.id] || ''}
                         onChange={e => setDuracionMap(prev => ({ ...prev, [s.id]: e.target.value }))}
-                        className="w-16 px-2 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-[10px] font-bold border-none text-center"
+                        className="w-16 min-w-0 px-2 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-[10px] font-bold border-none text-center"
                       />
                       <button
                         onClick={() => handleResponderSolicitud(s, 'temporal')}
                         disabled={!!procesandoId}
-                        className="px-3 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all disabled:opacity-50 active:scale-95"
+                        className="flex-1 sm:flex-none min-h-11 px-3 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all disabled:opacity-50 active:scale-95"
                       >
                         ⏱ Temporal
                       </button>
@@ -390,7 +390,7 @@ export default function DashboardLayout({
                     <button
                       onClick={() => handleResponderSolicitud(s, 'rechazar')}
                       disabled={!!procesandoId}
-                      className="px-3 py-2 bg-red-100 text-red-700 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-200 transition-all disabled:opacity-50 active:scale-95"
+                      className="flex-1 sm:flex-none min-h-11 px-3 py-2 bg-red-100 text-red-700 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-200 transition-all disabled:opacity-50 active:scale-95"
                     >
                       ✕ Rechazar
                     </button>
@@ -400,8 +400,8 @@ export default function DashboardLayout({
             </div>
           )}
 
-          {/* Área de Página — pb-20 en mobile para no quedar bajo la barra inferior */}
-          <main className="w-full max-w-full p-3 sm:p-4 lg:p-6 flex-1 pb-24 lg:pb-8 overflow-x-hidden min-w-0">
+          {/* Área de Página — padding inferior en mobile para no quedar bajo la barra inferior (con safe-area del iPhone) */}
+          <main className="w-full max-w-full p-3 sm:p-4 lg:p-6 flex-1 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-8 overflow-x-clip min-w-0">
             {cargandoPermisos ? (
               <p className="p-8 text-center text-gray-500">Cargando...</p>
             ) : sinPermiso ? (
@@ -411,20 +411,20 @@ export default function DashboardLayout({
         </div>
 
         {/* ── Barra de navegación rápida inferior — solo mobile ── */}
-        <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 z-30 lg:hidden safe-area-bottom">
-          <div className="grid grid-cols-5 gap-1 px-1 py-1.5">
+        <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 z-30 lg:hidden safe-area-bottom pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+          <div className="flex items-stretch gap-0.5 px-1 py-1.5 md:max-w-2xl md:mx-auto">
             {quickNavItems.filter(i => role === 'admin' || ver(i.href)).map(item => {
               const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 transition-all ${
+                  className={`flex flex-1 basis-0 min-w-0 min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 transition-all touch-manipulation ${
                     isActive ? 'text-blue-600' : 'text-gray-400'
                   }`}
                 >
                   <span className="text-xl leading-none">{item.icon}</span>
-                  <span className={`text-[8px] sm:text-[9px] font-black uppercase tracking-wider break-words text-center ${isActive ? 'text-blue-600' : 'text-gray-400'}`}>
+                  <span className={`text-[0.625rem] min-[360px]:text-[0.6875rem] sm:text-xs font-black leading-tight tracking-tight max-w-full truncate text-center ${isActive ? 'text-blue-600' : 'text-gray-400'}`}>
                     {item.label}
                   </span>
                 </Link>
@@ -433,10 +433,10 @@ export default function DashboardLayout({
             {/* Botón menú completo */}
             <button
               onClick={() => setMobileOpen(true)}
-              className="flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-gray-400"
+              className="flex flex-1 basis-0 min-w-0 min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-gray-400 touch-manipulation" aria-label="Abrir menú completo"
             >
               <span className="text-xl leading-none">☰</span>
-              <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-wider break-words text-center">Más</span>
+              <span className="text-[0.625rem] min-[360px]:text-[0.6875rem] sm:text-xs font-black leading-tight tracking-tight text-center">Más</span>
             </button>
           </div>
         </nav>
@@ -452,16 +452,16 @@ function NavLink({ item, active, onNavigate }: { item: any; active: boolean; onN
     <Link
       href={item.href}
       onClick={onNavigate}
-      className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-bold text-sm group ${
+      className={`flex items-center gap-3 px-3 min-h-11 py-2.5 rounded-xl transition-all duration-200 font-bold text-sm group ${
         active
           ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none'
           : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-800/50'
       }`}
     >
-      <span className={`text-xl transition-transform ${active ? 'scale-110' : 'group-hover:scale-110'}`}>
+      <span className={`text-xl shrink-0 transition-transform ${active ? 'scale-110' : 'group-hover:scale-110'}`}>
         {item.icon}
       </span>
-      <span>{item.label}</span>
+      <span className="min-w-0 break-words">{item.label}</span>
     </Link>
   );
 }

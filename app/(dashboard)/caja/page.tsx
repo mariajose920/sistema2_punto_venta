@@ -340,7 +340,7 @@ export default function CajaPage() {
 
   if (role !== 'admin' && role !== 'cajera') {
     return (
-      <div className="p-12 text-center bg-red-50 rounded-3xl border border-red-100">
+      <div className="p-6 sm:p-12 text-center bg-red-50 rounded-3xl border border-red-100">
         <h2 className="text-2xl font-black text-red-600 uppercase italic">Acceso No Autorizado</h2>
         <p className="text-gray-500 font-bold mt-2">No tienes permisos para gestionar cajas.</p>
       </div>
@@ -352,14 +352,14 @@ export default function CajaPage() {
     <div className="space-y-6 animate-in fade-in duration-500">
 
       {/* ── Header ── */}
-      <div className="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center gap-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter italic">Gestión de Caja</h1>
+      <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 sm:gap-6">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter italic break-words">Gestión de Caja</h1>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">
             {cajasAbiertas.length === 0 ? 'Sin cajas abiertas' : `${cajasAbiertas.length} caja(s) abierta(s)`}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap gap-3 w-full md:w-auto">
           {cajasAbiertas.length < 2 && (
             <button
               onClick={() => {
@@ -369,14 +369,14 @@ export default function CajaPage() {
                   setIsAbrirOpen(true);
                 }
               }}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 dark:shadow-none transition-all active:scale-95"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-3 min-h-[44px] rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 dark:shadow-none transition-all active:scale-95 text-center min-[420px]:flex-1 md:flex-none"
             >
               {cajasAbiertas.length === 0 ? '+ Abrir Caja del Día' : cajasAbiertas.length === 1 && role !== 'admin' ? '📩 Solicitar Segunda Caja' : '+ Abrir Segunda Caja'}
             </button>
           )}
           <button
             onClick={() => setShowHistorial(!showHistorial)}
-            className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all"
+            className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 px-4 sm:px-6 py-3 min-h-[44px] rounded-2xl font-black text-xs uppercase tracking-widest transition-all text-center min-[420px]:flex-1 md:flex-none"
           >
             {showHistorial ? '← Volver' : '📋 Historial'}
           </button>
@@ -385,30 +385,30 @@ export default function CajaPage() {
 
       {/* ── Solicitudes Pendientes (Admin) ── */}
       {role === 'admin' && solicitudes.length > 0 && (
-        <div className="bg-amber-50 dark:bg-amber-900/10 border-2 border-amber-200 dark:border-amber-800 p-6 sm:p-8 rounded-[2rem] space-y-4">
+        <div className="bg-amber-50 dark:bg-amber-900/10 border-2 border-amber-200 dark:border-amber-800 p-4 sm:p-8 rounded-[2rem] space-y-4">
           <h2 className="text-sm font-black text-amber-700 dark:text-amber-400 uppercase tracking-widest flex items-center gap-2">
-            <span className="w-3 h-3 bg-amber-500 rounded-full animate-pulse"></span>
-            Solicitudes Pendientes de Segunda Caja
+            <span className="w-3 h-3 shrink-0 bg-amber-500 rounded-full animate-pulse"></span>
+            <span className="min-w-0 break-words">Solicitudes Pendientes de Segunda Caja</span>
           </h2>
           {solicitudes.map(s => (
-            <div key={s.id} className="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-amber-100 dark:border-gray-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <p className="font-bold text-gray-900 dark:text-white text-sm">{s.cajera?.nombre || s.cajera?.email || 'Cajera'}</p>
-                <p className="text-xs text-gray-500 italic mt-1">"{s.motivo}"</p>
+            <div key={s.id} className="bg-white dark:bg-gray-800 p-4 sm:p-5 rounded-2xl border border-amber-100 dark:border-gray-700 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
+              <div className="min-w-0">
+                <p className="font-bold text-gray-900 dark:text-white text-sm break-words">{s.cajera?.nombre || s.cajera?.email || 'Cajera'}</p>
+                <p className="text-xs text-gray-500 italic mt-1 break-words">"{s.motivo}"</p>
                 <p className="text-[10px] text-gray-400 font-bold uppercase mt-1">{new Date(s.created_at).toLocaleString()}</p>
               </div>
               <div className="flex gap-2 shrink-0">
                 <button
                   onClick={() => handleResponderSolicitud(s, true)}
                   disabled={actionLoading}
-                  className="bg-emerald-600 text-white px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all disabled:opacity-50"
+                  className="flex-1 sm:flex-none bg-emerald-600 text-white px-5 py-2 min-h-[44px] rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all disabled:opacity-50"
                 >
                   ✓ Aprobar
                 </button>
                 <button
                   onClick={() => handleResponderSolicitud(s, false)}
                   disabled={actionLoading}
-                  className="bg-red-100 text-red-700 px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-200 transition-all disabled:opacity-50"
+                  className="flex-1 sm:flex-none bg-red-100 text-red-700 px-5 py-2 min-h-[44px] rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-200 transition-all disabled:opacity-50"
                 >
                   ✕ Rechazar
                 </button>
@@ -420,43 +420,43 @@ export default function CajaPage() {
 
       {/* ── Cajas Abiertas ── */}
       {!showHistorial && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
           {loading ? (
-            <div className="col-span-full p-20 text-center animate-pulse font-bold text-gray-400 uppercase tracking-widest">
+            <div className="col-span-full p-10 sm:p-20 text-center animate-pulse font-bold text-gray-400 uppercase tracking-widest">
               Cargando cajas...
             </div>
           ) : cajasAbiertas.length === 0 ? (
-            <div className="col-span-full bg-white dark:bg-gray-800 p-12 sm:p-16 rounded-[2.5rem] border border-gray-100 dark:border-gray-700 text-center">
+            <div className="col-span-full bg-white dark:bg-gray-800 p-6 sm:p-16 rounded-[2.5rem] border border-gray-100 dark:border-gray-700 text-center">
               <p className="text-5xl mb-4 grayscale opacity-30">💰</p>
               <h3 className="text-xl font-black text-gray-900 dark:text-white italic mb-2">No hay cajas abiertas</h3>
               <p className="text-sm text-gray-400 font-bold">Abre una caja para comenzar a registrar ventas del día.</p>
             </div>
           ) : cajasAbiertas.map(caja => (
-            <div key={caja.id} className="bg-white dark:bg-gray-800 rounded-[2.5rem] border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+            <div key={caja.id} className="min-w-0 bg-white dark:bg-gray-800 rounded-[2.5rem] border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
               {/* Caja Header */}
-              <div className="p-6 sm:p-8 border-b border-gray-50 dark:border-gray-700 flex justify-between items-center">
-                <div>
+              <div className="p-4 sm:p-8 border-b border-gray-50 dark:border-gray-700 flex flex-col min-[480px]:flex-row justify-between min-[480px]:items-center gap-4">
+                <div className="min-w-0">
                   <div className="flex items-center gap-3 mb-1">
-                    <span className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></span>
+                    <span className="w-3 h-3 shrink-0 bg-emerald-500 rounded-full animate-pulse"></span>
                     <h3 className="text-lg font-black text-gray-900 dark:text-white uppercase tracking-tight">Caja {caja.numero_caja}</h3>
                   </div>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest break-words">
                     Abierta: {new Date(caja.fecha_apertura).toLocaleString()}
                   </p>
-                  <p className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-blue-600 uppercase tracking-widest break-words">
                     Por: {caja.usuario_apertura?.nombre || caja.usuario_apertura?.email || '---'}
                   </p>
                 </div>
                 <button
                   onClick={() => { setCajaACerrar(caja); setIsCierreOpen(true); }}
-                  className="bg-red-600 text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg shadow-red-200 dark:shadow-none active:scale-95"
+                  className="shrink-0 bg-red-600 text-white px-5 py-3 min-h-[44px] rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg shadow-red-200 dark:shadow-none active:scale-95"
                 >
                   Cerrar Caja
                 </button>
               </div>
 
               {/* Resumen de Ventas */}
-              <div className="p-6 sm:p-8 space-y-4">
+              <div className="p-4 sm:p-8 space-y-4">
                 {role === 'admin' && (
                   <>
                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Resumen de Ventas</p>
@@ -467,22 +467,22 @@ export default function CajaPage() {
                         { label: 'Transferencia', key: 'transferencia', color: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-900/20' },
                         { label: 'Fiado', key: 'fiado', color: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-900/20' },
                       ].map(m => (
-                        <div key={m.key} className={`${m.bg} p-4 rounded-2xl`}>
-                          <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">{m.label}</p>
-                          <p className={`text-lg font-black ${m.color}`}>{formatCurrency(getResumenCaja(caja.id).map[m.key] || 0)}</p>
+                        <div key={m.key} className={`${m.bg} min-w-0 p-3 sm:p-4 rounded-2xl`}>
+                          <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1 break-words">{m.label}</p>
+                          <p className={`text-base sm:text-lg font-black break-words ${m.color}`}>{formatCurrency(getResumenCaja(caja.id).map[m.key] || 0)}</p>
                         </div>
                       ))}
                     </div>
                   </>
                 )}
 
-                <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-900/50 rounded-2xl flex justify-between items-center">
+                <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-900/50 rounded-2xl flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
                   <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Fondo Inicial</span>
-                  <span className="font-black text-gray-900 dark:text-white">{formatCurrency(caja.monto_inicial || 0)}</span>
+                  <span className="font-black text-gray-900 dark:text-white break-words">{formatCurrency(caja.monto_inicial || 0)}</span>
                 </div>
-                <div className="p-4 bg-gray-900 dark:bg-white/10 rounded-2xl flex justify-between items-center">
+                <div className="p-4 bg-gray-900 dark:bg-white/10 rounded-2xl flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
                   <span className="text-[10px] font-black text-white/60 uppercase tracking-widest">Total Efectivo Esperado en Caja</span>
-                  <span className="font-black text-emerald-400 text-xl">{formatCurrency((caja.monto_inicial || 0) + getResumenCaja(caja.id).totalEfectivo)}</span>
+                  <span className="font-black text-emerald-400 text-lg sm:text-xl break-words">{formatCurrency((caja.monto_inicial || 0) + getResumenCaja(caja.id).totalEfectivo)}</span>
                 </div>
               </div>
             </div>
@@ -493,13 +493,13 @@ export default function CajaPage() {
       {/* ── Historial ── */}
       {showHistorial && (
         <div className="bg-white dark:bg-gray-800 rounded-[2.5rem] border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
-          <div className="p-6 sm:p-8 border-b border-gray-50 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/20">
-            <h2 className="font-black text-gray-900 dark:text-white uppercase text-sm tracking-widest">Historial de Cajas Cerradas</h2>
+          <div className="p-4 sm:p-8 border-b border-gray-50 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/20">
+            <h2 className="font-black text-gray-900 dark:text-white uppercase text-sm tracking-widest break-words">Historial de Cajas Cerradas</h2>
           </div>
 
           {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full min-w-[720px] text-left border-collapse">
               <thead className="bg-gray-50 dark:bg-gray-900/50 text-[10px] font-black text-gray-400 uppercase tracking-[0.15em]">
                 <tr>
                   <th className="px-6 py-4">#</th>
@@ -538,12 +538,12 @@ export default function CajaPage() {
           </div>
 
           {/* Mobile Cards */}
-          <div className="md:hidden p-4 space-y-4">
+          <div className="md:hidden p-3 sm:p-4 space-y-3 sm:space-y-4">
             {historialCajas.length === 0 ? (
-              <div className="p-12 text-center font-bold text-gray-400 italic">No hay cajas cerradas aún.</div>
+              <div className="p-8 text-center font-bold text-gray-400 italic">No hay cajas cerradas aún.</div>
             ) : historialCajas.map(c => (
-              <div key={c.id} className="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-5 border border-gray-200 dark:border-gray-700 space-y-3">
-                <div className="flex justify-between items-center">
+              <div key={c.id} className="min-w-0 bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 space-y-3">
+                <div className="flex justify-between items-center gap-3">
                   <span className="font-black text-gray-900 dark:text-white">Caja {c.numero_caja}</span>
                   <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase ${
                     c.estado === 'cerrada' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
@@ -551,19 +551,23 @@ export default function CajaPage() {
                     {c.estado === 'cerrada' ? 'OK' : 'DESCUADRE'}
                   </span>
                 </div>
+                <div className="text-[10px] font-bold text-gray-400 uppercase space-y-0.5">
+                  <p className="break-words">Apertura: {new Date(c.fecha_apertura).toLocaleString()}</p>
+                  <p className="break-words">Cierre: {c.fecha_cierre ? new Date(c.fecha_cierre).toLocaleString() : '---'}</p>
+                </div>
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-[9px] font-black text-gray-400 uppercase">Esperado</p>
-                    <p className="font-bold text-gray-900 dark:text-white">{formatCurrency(c.monto_esperado || 0)}</p>
+                    <p className="font-bold text-gray-900 dark:text-white break-words">{formatCurrency(c.monto_esperado || 0)}</p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-[9px] font-black text-gray-400 uppercase">Declarado</p>
-                    <p className="font-bold text-gray-900 dark:text-white">{formatCurrency(c.monto_declarado || 0)}</p>
+                    <p className="font-bold text-gray-900 dark:text-white break-words">{formatCurrency(c.monto_declarado || 0)}</p>
                   </div>
                 </div>
-                <div className="flex justify-between items-center pt-2 border-t border-gray-200 dark:border-gray-700">
+                <div className="flex justify-between items-center gap-3 pt-2 border-t border-gray-200 dark:border-gray-700">
                   <span className="text-[9px] font-black text-gray-400 uppercase">Diferencia</span>
-                  <span className={`font-black ${(c.diferencia || 0) === 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                  <span className={`font-black break-words text-right ${(c.diferencia || 0) === 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                     {(c.diferencia || 0) > 0 ? '+' : ''}{formatCurrency(c.diferencia || 0)}
                   </span>
                 </div>
@@ -575,11 +579,11 @@ export default function CajaPage() {
 
       {/* ── Modal: Abrir Caja ── */}
       {isAbrirOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-8 sm:p-10 shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-start mb-6">
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter italic">Abrir Caja</h2>
-              <button onClick={() => setIsAbrirOpen(false)} className="text-gray-400 hover:text-red-500 text-2xl">✕</button>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-5 sm:p-10 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+            <div className="flex justify-between items-start gap-3 mb-4 sm:mb-6">
+              <h2 className="min-w-0 text-2xl font-black text-gray-900 dark:text-white tracking-tighter italic break-words">Abrir Caja</h2>
+              <button onClick={() => setIsAbrirOpen(false)} aria-label="Cerrar" className="shrink-0 w-11 h-11 -mt-2 -mr-2 flex items-center justify-center text-gray-400 hover:text-red-500 text-2xl">✕</button>
             </div>
 
             <div className="space-y-6">
@@ -594,7 +598,7 @@ export default function CajaPage() {
                     e.target.value = e.target.value.replace(/^0+(?=\d)/, '');
                     setMontoInicial(Math.max(0, Math.floor(Number(e.target.value) || 0)));
                   }}
-                  className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-2xl text-blue-600"
+                  className="w-full min-w-0 p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-2xl text-blue-600"
                 />
                 <p className="text-[10px] font-bold text-gray-400 mt-2 italic">Efectivo disponible al abrir caja (sencillo, vueltos).</p>
               </div>
@@ -613,33 +617,33 @@ export default function CajaPage() {
 
       {/* ── Modal: Cerrar Caja ── */}
       {isCierreOpen && cajaACerrar && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] p-8 sm:p-10 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-auto">
-            <div className="flex justify-between items-start mb-6">
-              <div>
-                <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter italic">Cerrar Caja {cajaACerrar.numero_caja}</h2>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] p-5 sm:p-10 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+            <div className="flex justify-between items-start gap-3 mb-4 sm:mb-6">
+              <div className="min-w-0">
+                <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter italic break-words">Cerrar Caja {cajaACerrar.numero_caja}</h2>
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1 break-words">
                   Abierta desde: {new Date(cajaACerrar.fecha_apertura).toLocaleString()}
                 </p>
               </div>
-              <button onClick={() => { setIsCierreOpen(false); setCajaACerrar(null); }} className="text-gray-400 hover:text-red-500 text-2xl">✕</button>
+              <button onClick={() => { setIsCierreOpen(false); setCajaACerrar(null); }} aria-label="Cerrar" className="shrink-0 w-11 h-11 -mt-2 -mr-2 flex items-center justify-center text-gray-400 hover:text-red-500 text-2xl">✕</button>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
               {/* Resumen automático */}
-              <div className="bg-gray-50 dark:bg-gray-900/50 p-5 rounded-2xl space-y-3">
+              <div className="bg-gray-50 dark:bg-gray-900/50 p-4 sm:p-5 rounded-2xl space-y-3">
                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Resumen Automático</p>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between gap-3 text-sm">
                   <span className="font-bold text-gray-500">Fondo Inicial</span>
-                  <span className="font-black text-gray-900 dark:text-white">{formatCurrency(cajaACerrar.monto_inicial || 0)}</span>
+                  <span className="font-black text-gray-900 dark:text-white text-right break-words">{formatCurrency(cajaACerrar.monto_inicial || 0)}</span>
                 </div>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between gap-3 text-sm">
                   <span className="font-bold text-gray-500">Ventas Efectivo</span>
-                  <span className="font-black text-emerald-600">{formatCurrency(getResumenCaja(cajaACerrar.id).totalEfectivo)}</span>
+                  <span className="font-black text-emerald-600 text-right break-words">{formatCurrency(getResumenCaja(cajaACerrar.id).totalEfectivo)}</span>
                 </div>
-                <div className="pt-3 border-t border-gray-200 dark:border-gray-700 flex justify-between">
+                <div className="pt-3 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center gap-3">
                   <span className="font-black text-gray-900 dark:text-white uppercase text-xs">Monto Esperado en Caja</span>
-                  <span className="font-black text-emerald-600 text-lg">{formatCurrency((cajaACerrar.monto_inicial || 0) + getResumenCaja(cajaACerrar.id).totalEfectivo)}</span>
+                  <span className="font-black text-emerald-600 text-lg text-right break-words">{formatCurrency((cajaACerrar.monto_inicial || 0) + getResumenCaja(cajaACerrar.id).totalEfectivo)}</span>
                 </div>
               </div>
 
@@ -654,7 +658,7 @@ export default function CajaPage() {
                     e.target.value = e.target.value.replace(/^0+(?=\d)/, '');
                     setMontoDeclarado(Math.max(0, Math.floor(Number(e.target.value) || 0)));
                   }}
-                  className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-2xl text-blue-600"
+                  className="w-full min-w-0 p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-2xl text-blue-600"
                 />
                 <p className="text-[10px] font-bold text-gray-400 mt-2 italic">Cuenta el efectivo físico y escribe el total.</p>
               </div>
@@ -666,9 +670,9 @@ export default function CajaPage() {
                     ? 'bg-emerald-50 border-2 border-emerald-200'
                     : 'bg-red-50 border-2 border-red-200'
                 }`}>
-                  <div className="flex justify-between items-center">
+                  <div className="flex justify-between items-center gap-3">
                     <span className="text-xs font-black uppercase">Diferencia</span>
-                    <span className={`text-lg font-black ${
+                    <span className={`text-lg font-black text-right break-words ${
                       montoDeclarado === (cajaACerrar.monto_inicial || 0) + getResumenCaja(cajaACerrar.id).totalEfectivo ? 'text-emerald-600' : 'text-red-600'
                     }`}>
                       {formatCurrency(montoDeclarado - ((cajaACerrar.monto_inicial || 0) + getResumenCaja(cajaACerrar.id).totalEfectivo))}
@@ -705,11 +709,11 @@ export default function CajaPage() {
 
       {/* ── Modal: Solicitar Segunda Caja ── */}
       {isSolicitudOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-8 sm:p-10 shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-start mb-6">
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter italic">Solicitar Segunda Caja</h2>
-              <button onClick={() => setIsSolicitudOpen(false)} className="text-gray-400 hover:text-red-500 text-2xl">✕</button>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-5 sm:p-10 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+            <div className="flex justify-between items-start gap-3 mb-4 sm:mb-6">
+              <h2 className="min-w-0 text-2xl font-black text-gray-900 dark:text-white tracking-tighter italic break-words">Solicitar Segunda Caja</h2>
+              <button onClick={() => setIsSolicitudOpen(false)} aria-label="Cerrar" className="shrink-0 w-11 h-11 -mt-2 -mr-2 flex items-center justify-center text-gray-400 hover:text-red-500 text-2xl">✕</button>
             </div>
 
             <div className="space-y-6">

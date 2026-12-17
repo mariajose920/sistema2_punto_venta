@@ -81,21 +81,21 @@ export default function CajeraDashboardPage() {
 
   if (role !== 'cajera' && role !== 'admin') {
     return (
-      <div className="p-12 text-center bg-red-50 rounded-3xl border border-red-100">
-        <h2 className="text-2xl font-black text-red-600 uppercase italic">Acceso No Autorizado</h2>
+      <div className="p-6 sm:p-12 text-center bg-red-50 rounded-3xl border border-red-100">
+        <h2 className="text-2xl font-black text-red-600 uppercase italic break-words">Acceso No Autorizado</h2>
         <p className="text-gray-500 font-bold mt-2">No tienes permisos para acceder a esta área operativa.</p>
-        <Link href="/" className="mt-6 inline-block bg-red-600 text-white px-8 py-3 rounded-xl font-bold uppercase text-xs">Cerrar Sesión</Link>
+        <Link href="/" className="mt-6 inline-flex items-center justify-center min-h-[44px] bg-red-600 text-white px-8 py-3 rounded-xl font-bold uppercase text-xs">Cerrar Sesión</Link>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-700">
-      
+    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-700">
+
       {/* Bienvenida y Acciones Rápidas */}
       <header className="bg-white dark:bg-gray-900 p-4 sm:p-8 lg:p-10 rounded-[2rem] sm:rounded-[3rem] shadow-xl border border-gray-100 dark:border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6 lg:gap-8 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-64 h-64 bg-blue-600/5 rounded-full -ml-32 -mt-32 blur-3xl"></div>
-        <div className="relative z-10 text-center md:text-left w-full">
+        <div className="relative z-10 text-center md:text-left w-full min-w-0">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-gray-900 dark:text-white tracking-tighter mb-1 sm:mb-2 italic leading-tight break-words">Terminal de Caja</h1>
           <p className="text-gray-400 font-bold uppercase text-[10px] sm:text-xs tracking-[0.3em] break-words">Operador: {user?.email}</p>
         </div>
@@ -103,7 +103,7 @@ export default function CajeraDashboardPage() {
         {puede('vender') && (
         <Link 
           href="/ventas/nueva" 
-          className="relative z-10 bg-blue-600 hover:bg-blue-700 text-white px-6 sm:px-10 py-3 sm:py-5 rounded-[2rem] font-black text-base sm:text-xl shadow-2xl shadow-blue-200 dark:shadow-none transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto text-center"
+          className="relative z-10 bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-10 py-3 sm:py-5 min-h-[48px] rounded-[2rem] font-black text-base sm:text-xl shadow-2xl shadow-blue-200 dark:shadow-none transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-3 sm:gap-4 w-full md:w-auto md:shrink-0 text-center"
         >
           <span>🛒</span> NUEVA VENTA (F1)
         </Link>
@@ -113,17 +113,17 @@ export default function CajeraDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         
         {/* Columna Principal: Inventario y Actividad */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-2 min-w-0 space-y-6 sm:space-y-8">
           
           {/* Consulta Rápida de Inventario */}
           {ver('/productos') && (
           <section className="bg-white dark:bg-gray-800 rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-8 border border-gray-100 dark:border-gray-700 shadow-sm">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
               <h2 className="text-sm sm:text-lg font-black text-gray-900 dark:text-white uppercase tracking-widest flex items-center gap-3">
-                <span className="w-2 h-6 bg-blue-600 rounded-full"></span>
+                <span className="w-2 h-6 shrink-0 bg-blue-600 rounded-full"></span>
                 Stock Disponible
               </h2>
-              <Link href="/productos" className="text-[10px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full text-center">Ver Catálogo Completo</Link>
+              <Link href="/productos" className="inline-flex items-center justify-center min-h-[44px] text-[10px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 dark:bg-blue-900/20 px-4 py-1.5 rounded-full text-center">Ver Catálogo Completo</Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {loading
@@ -135,8 +135,8 @@ export default function CajeraDashboardPage() {
                     </div>
                   ))
                 : productos.map(p => (
-                    <div key={p.id} className="group p-4 bg-gray-50 dark:bg-gray-900/50 rounded-2xl border border-transparent hover:border-blue-100 dark:hover:border-blue-900/30 transition-all flex flex-wrap justify-between items-center gap-3">
-                      <div className="min-w-0">
+                    <div key={p.id} className="group min-w-0 p-4 bg-gray-50 dark:bg-gray-900/50 rounded-2xl border border-transparent hover:border-blue-100 dark:hover:border-blue-900/30 transition-all flex flex-wrap justify-between items-center gap-3">
+                      <div className="min-w-0 flex-1 basis-32">
                         <p className="font-bold text-gray-800 dark:text-white text-sm break-words">{p.nombre}</p>
                         <p className={`text-[10px] font-black uppercase ${p.stock_actual > 10 ? 'text-emerald-500' : 'text-red-500'}`}>
                           {p.stock_actual} Unidades en stock
@@ -167,7 +167,7 @@ export default function CajeraDashboardPage() {
                   ))}
                 </div>
               ) : actividadReciente.length > 0 ? (
-                <table className="w-full text-left min-w-[320px]">
+                <table className="w-full text-left">
                   <thead className="bg-gray-50 dark:bg-gray-900/50 text-[10px] font-black text-gray-400 uppercase tracking-widest">
                     <tr>
                       <th className="px-4 sm:px-8 py-3 sm:py-5">Hora</th>
@@ -194,7 +194,7 @@ export default function CajeraDashboardPage() {
                   </tbody>
                 </table>
               ) : (
-                <div className="p-16 text-center text-gray-400 italic font-bold">Aún no has registrado ventas en este turno.</div>
+                <div className="p-8 sm:p-16 text-center text-gray-400 italic font-bold">Aún no has registrado ventas en este turno.</div>
               )}
             </div>
           </section>
@@ -202,8 +202,8 @@ export default function CajeraDashboardPage() {
         </div>
 
         {/* Columna Lateral: Alertas y Promociones */}
-        <div className="space-y-6 sm:space-y-8">
-          
+        <div className="min-w-0 space-y-6 sm:space-y-8">
+
           {/* Alertas de Stock Bajo */}
           {ver('/productos') && (
           <section className="bg-red-50 dark:bg-red-900/10 p-4 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-red-100 dark:border-red-900/30">
@@ -227,7 +227,7 @@ export default function CajeraDashboardPage() {
                     <p className="text-red-600/50 text-sm font-bold italic">Stock en niveles seguros.</p>
                   )}
             </div>
-            <Link href="/productos" className="mt-6 block text-center py-3 bg-red-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-red-200 dark:shadow-none">Revisar Inventario</Link>
+            <Link href="/productos" className="mt-6 flex items-center justify-center min-h-[44px] text-center py-3 bg-red-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-red-200 dark:shadow-none">Revisar Inventario</Link>
           </section>
           )}
           
@@ -254,7 +254,7 @@ export default function CajeraDashboardPage() {
                     <p className="text-amber-600/50 text-sm font-bold italic">No hay deudas críticas.</p>
                   )}
             </div>
-            <Link href="/clientes" className="mt-6 block text-center py-3 bg-amber-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-amber-100 dark:shadow-none">Cobrar / Abonar</Link>
+            <Link href="/clientes" className="mt-6 flex items-center justify-center min-h-[44px] text-center py-3 bg-amber-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-amber-100 dark:shadow-none">Cobrar / Abonar</Link>
           </section>
           )}
 

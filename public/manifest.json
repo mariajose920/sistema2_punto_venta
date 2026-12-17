@@ -1,16 +1,24 @@
 {
+  "id": "/",
   "name": "Balague Group - Sistema de Punto de Venta",
   "short_name": "Balague Group",
   "description": "Sistema de gestión de ventas, inventario y clientes",
+  "lang": "es",
+  "dir": "ltr",
   "start_url": "/login",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
-  "orientation": "portrait-primary",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#ffffff",
   "theme_color": "#2f6f4b",
   "prefer_related_applications": false,
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192x192.png",

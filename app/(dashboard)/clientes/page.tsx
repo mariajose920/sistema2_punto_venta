@@ -283,36 +283,36 @@ export default function ClientesPage() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-500 min-w-0">
 
       {/* Header Premium */}
-      <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700 space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter">Cuentas por Cobrar</h1>
+      <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-[1.5rem] sm:rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700 space-y-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter break-words">Cuentas por Cobrar</h1>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1 italic opacity-60">Gestión de Billeteras y Fiados</p>
           </div>
           <div className="bg-gray-100 dark:bg-gray-900 p-1.5 rounded-2xl flex gap-1 shrink-0 self-start">
-            <button onClick={() => setViewMode('grid')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase transition-all ${viewMode === 'grid' ? 'bg-white dark:bg-gray-800 text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}>Cards</button>
-            <button onClick={() => setViewMode('table')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase transition-all ${viewMode === 'table' ? 'bg-white dark:bg-gray-800 text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}>Lista</button>
+            <button onClick={() => setViewMode('grid')} className={`px-4 py-2 min-h-[44px] rounded-xl text-[10px] font-black uppercase transition-all ${viewMode === 'grid' ? 'bg-white dark:bg-gray-800 text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}>Cards</button>
+            <button onClick={() => setViewMode('table')} className={`px-4 py-2 min-h-[44px] rounded-xl text-[10px] font-black uppercase transition-all ${viewMode === 'table' ? 'bg-white dark:bg-gray-800 text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}>Lista</button>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <span className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+          <div className="relative flex-1 min-w-0">
+            <span className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">🔍</span>
             <input
               type="text"
               placeholder="Buscar por nombre o RUT..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl font-bold text-sm focus:ring-4 focus:ring-blue-600/10 transition-all"
+              className="w-full min-w-0 pl-12 sm:pl-14 pr-4 sm:pr-6 py-4 min-h-[48px] bg-gray-50 dark:bg-gray-900 border-none rounded-2xl font-bold text-base focus:ring-4 focus:ring-blue-600/10 transition-all"
             />
           </div>
           {canManageClientes && (
             <button
               onClick={() => { setSelectedCliente(null); setFormData({ nombre: '', telefono: '', rut: '' }); setIsModalOpen(true); }}
-              className="w-full sm:w-auto bg-gray-900 text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl hover:scale-105 active:scale-95 transition-all text-center"
+              className="w-full sm:w-auto min-h-[48px] bg-gray-900 text-white px-6 sm:px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl hover:scale-105 active:scale-95 transition-all text-center whitespace-nowrap"
             >
               Nuevo Cliente
             </button>
@@ -323,56 +323,56 @@ export default function ClientesPage() {
       {loading && clientes.length === 0 ? (
         <div className="py-20 text-center animate-pulse text-gray-400 font-bold uppercase tracking-widest text-xs">Sincronizando con Servidor...</div>
       ) : filtered.length === 0 ? (
-        <div className="py-20 text-center bg-white dark:bg-gray-800 rounded-[3rem] border-4 border-dashed border-gray-100 dark:border-gray-700">
+        <div className="py-12 sm:py-20 px-4 text-center bg-white dark:bg-gray-800 rounded-[2rem] sm:rounded-[3rem] border-4 border-dashed border-gray-100 dark:border-gray-700">
           <p className="text-6xl mb-4 grayscale opacity-20">👤</p>
-          <p className="text-gray-300 font-black uppercase tracking-widest">Sin coincidencias para &quot;{search}&quot;</p>
+          <p className="text-gray-300 font-black uppercase tracking-widest break-words">Sin coincidencias para &quot;{search}&quot;</p>
         </div>
       ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {filtered.map(c => (
-            <div key={c.id} className="bg-white dark:bg-gray-800 p-5 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-gray-100 dark:border-gray-700 shadow-sm group hover:shadow-2xl hover:-translate-y-2 transition-all">
-              <div className="flex justify-between items-start mb-8">
-                <div>
-                  <h3 className="text-2xl font-black text-gray-900 dark:text-white uppercase italic break-words">{c.nombre}</h3>
-                  <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{c.rut || 'RUT NO REGISTRADO'}</p>
+            <div key={c.id} className="min-w-0 bg-white dark:bg-gray-800 p-4 min-[400px]:p-5 sm:p-8 xl:p-10 rounded-[1.5rem] sm:rounded-[3rem] border border-gray-100 dark:border-gray-700 shadow-sm group hover:shadow-2xl sm:hover:-translate-y-2 transition-all">
+              <div className="flex justify-between items-start gap-3 mb-6 sm:mb-8">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white uppercase italic break-words">{c.nombre}</h3>
+                  <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest break-all">{c.rut || 'RUT NO REGISTRADO'}</p>
                 </div>
-                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-white shadow-2xl text-xl ${c.saldo_deudado > 0 ? 'bg-red-500' : 'bg-emerald-500'}`}>
+                <div className={`w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl flex items-center justify-center font-black text-white shadow-2xl text-lg sm:text-xl ${c.saldo_deudado > 0 ? 'bg-red-500' : 'bg-emerald-500'}`}>
                   {c.nombre.charAt(0).toUpperCase()}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="p-6 bg-gray-50 dark:bg-gray-900 rounded-[2rem]">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="min-w-0 p-3 min-[400px]:p-4 sm:p-5 xl:p-6 bg-gray-50 dark:bg-gray-900 rounded-[1.25rem] sm:rounded-[2rem]">
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Deuda</p>
-                  <p className={`text-xl font-black tracking-tighter ${c.saldo_deudado > 0 ? 'text-red-600' : 'text-gray-300'}`}>
+                  <p className={`text-lg sm:text-xl font-black tracking-tighter break-words ${c.saldo_deudado > 0 ? 'text-red-600' : 'text-gray-300'}`}>
                     {formatCurrency(c.saldo_deudado)}
                   </p>
                 </div>
-                <div className={`p-6 rounded-[2rem] border-2 transition-colors ${c.saldo_favor > 0 ? 'bg-emerald-50 border-emerald-100 dark:bg-emerald-900/10 dark:border-emerald-900/30' : 'bg-gray-50 border-transparent dark:bg-gray-900'}`}>
-                  <p className={`text-[9px] font-black uppercase tracking-widest mb-1 ${c.saldo_favor > 0 ? 'text-emerald-600' : 'text-gray-400'}`}>Monto a favor</p>
-                  <p className={`text-xl font-black tracking-tighter ${c.saldo_favor > 0 ? 'text-emerald-600' : 'text-gray-300'}`}>
+                <div className={`min-w-0 p-3 min-[400px]:p-4 sm:p-5 xl:p-6 rounded-[1.25rem] sm:rounded-[2rem] border-2 transition-colors ${c.saldo_favor > 0 ? 'bg-emerald-50 border-emerald-100 dark:bg-emerald-900/10 dark:border-emerald-900/30' : 'bg-gray-50 border-transparent dark:bg-gray-900'}`}>
+                  <p className={`text-[9px] font-black uppercase tracking-widest mb-1 break-words ${c.saldo_favor > 0 ? 'text-emerald-600' : 'text-gray-400'}`}>Monto a favor</p>
+                  <p className={`text-lg sm:text-xl font-black tracking-tighter break-words ${c.saldo_favor > 0 ? 'text-emerald-600' : 'text-gray-300'}`}>
                     {formatCurrency(c.saldo_favor)}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-8 pt-8 border-t border-gray-50 dark:border-gray-800 flex flex-wrap gap-2">
+              <div className="mt-5 sm:mt-8 pt-5 sm:pt-8 border-t border-gray-50 dark:border-gray-800 flex flex-wrap gap-2">
                 <button
                   onClick={() => openStatement(c)}
-                  className="flex-1 min-w-0 py-4 bg-gray-100 dark:bg-gray-900 text-gray-500 dark:text-gray-400 rounded-2xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap hover:bg-gray-900 hover:text-white transition-all"
+                  className="flex-1 basis-24 min-w-0 min-h-[44px] py-3 sm:py-4 bg-gray-100 dark:bg-gray-900 text-gray-500 dark:text-gray-400 rounded-2xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap hover:bg-gray-900 hover:text-white transition-all"
                 >
                   Historial
                 </button>
                 <button
                   onClick={() => { setSelectedCliente(c); setIsAbonoOpen(true); }}
-                  className="flex-1 min-w-0 py-4 bg-emerald-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-500/20"
+                  className="flex-1 basis-24 min-w-0 min-h-[44px] py-3 sm:py-4 bg-emerald-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-wider whitespace-nowrap hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-500/20"
                 >
                   Abonar
                 </button>
                 {canManageClientes && (
                   <div className="flex gap-2 shrink-0">
-                    <button onClick={() => { setSelectedCliente(c); setFormData(c); setIsModalOpen(true); }} className="p-4 bg-gray-50 dark:bg-gray-900 text-gray-300 hover:text-blue-600 rounded-2xl transition-all">✏️</button>
-                    <button onClick={() => handleDeleteCliente(c)} className="p-4 bg-red-50 dark:bg-red-900/20 text-red-600 rounded-2xl transition-all hover:scale-105">🗑️</button>
+                    <button aria-label="Editar cliente" onClick={() => { setSelectedCliente(c); setFormData(c); setIsModalOpen(true); }} className="w-11 h-11 sm:w-14 sm:h-14 flex items-center justify-center bg-gray-50 dark:bg-gray-900 text-gray-300 hover:text-blue-600 rounded-2xl transition-all">✏️</button>
+                    <button aria-label="Eliminar cliente" onClick={() => handleDeleteCliente(c)} className="w-11 h-11 sm:w-14 sm:h-14 flex items-center justify-center bg-red-50 dark:bg-red-900/20 text-red-600 rounded-2xl transition-all hover:scale-105">🗑️</button>
                   </div>
                 )}
               </div>
@@ -380,34 +380,34 @@ export default function ClientesPage() {
           ))}
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-[3rem] border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
+        <div className="bg-white dark:bg-gray-800 rounded-[1.5rem] sm:rounded-[3rem] border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm min-w-0">
           {/* Vista Desktop - Tabla */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-gray-50 dark:bg-gray-900/50 text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">
                 <tr>
-                  <th className="px-10 py-6">Ficha Cliente</th>
-                  <th className="px-10 py-6">RUT</th>
-                  <th className="px-10 py-6 text-right">Deuda</th>
-                  <th className="px-10 py-6 text-right">Monto a favor</th>
-                  <th className="px-10 py-6 text-center">Acciones</th>
+                  <th className="px-4 lg:px-10 py-5 lg:py-6">Ficha Cliente</th>
+                  <th className="px-4 lg:px-10 py-5 lg:py-6">RUT</th>
+                  <th className="px-4 lg:px-10 py-5 lg:py-6 text-right">Deuda</th>
+                  <th className="px-4 lg:px-10 py-5 lg:py-6 text-right">Monto a favor</th>
+                  <th className="px-4 lg:px-10 py-5 lg:py-6 text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
                 {filtered.map(c => (
                   <tr key={c.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-700/20 transition-colors">
-                    <td className="px-10 py-6 font-black text-gray-900 dark:text-white uppercase italic">{c.nombre}</td>
-                    <td className="px-10 py-6 text-xs font-mono text-gray-400">{c.rut || '---'}</td>
-                    <td className={`px-10 py-6 text-right font-black ${c.saldo_deudado > 0 ? 'text-red-600' : 'text-gray-300'}`}>{formatCurrency(c.saldo_deudado)}</td>
-                    <td className={`px-10 py-6 text-right font-black ${c.saldo_favor > 0 ? 'text-emerald-600' : 'text-gray-300'}`}>{formatCurrency(c.saldo_favor)}</td>
-                    <td className="px-10 py-6">
-                      <div className="flex justify-center gap-6">
-                        <button onClick={() => openStatement(c)} className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Movimientos</button>
-                        <button onClick={() => { setSelectedCliente(c); setIsAbonoOpen(true); }} className="text-[10px] font-black text-emerald-600 uppercase tracking-widest hover:underline">Abonar</button>
+                    <td className="px-4 lg:px-10 py-4 lg:py-6 font-black text-gray-900 dark:text-white uppercase italic break-words max-w-[14rem]">{c.nombre}</td>
+                    <td className="px-4 lg:px-10 py-4 lg:py-6 text-xs font-mono text-gray-400 whitespace-nowrap">{c.rut || '---'}</td>
+                    <td className={`px-4 lg:px-10 py-4 lg:py-6 text-right font-black whitespace-nowrap ${c.saldo_deudado > 0 ? 'text-red-600' : 'text-gray-300'}`}>{formatCurrency(c.saldo_deudado)}</td>
+                    <td className={`px-4 lg:px-10 py-4 lg:py-6 text-right font-black whitespace-nowrap ${c.saldo_favor > 0 ? 'text-emerald-600' : 'text-gray-300'}`}>{formatCurrency(c.saldo_favor)}</td>
+                    <td className="px-4 lg:px-10 py-4 lg:py-6">
+                      <div className="flex justify-center items-center gap-3 lg:gap-6">
+                        <button onClick={() => openStatement(c)} className="min-h-[44px] px-1 text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline">Movimientos</button>
+                        <button onClick={() => { setSelectedCliente(c); setIsAbonoOpen(true); }} className="min-h-[44px] px-1 text-[10px] font-black text-emerald-600 uppercase tracking-widest hover:underline">Abonar</button>
                         {canManageClientes && (
                           <>
-                            <button onClick={() => { setSelectedCliente(c); setFormData(c); setIsModalOpen(true); }} className="text-gray-300 hover:text-blue-600">✏️</button>
-                            <button onClick={() => handleDeleteCliente(c)} className="text-red-600 hover:text-red-700">🗑️</button>
+                            <button aria-label="Editar cliente" onClick={() => { setSelectedCliente(c); setFormData(c); setIsModalOpen(true); }} className="min-w-[44px] min-h-[44px] text-gray-300 hover:text-blue-600">✏️</button>
+                            <button aria-label="Eliminar cliente" onClick={() => handleDeleteCliente(c)} className="min-w-[44px] min-h-[44px] text-red-600 hover:text-red-700">🗑️</button>
                           </>
                         )}
                       </div>
@@ -419,61 +419,63 @@ export default function ClientesPage() {
           </div>
 
           {/* Vista Mobile - Cards */}
-          <div className="md:hidden p-4 space-y-4">
+          <div className="md:hidden p-3 min-[400px]:p-4 space-y-3 min-[400px]:space-y-4">
             {filtered.map(c => (
-              <div 
-                key={c.id} 
-                className="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 space-y-3"
+              <div
+                key={c.id}
+                className="min-w-0 bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-3 min-[400px]:p-4 border border-gray-200 dark:border-gray-700 space-y-3"
               >
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <p className="font-black text-gray-900 dark:text-white text-base uppercase italic">{c.nombre}</p>
-                    <p className="text-xs font-mono text-gray-400">{c.rut || '---'}</p>
+                <div className="flex justify-between items-start gap-3 mb-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-black text-gray-900 dark:text-white text-base uppercase italic break-words">{c.nombre}</p>
+                    <p className="text-xs font-mono text-gray-400 break-all">{c.rut || '---'}</p>
                   </div>
-                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-black text-white text-sm ${c.saldo_deudado > 0 ? 'bg-red-500' : 'bg-emerald-500'}`}>
+                  <div className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center font-black text-white text-sm ${c.saldo_deudado > 0 ? 'bg-red-500' : 'bg-emerald-500'}`}>
                     {c.nombre.charAt(0).toUpperCase()}
                   </div>
                 </div>
-                
-                <div className="grid grid-cols-2 gap-3">
-                  <div className={`p-3 rounded-lg text-center ${c.saldo_deudado > 0 ? 'bg-red-100 dark:bg-red-900/20' : 'bg-gray-100 dark:bg-gray-800'}`}>
+
+                <div className="grid grid-cols-2 gap-2 min-[400px]:gap-3">
+                  <div className={`min-w-0 p-3 rounded-lg text-center ${c.saldo_deudado > 0 ? 'bg-red-100 dark:bg-red-900/20' : 'bg-gray-100 dark:bg-gray-800'}`}>
                     <p className="text-xs font-bold text-gray-500 uppercase">Deuda</p>
-                    <p className={`text-sm font-black ${c.saldo_deudado > 0 ? 'text-red-600' : 'text-gray-300'}`}>
+                    <p className={`text-sm font-black break-words ${c.saldo_deudado > 0 ? 'text-red-600' : 'text-gray-300'}`}>
                       {formatCurrency(c.saldo_deudado)}
                     </p>
                   </div>
-                  <div className={`p-3 rounded-lg text-center ${c.saldo_favor > 0 ? 'bg-emerald-100 dark:bg-emerald-900/20' : 'bg-gray-100 dark:bg-gray-800'}`}>
+                  <div className={`min-w-0 p-3 rounded-lg text-center ${c.saldo_favor > 0 ? 'bg-emerald-100 dark:bg-emerald-900/20' : 'bg-gray-100 dark:bg-gray-800'}`}>
                     <p className={`text-xs font-bold uppercase ${c.saldo_favor > 0 ? 'text-emerald-600' : 'text-gray-500'}`}>Favor</p>
-                    <p className={`text-sm font-black ${c.saldo_favor > 0 ? 'text-emerald-600' : 'text-gray-300'}`}>
+                    <p className={`text-sm font-black break-words ${c.saldo_favor > 0 ? 'text-emerald-600' : 'text-gray-300'}`}>
                       {formatCurrency(c.saldo_favor)}
                     </p>
                   </div>
                 </div>
-                
+
                 <div className="pt-3 border-t border-gray-200 dark:border-gray-700 flex flex-wrap gap-2">
                   <button
                     onClick={() => openStatement(c)}
-                    className="flex-1 min-w-0 py-2 bg-gray-900 text-white text-[10px] font-black rounded-lg uppercase tracking-wider whitespace-nowrap"
+                    className="flex-1 basis-24 min-w-0 min-h-[44px] py-2 bg-gray-900 text-white text-[10px] font-black rounded-lg uppercase tracking-wider whitespace-nowrap"
                   >
                     Historial
                   </button>
                   <button
                     onClick={() => { setSelectedCliente(c); setIsAbonoOpen(true); }}
-                    className="flex-1 min-w-0 py-2 bg-emerald-600 text-white text-[10px] font-black rounded-lg uppercase tracking-wider whitespace-nowrap"
+                    className="flex-1 basis-24 min-w-0 min-h-[44px] py-2 bg-emerald-600 text-white text-[10px] font-black rounded-lg uppercase tracking-wider whitespace-nowrap"
                   >
                     Abonar
                   </button>
                   {canManageClientes && (
                     <div className="flex gap-2 shrink-0">
                       <button
+                        aria-label="Editar cliente"
                         onClick={() => { setSelectedCliente(c); setFormData(c); setIsModalOpen(true); }}
-                        className="py-2 px-3 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-blue-600 text-lg rounded-lg"
+                        className="w-11 h-11 flex items-center justify-center bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-blue-600 text-lg rounded-lg"
                       >
                         ✏️
                       </button>
                       <button
+                        aria-label="Eliminar cliente"
                         onClick={() => handleDeleteCliente(c)}
-                        className="py-2 px-3 bg-red-50 dark:bg-red-900/20 text-red-600 text-lg rounded-lg"
+                        className="w-11 h-11 flex items-center justify-center bg-red-50 dark:bg-red-900/20 text-red-600 text-lg rounded-lg"
                       >
                         🗑️
                       </button>
@@ -488,11 +490,16 @@ export default function ClientesPage() {
 
       {/* Modal Abono */}
       {isAbonoOpen && selectedCliente && (
-        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-t-[2rem] sm:rounded-[3rem] p-6 sm:p-12 shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95">
-            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2 italic">Registrar Pago</h2>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-6 sm:mb-10">{selectedCliente.nombre}</p>
-            <form onSubmit={handleGeneralAbono} className="space-y-6 sm:space-y-8">
+        <div className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-md max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden rounded-t-[2rem] sm:rounded-[3rem] shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95">
+            <div className="shrink-0 flex justify-between items-start gap-3 px-5 min-[400px]:px-6 sm:px-12 pt-5 sm:pt-10 pb-4">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-1 italic">Registrar Pago</h2>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest break-words">{selectedCliente.nombre}</p>
+              </div>
+              <button type="button" aria-label="Cerrar" onClick={() => setIsAbonoOpen(false)} className="w-11 h-11 shrink-0 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center text-xl text-gray-500">✕</button>
+            </div>
+            <form onSubmit={handleGeneralAbono} className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-6 sm:space-y-8 px-5 min-[400px]:px-6 sm:px-12 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-12">
               <div>
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-2">Monto del Abono</label>
                 <input
@@ -503,20 +510,21 @@ export default function ClientesPage() {
                   min="10"
                   value={montoAbono || ''}
                   onChange={e => { e.target.value = e.target.value.replace(/^0+(?=\d)/, ''); setMontoAbono(Number(e.target.value)) }}
-                  className="w-full p-5 sm:p-6 bg-gray-50 dark:bg-gray-900 rounded-[2rem] border-none font-black text-3xl sm:text-4xl text-emerald-600 text-center"
+                  inputMode="numeric"
+                  className="w-full min-w-0 p-4 sm:p-6 bg-gray-50 dark:bg-gray-900 rounded-[1.5rem] sm:rounded-[2rem] border-none font-black text-3xl sm:text-4xl text-emerald-600 text-center"
                 />
               </div>
               <div>
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-2">Método de Recepción</label>
                 <div className="grid grid-cols-3 gap-2">
                   {['efectivo', 'transferencia', 'tarjeta'].map(m => (
-                    <button key={m} type="button" onClick={() => setMetodoPago(m)} className={`py-4 rounded-2xl font-black text-[9px] uppercase tracking-widest border-2 transition-all min-h-[44px] ${metodoPago === m ? 'border-blue-600 bg-blue-600 text-white shadow-xl' : 'border-transparent bg-gray-50 text-gray-400'}`}>{m}</button>
+                    <button key={m} type="button" onClick={() => setMetodoPago(m)} className={`min-w-0 px-1 py-3 rounded-2xl font-black text-[9px] min-[400px]:text-[10px] uppercase tracking-normal min-[400px]:tracking-widest border-2 transition-all min-h-[48px] break-words ${metodoPago === m ? 'border-blue-600 bg-blue-600 text-white shadow-xl' : 'border-transparent bg-gray-50 text-gray-400'}`}>{m}</button>
                   ))}
                 </div>
               </div>
-              <div className="flex gap-4 pt-4">
-                <button type="button" onClick={() => setIsAbonoOpen(false)} className="flex-1 font-black text-gray-400 uppercase text-[10px] min-h-[44px]">Cancelar</button>
-                <button type="submit" disabled={loading} className="flex-[2] py-5 bg-gray-900 text-white font-black rounded-3xl shadow-2xl hover:bg-black transition-all uppercase tracking-widest text-xs min-h-[44px]">Confirmar Abono</button>
+              <div className="flex gap-3 sm:gap-4 pt-2 sm:pt-4">
+                <button type="button" onClick={() => setIsAbonoOpen(false)} className="flex-1 font-black text-gray-400 uppercase text-[10px] min-h-[48px]">Cancelar</button>
+                <button type="submit" disabled={loading} className="flex-[2] py-4 sm:py-5 bg-gray-900 text-white font-black rounded-3xl shadow-2xl hover:bg-black transition-all uppercase tracking-widest text-xs min-h-[48px] disabled:opacity-60">Confirmar Abono</button>
               </div>
             </form>
           </div>
@@ -525,27 +533,27 @@ export default function ClientesPage() {
 
       {/* Modal Estado de Cuenta */}
       {isStatementOpen && selectedCliente && (
-        <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-3xl rounded-t-[2rem] sm:rounded-[3.5rem] p-4 sm:p-12 shadow-2xl max-h-[90vh] overflow-hidden flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95">
-            <div className="flex justify-between items-start mb-6 sm:mb-8">
-              <div className="min-w-0 flex-1 mr-4">
-                <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tighter italic">Historial de Cuenta</h2>
-                <p className="text-gray-400 font-black uppercase text-[10px] tracking-[0.3em] mt-1 break-words">{selectedCliente.nombre} • RUT {selectedCliente.rut}</p>
+        <div className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-3xl rounded-t-[2rem] sm:rounded-[3.5rem] px-4 min-[400px]:px-5 sm:px-12 pt-4 sm:pt-12 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-12 shadow-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-hidden flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95">
+            <div className="flex justify-between items-start gap-3 mb-4 sm:mb-8 shrink-0">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tighter italic break-words">Historial de Cuenta</h2>
+                <p className="text-gray-400 font-black uppercase text-[10px] tracking-[0.2em] sm:tracking-[0.3em] mt-1 break-words">{selectedCliente.nombre} • RUT {selectedCliente.rut}</p>
               </div>
-              <button onClick={() => setIsStatementOpen(false)} className="w-10 h-10 sm:w-14 sm:h-14 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center text-2xl sm:text-3xl hover:rotate-90 transition-transform shrink-0">✕</button>
+              <button aria-label="Cerrar" onClick={() => setIsStatementOpen(false)} className="w-11 h-11 sm:w-14 sm:h-14 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center text-xl sm:text-3xl sm:hover:rotate-90 transition-transform shrink-0">✕</button>
             </div>
 
             {/* Selector de Pestañas */}
-            <div className="flex gap-4 border-b border-gray-100 dark:border-gray-800 mb-6 sm:mb-8 shrink-0 overflow-x-auto custom-scrollbar pb-1">
-              <button 
+            <div className="flex gap-4 border-b border-gray-100 dark:border-gray-800 mb-4 sm:mb-8 shrink-0 overflow-x-auto custom-scrollbar">
+              <button
                 onClick={() => setActiveTab('movimientos')}
-                className={`pb-3 font-black text-[10px] uppercase tracking-widest whitespace-nowrap transition-colors border-b-2 ${activeTab === 'movimientos' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                className={`shrink-0 min-h-[44px] pb-2 font-black text-[10px] uppercase tracking-widest whitespace-nowrap transition-colors border-b-2 ${activeTab === 'movimientos' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
               >
                 Movimientos Financieros
               </button>
-              <button 
+              <button
                 onClick={() => setActiveTab('compras')}
-                className={`pb-3 font-black text-[10px] uppercase tracking-widest whitespace-nowrap transition-colors border-b-2 ${activeTab === 'compras' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                className={`shrink-0 min-h-[44px] pb-2 font-black text-[10px] uppercase tracking-widest whitespace-nowrap transition-colors border-b-2 ${activeTab === 'compras' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
               >
                 Historial de Compras (Detallado)
               </button>
@@ -553,39 +561,39 @@ export default function ClientesPage() {
 
             {activeTab === 'movimientos' ? (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:gap-8 mb-6 sm:mb-8 shrink-0">
-                  <div className="p-4 sm:p-6 bg-red-50 dark:bg-red-900/10 rounded-[1.5rem] sm:rounded-[2rem] border-2 border-red-100 dark:border-red-900/30 text-center">
-                    <p className="text-[10px] font-black text-red-600 uppercase tracking-widest mb-1 sm:mb-2">Deuda Pendiente</p>
-                    <p className="text-2xl sm:text-3xl font-black text-red-600 tracking-tighter">{formatCurrency(selectedCliente.saldo_deudado)}</p>
+                <div className="grid grid-cols-2 gap-2 min-[400px]:gap-3 sm:gap-8 mb-4 sm:mb-8 shrink-0">
+                  <div className="min-w-0 p-3 min-[400px]:p-4 sm:p-6 bg-red-50 dark:bg-red-900/10 rounded-[1.25rem] sm:rounded-[2rem] border-2 border-red-100 dark:border-red-900/30 text-center">
+                    <p className="text-[10px] font-black text-red-600 uppercase tracking-wider sm:tracking-widest mb-1 sm:mb-2 break-words">Deuda Pendiente</p>
+                    <p className="text-xl min-[400px]:text-2xl sm:text-3xl font-black text-red-600 tracking-tighter break-words">{formatCurrency(selectedCliente.saldo_deudado)}</p>
                   </div>
-                  <div className="p-4 sm:p-6 bg-emerald-50 dark:bg-emerald-900/10 rounded-[1.5rem] sm:rounded-[2rem] border-2 border-emerald-100 dark:border-emerald-900/30 text-center">
-                    <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1 sm:mb-2">Monto a favor</p>
-                    <p className="text-2xl sm:text-3xl font-black text-emerald-600 tracking-tighter">{formatCurrency(selectedCliente.saldo_favor)}</p>
+                  <div className="min-w-0 p-3 min-[400px]:p-4 sm:p-6 bg-emerald-50 dark:bg-emerald-900/10 rounded-[1.25rem] sm:rounded-[2rem] border-2 border-emerald-100 dark:border-emerald-900/30 text-center">
+                    <p className="text-[10px] font-black text-emerald-600 uppercase tracking-wider sm:tracking-widest mb-1 sm:mb-2 break-words">Monto a favor</p>
+                    <p className="text-xl min-[400px]:text-2xl sm:text-3xl font-black text-emerald-600 tracking-tighter break-words">{formatCurrency(selectedCliente.saldo_favor)}</p>
                   </div>
                 </div>
 
-                <div className="flex-1 overflow-auto space-y-3 sm:space-y-4 pr-2 sm:pr-4 custom-scrollbar">
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 sm:space-y-4 sm:pr-4 custom-scrollbar">
                   {historial.length === 0 ? (
                     <div className="p-8 text-center text-gray-400 font-bold uppercase tracking-widest text-xs">
                       Sin movimientos financieros
                     </div>
                   ) : (
                     historial.map((mov, idx) => (
-                      <div key={mov.id + idx} className="p-5 sm:p-6 bg-gray-50/50 dark:bg-gray-900/50 rounded-[2rem] flex justify-between items-center border border-transparent hover:border-blue-500/30 transition-all">
-                        <div className="flex items-center gap-4 sm:gap-6">
-                          <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-xl sm:text-2xl shadow-sm ${mov.tipo === 'venta' ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'}`}>
+                      <div key={mov.id + idx} className="p-3 min-[400px]:p-4 sm:p-6 bg-gray-50/50 dark:bg-gray-900/50 rounded-[1.25rem] sm:rounded-[2rem] flex justify-between items-center gap-3 border border-transparent hover:border-blue-500/30 transition-all">
+                        <div className="flex items-center gap-3 sm:gap-6 min-w-0 flex-1">
+                          <div className={`w-10 h-10 sm:w-14 sm:h-14 shrink-0 rounded-2xl flex items-center justify-center text-lg sm:text-2xl shadow-sm ${mov.tipo === 'venta' ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'}`}>
                             {mov.tipo === 'venta' ? '📉' : '📈'}
                           </div>
-                          <div>
-                            <p className="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{new Date(mov.fecha).toLocaleDateString()} • {new Date(mov.fecha).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-                            <p className="font-black text-gray-900 dark:text-white text-base sm:text-lg italic">{mov.referencia.toUpperCase()}</p>
+                          <div className="min-w-0">
+                            <p className="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-wider sm:tracking-widest mb-1 break-words">{new Date(mov.fecha).toLocaleDateString()} • {new Date(mov.fecha).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                            <p className="font-black text-gray-900 dark:text-white text-sm sm:text-lg italic break-words">{mov.referencia.toUpperCase()}</p>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className={`text-xl sm:text-2xl font-black tracking-tighter ${mov.tipo === 'venta' ? 'text-red-600' : 'text-emerald-600'}`}>
+                        <div className="text-right shrink-0 max-w-[45%]">
+                          <p className={`text-lg sm:text-2xl font-black tracking-tighter break-words ${mov.tipo === 'venta' ? 'text-red-600' : 'text-emerald-600'}`}>
                             {mov.tipo === 'venta' ? '-' : '+'}{formatCurrency(mov.monto)}
                           </p>
-                          <p className="text-[8px] sm:text-[9px] font-black text-gray-400 uppercase tracking-widest">Movimiento Confirmado</p>
+                          <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider sm:tracking-widest break-words">Movimiento Confirmado</p>
                         </div>
                       </div>
                     ))
@@ -593,32 +601,32 @@ export default function ClientesPage() {
                 </div>
               </>
             ) : (
-              <div className="flex-1 overflow-auto space-y-4 pr-2 sm:pr-4 custom-scrollbar">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 sm:space-y-4 sm:pr-4 custom-scrollbar">
                 {historialCompras.length === 0 ? (
-                  <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-widest text-xs">
+                  <div className="p-8 sm:p-12 text-center text-gray-400 font-bold uppercase tracking-widest text-xs">
                     No hay compras registradas para este cliente
                   </div>
                 ) : (
                   historialCompras.map((compra) => (
-                    <div key={compra.id_venta} className="p-5 sm:p-6 bg-gray-50/50 dark:bg-gray-900/50 rounded-[2rem] border border-gray-100 dark:border-gray-800 transition-all hover:border-blue-500/30">
-                      <div className="flex justify-between items-start mb-4 border-b border-gray-200 dark:border-gray-700 pb-4">
-                        <div>
-                          <p className="font-black text-gray-900 dark:text-white text-base sm:text-lg">Venta #{(compra.id_venta || '').slice(0, 8).toUpperCase()}</p>
-                          <p className="text-[9px] sm:text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">{new Date(compra.fecha_venta || '').toLocaleString()}</p>
+                    <div key={compra.id_venta} className="p-3 min-[400px]:p-4 sm:p-6 bg-gray-50/50 dark:bg-gray-900/50 rounded-[1.25rem] sm:rounded-[2rem] border border-gray-100 dark:border-gray-800 transition-all hover:border-blue-500/30">
+                      <div className="flex justify-between items-start gap-3 mb-3 sm:mb-4 border-b border-gray-200 dark:border-gray-700 pb-3 sm:pb-4">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-black text-gray-900 dark:text-white text-base sm:text-lg break-words">Venta #{(compra.id_venta || '').slice(0, 8).toUpperCase()}</p>
+                          <p className="text-[9px] sm:text-[10px] font-bold text-gray-500 uppercase tracking-wider sm:tracking-widest mt-1 break-words">{new Date(compra.fecha_venta || '').toLocaleString()}</p>
                         </div>
-                        <div className="text-right">
-                          <p className="text-xl sm:text-2xl font-black text-blue-600 tracking-tighter">{formatCurrency(compra.total_venta || 0)}</p>
-                          <p className="text-[8px] sm:text-[9px] font-black text-gray-500 uppercase tracking-widest mt-1">
+                        <div className="text-right shrink-0 max-w-[45%]">
+                          <p className="text-lg sm:text-2xl font-black text-blue-600 tracking-tighter break-words">{formatCurrency(compra.total_venta || 0)}</p>
+                          <p className="text-[9px] font-black text-gray-500 uppercase tracking-wider sm:tracking-widest mt-1 break-words">
                             Pago: {compra.forma_pago}
                           </p>
                         </div>
                       </div>
                       <div className="space-y-2 mt-2">
                         {compra.DetalleVenta?.map((d, i) => (
-                          <div key={i} className="flex justify-between text-xs sm:text-sm items-center bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-[1rem] border border-gray-100 dark:border-gray-700">
-                            <span className="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-3">
-                              <span className="bg-gray-100 dark:bg-gray-700 text-[10px] font-black text-gray-500 px-2 py-1 rounded-lg shrink-0 w-8 text-center">{d.cantidad}x</span>
-                              <span className="break-words max-w-[150px] sm:max-w-xs block">{nombreConMedida(d.Producto) || (d as any).descripcion_personalizada || 'Producto sin nombre'}</span>
+                          <div key={i} className="flex justify-between gap-3 text-xs sm:text-sm items-center bg-white dark:bg-gray-800 p-2.5 sm:p-4 rounded-[1rem] border border-gray-100 dark:border-gray-700">
+                            <span className="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                              <span className="bg-gray-100 dark:bg-gray-700 text-[10px] font-black text-gray-500 px-2 py-1 rounded-lg shrink-0 min-w-8 text-center">{d.cantidad}x</span>
+                              <span className="break-words min-w-0">{nombreConMedida(d.Producto) || (d as any).descripcion_personalizada || 'Producto sin nombre'}</span>
                             </span>
                             <span className="font-black text-gray-900 dark:text-white shrink-0">{formatCurrency(d.subtotal)}</span>
                           </div>
@@ -635,13 +643,18 @@ export default function ClientesPage() {
 
       {/* Modal Ficha Cliente */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[300] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-t-[2rem] sm:rounded-[3.5rem] p-6 sm:p-12 shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95">
-            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white mb-2 italic tracking-tighter">
-              {selectedCliente ? 'Editar Ficha' : 'Nueva Ficha'}
-            </h2>
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mb-6 sm:mb-10">Información del Cliente</p>
-            <form onSubmit={handleSaveCliente} className="space-y-4 sm:space-y-6">
+        <div className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden rounded-t-[2rem] sm:rounded-[3.5rem] shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95">
+            <div className="shrink-0 flex justify-between items-start gap-3 px-5 min-[400px]:px-6 sm:px-12 pt-5 sm:pt-10 pb-4">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1 italic tracking-tighter break-words">
+                  {selectedCliente ? 'Editar Ficha' : 'Nueva Ficha'}
+                </h2>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] sm:tracking-[0.3em]">Información del Cliente</p>
+              </div>
+              <button type="button" aria-label="Cerrar" onClick={() => setIsModalOpen(false)} className="w-11 h-11 shrink-0 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center text-xl text-gray-500">✕</button>
+            </div>
+            <form onSubmit={handleSaveCliente} className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-4 sm:space-y-6 px-5 min-[400px]:px-6 sm:px-12 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-12">
               <div>
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">RUT de Identidad</label>
                 <input
@@ -651,20 +664,22 @@ export default function ClientesPage() {
                   value={formData.rut || ''}
                   onBlur={e => setFormData({ ...formData, rut: formatRUTVisual(e.target.value) })}
                   onChange={e => setFormData({ ...formData, rut: e.target.value })}
-                  className="w-full p-4 sm:p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-xl sm:text-2xl text-blue-600"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  className="w-full min-w-0 p-4 sm:p-5 min-h-[52px] bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-xl sm:text-2xl text-blue-600"
                 />
               </div>
               <div>
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Nombre o Razón Social</label>
-                <input required value={formData.nombre || ''} onChange={e => setFormData({ ...formData, nombre: e.target.value })} className="w-full p-4 sm:p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-lg sm:text-xl uppercase italic" placeholder="Nombre completo" />
+                <input required value={formData.nombre || ''} onChange={e => setFormData({ ...formData, nombre: e.target.value })} className="w-full min-w-0 p-4 sm:p-5 min-h-[52px] bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-lg sm:text-xl uppercase italic" placeholder="Nombre completo" />
               </div>
               <div>
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-2">Teléfono Movil</label>
-                <input value={formData.telefono || ''} onChange={e => setFormData({ ...formData, telefono: e.target.value.replace(/\D/g, '').slice(0, 9) })} className="w-full p-4 sm:p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-lg sm:text-xl" placeholder="+56 9..." />
+                <input type="tel" inputMode="numeric" value={formData.telefono || ''} onChange={e => setFormData({ ...formData, telefono: e.target.value.replace(/\D/g, '').slice(0, 9) })} className="w-full min-w-0 p-4 sm:p-5 min-h-[52px] bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-lg sm:text-xl" placeholder="+56 9..." />
               </div>
-              <div className="flex gap-4 pt-6 sm:pt-8">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 font-black text-gray-400 uppercase tracking-widest text-[10px] min-h-[44px]">Cancelar</button>
-                <button type="submit" disabled={loading} className="flex-[2] py-4 sm:py-5 bg-gray-900 text-white font-black rounded-3xl shadow-2xl hover:scale-105 active:scale-95 transition-all uppercase tracking-widest text-xs min-h-[44px]">
+              <div className="flex gap-3 sm:gap-4 pt-4 sm:pt-8">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 font-black text-gray-400 uppercase tracking-widest text-[10px] min-h-[48px]">Cancelar</button>
+                <button type="submit" disabled={loading} className="flex-[2] py-4 sm:py-5 bg-gray-900 text-white font-black rounded-3xl shadow-2xl sm:hover:scale-105 active:scale-95 transition-all uppercase tracking-widest text-xs min-h-[48px] disabled:opacity-60">
                   {selectedCliente ? 'Actualizar Datos' : 'Registrar Cliente'}
                 </button>
               </div>

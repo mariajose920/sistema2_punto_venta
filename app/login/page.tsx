@@ -207,17 +207,17 @@ export default function LoginPage() {
 
   if (user && role) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-950">
+      <div className="flex min-h-dvh items-center justify-center bg-gray-50 dark:bg-gray-950">
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-950 dark:to-gray-900 px-3 sm:px-4 py-6 sm:py-8">
-      <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8">
-          <div className="text-center mb-8">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-950 dark:to-gray-900 px-3 sm:px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pt-8 sm:pb-8">
+      <div className="w-full max-w-md min-w-0">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-5 min-[360px]:p-6 sm:p-8">
+          <div className="text-center mb-6 sm:mb-8">
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl flex items-center justify-center text-white font-black text-2xl sm:text-3xl mx-auto mb-4 shadow-lg">
               B
             </div>
@@ -239,13 +239,13 @@ export default function LoginPage() {
 
           {error && (
             <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-3 sm:p-4 mb-6 rounded" role="alert">
-              <p className="text-xs sm:text-sm text-red-700 dark:text-red-400 leading-relaxed">{error}</p>
+              <p className="text-sm text-red-700 dark:text-red-400 leading-relaxed break-words">{error}</p>
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4 sm:space-y-6">
             <div>
-              <label className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 sm:mb-3">
                 Selecciona tu Rol
               </label>
               <div className="grid grid-cols-2 gap-2 sm:gap-3">
@@ -253,7 +253,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setSelectedRole('cajera')}
                   disabled={loading}
-                  className={`py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl font-semibold sm:font-bold border-2 transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm min-w-0 overflow-hidden ${
+                  className={`min-h-[48px] py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl font-semibold sm:font-bold border-2 transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 text-sm min-w-0 overflow-hidden ${
                     selectedRole === 'cajera'
                       ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-500'
                       : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400'
@@ -266,7 +266,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setSelectedRole('admin')}
                   disabled={loading}
-                  className={`py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl font-semibold sm:font-bold border-2 transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm min-w-0 overflow-hidden ${
+                  className={`min-h-[48px] py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl font-semibold sm:font-bold border-2 transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 text-sm min-w-0 overflow-hidden ${
                     selectedRole === 'admin'
                       ? 'border-purple-600 bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 dark:border-purple-500'
                       : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400'
@@ -279,12 +279,13 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="email">
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="email">
                 Correo Electrónico
               </label>
               <input
                 id="email"
                 type="email"
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50 dark:bg-gray-700 dark:text-white text-sm sm:text-base transition-all"
@@ -295,12 +296,13 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="password">
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="password">
                 Contraseña
               </label>
               <input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50 dark:bg-gray-700 dark:text-white text-sm sm:text-base transition-all"
@@ -313,7 +315,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className={`w-full py-2.5 sm:py-3 px-4 rounded-lg text-white font-bold transition-all duration-200 shadow-md text-sm sm:text-base
+              className={`w-full min-h-[48px] py-2.5 sm:py-3 px-4 rounded-lg text-white font-bold transition-all duration-200 shadow-md text-base
                 ${loading
                   ? 'bg-blue-400 cursor-not-allowed'
                   : 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg active:scale-95'
@@ -347,12 +349,12 @@ export default function LoginPage() {
               type="button"
               onClick={() => router.push('/catalogo')}
               disabled={loading}
-              className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-3 sm:px-4 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-all duration-200 border border-emerald-200 dark:border-emerald-800 shadow-sm text-xs sm:text-base active:scale-95 disabled:opacity-50 min-w-0"
+              className="w-full min-h-[48px] flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-3 sm:px-4 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-all duration-200 border border-emerald-200 dark:border-emerald-800 shadow-sm text-sm sm:text-base active:scale-95 disabled:opacity-50 min-w-0"
             >
               <span className="text-base sm:text-xl shrink-0">🛍️</span>
               <span className="truncate">Ver Catálogo Público</span>
             </button>
-            <p className="mt-2 text-xs text-gray-400 text-center">Sin requerir inicio de sesión</p>
+            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400 text-center">Sin requerir inicio de sesión</p>
           </div>
         </div>
 

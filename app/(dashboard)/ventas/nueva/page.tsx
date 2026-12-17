@@ -525,16 +525,16 @@ export default function NuevaVentaPage() {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 min-h-[calc(100vh-160px)] animate-in fade-in duration-500">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 min-h-[calc(100dvh-160px)] min-w-0 pb-20 lg:pb-0 animate-in fade-in duration-500">
       
-      <div className="flex-1 flex flex-col gap-6">
+      <div className="flex-1 min-w-0 flex flex-col gap-4 lg:gap-6">
         
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
-          <div className="flex justify-between items-center mb-3">
+        <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Añadir Producto</label>
             <button 
               onClick={() => setIsCalcOpen(true)}
-              className="text-[10px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 dark:bg-blue-900/30 px-3 py-1.5 rounded-full hover:bg-blue-600 hover:text-white transition-all"
+              className="min-h-[44px] text-[10px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 dark:bg-blue-900/30 px-4 py-2 rounded-full hover:bg-blue-600 hover:text-white transition-all"
             >
               ➕ Precio Variable / Pesaje
             </button>
@@ -546,7 +546,7 @@ export default function NuevaVentaPage() {
               placeholder="Escanea o busca..." 
               value={search}
               onChange={(e) => { setSearch(e.target.value); setShowProductSearch(e.target.value.length > 0); }}
-              className="w-full p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none focus:ring-4 focus:ring-blue-600/20 font-bold text-lg"
+              className="w-full min-w-0 p-4 sm:p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none focus:ring-4 focus:ring-blue-600/20 font-bold text-lg"
             />
             {draftRestored && (
               <p className="mt-3 text-xs text-emerald-600 dark:text-emerald-300">
@@ -554,26 +554,26 @@ export default function NuevaVentaPage() {
               </p>
             )}
             {showProductSearch && (
-              <div className="absolute top-full left-0 right-0 mt-3 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-[2rem] shadow-2xl z-50 max-h-[50vh] overflow-auto animate-in slide-in-from-top-2">
+              <div className="absolute top-full left-0 right-0 mt-3 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-3xl sm:rounded-[2rem] shadow-2xl z-50 max-h-[45dvh] sm:max-h-[50dvh] overflow-auto animate-in slide-in-from-top-2">
                 {filteredProducts.length === 0 ? (
-                  <div className="p-12 text-center">
+                  <div className="p-8 sm:p-12 text-center">
                     <p className="text-gray-300 font-black text-3xl mb-2 grayscale opacity-30">🔍</p>
-                    <p className="text-gray-400 font-bold italic">No se encontraron productos para &quot;{search}&quot;</p>
+                    <p className="text-gray-400 font-bold italic break-words">No se encontraron productos para &quot;{search}&quot;</p>
                   </div>
                 ) : (
                   filteredProducts.map(p => (
                     <button 
                       key={p.id} 
                       onClick={() => addToCart(p)} 
-                      className="w-full p-6 text-left hover:bg-gray-50 dark:hover:bg-gray-900/50 flex justify-between items-center border-b border-gray-50 dark:border-gray-700 last:border-0 transition-colors"
+                      className="w-full p-4 sm:p-6 gap-3 text-left hover:bg-gray-50 dark:hover:bg-gray-900/50 flex justify-between items-center border-b border-gray-50 dark:border-gray-700 last:border-0 transition-colors"
                     >
                       <div className="min-w-0">
-                        <p className="font-black text-gray-900 dark:text-white text-lg uppercase italic break-words">{p.nombre}</p>
+                        <p className="font-black text-gray-900 dark:text-white text-base sm:text-lg uppercase italic break-words">{p.nombre}</p>
                         <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest">Stock Disponible: {p.stock_actual}</p>
                       </div>
-                      <div className="text-right ml-4">
-                        <p className="font-black text-blue-600 text-2xl tracking-tighter">{formatCurrency(p.precio_venta_publico || 0)}</p>
-                        <p className="text-[9px] text-gray-300 font-bold">Cód: {p.codigo_barra || 'S/N'}</p>
+                      <div className="text-right shrink-0 max-w-[40%]">
+                        <p className="font-black text-blue-600 text-xl sm:text-2xl tracking-tighter">{formatCurrency(p.precio_venta_publico || 0)}</p>
+                        <p className="text-[9px] text-gray-400 font-bold break-all">Cód: {p.codigo_barra || 'S/N'}</p>
                       </div>
                     </button>
                   ))
@@ -583,15 +583,53 @@ export default function NuevaVentaPage() {
           </div>
         </div>
 
-        <div className="flex-1 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col">
-          <div className="p-6 border-b border-gray-50 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/20">
+        <div className="flex-1 min-w-0 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col">
+          <div className="p-4 sm:p-6 border-b border-gray-50 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/20">
             <h2 className="font-black text-gray-900 dark:text-white uppercase text-sm tracking-widest">Carrito de Venta</h2>
           </div>
           <div className="flex-1 overflow-auto">
             {cart.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center p-12 text-gray-400 opacity-40 italic font-bold">Carrito vacío.</div>
+              <div className="h-full flex flex-col items-center justify-center p-8 sm:p-12 text-gray-400 opacity-40 italic font-bold">Carrito vacío.</div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+              {/* Celular: una tarjeta por producto */}
+              <ul className="sm:hidden divide-y divide-gray-100 dark:divide-gray-700">
+                {cart.map(item => (
+                  <li key={item.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-gray-900 dark:text-white uppercase text-sm break-words">{item.nombre}</p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                          <p className="text-[11px] text-gray-500 font-bold tracking-tight">${(item.precio_venta_publico || 0).toLocaleString()} c/u</p>
+                          {!item.isVariable && (
+                            <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md ${
+                              (item.stock_actual || 0) < 1
+                                ? 'text-red-500 bg-red-50 dark:bg-red-900/20'
+                                : 'text-gray-500 bg-gray-50 dark:bg-gray-900'
+                            }`}>
+                              Stock: {item.stock_actual || 0}
+                              {(item.stock_actual || 0) < 1 && (
+                                <span className="ml-1">— sin stock registrado</span>
+                              )}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <button onClick={() => removeFromCart(item.id)} aria-label={`Quitar ${item.nombre}`} className="shrink-0 w-11 h-11 flex items-center justify-center text-gray-400 hover:text-red-500 text-2xl transition-all">✕</button>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => updateQuantity(item.id, item.cantidad - 1)} aria-label="Quitar una unidad" className="w-11 h-11 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-black text-xl">-</button>
+                        <span className="font-black text-lg min-w-[3ch] text-center">{item.cantidad % 1 === 0 ? item.cantidad : item.cantidad.toFixed(3)}</span>
+                        <button onClick={() => updateQuantity(item.id, item.cantidad + 1)} aria-label="Agregar una unidad" className="w-11 h-11 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-black text-xl">+</button>
+                      </div>
+                      <p className="font-black text-gray-900 dark:text-white text-lg text-right break-words min-w-0">${item.subtotal.toLocaleString()}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {/* Tablet y computador: tabla */}
+              <div className="hidden sm:block overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-gray-50 dark:bg-gray-900/30 text-[10px] font-black text-gray-400 uppercase tracking-widest sticky top-0 z-10">
                   <tr>
@@ -605,8 +643,8 @@ export default function NuevaVentaPage() {
                   {cart.map(item => (
                     <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/40 transition-colors">
                       <td className="px-3 lg:px-8 py-4 lg:py-6">
-                        <p className="font-bold text-gray-900 dark:text-white uppercase text-xs">{item.nombre}</p>
-                        <div className="flex items-center gap-3 mt-1">
+                        <p className="font-bold text-gray-900 dark:text-white uppercase text-xs break-words">{item.nombre}</p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                           <p className="text-[10px] text-gray-400 font-bold tracking-tight">${(item.precio_venta_publico || 0).toLocaleString()} c/u</p>
                           {!item.isVariable && (
                             <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md ${
@@ -624,42 +662,43 @@ export default function NuevaVentaPage() {
                       </td>
                       <td className="px-3 lg:px-8 py-4 lg:py-6">
                         <div className="flex items-center justify-center gap-2 lg:gap-4">
-                          <button onClick={() => updateQuantity(item.id, item.cantidad - 1)} className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-black">-</button>
+                          <button onClick={() => updateQuantity(item.id, item.cantidad - 1)} aria-label="Quitar una unidad" className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-black">-</button>
                           <span className="font-black text-base lg:text-xl min-w-[2ch] text-center">{item.cantidad % 1 === 0 ? item.cantidad : item.cantidad.toFixed(3)}</span>
-                          <button onClick={() => updateQuantity(item.id, item.cantidad + 1)} className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-black">+</button>
+                          <button onClick={() => updateQuantity(item.id, item.cantidad + 1)} aria-label="Agregar una unidad" className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-black">+</button>
                         </div>
                       </td>
                       <td className="px-3 lg:px-8 py-4 lg:py-6 text-right font-black text-gray-900 dark:text-white text-base lg:text-xl">
                         ${item.subtotal.toLocaleString()}
                       </td>
                       <td className="px-3 lg:px-8 py-4 lg:py-6 text-center">
-                        <button onClick={() => removeFromCart(item.id)} className="text-gray-300 hover:text-red-500 text-2xl transition-all">✕</button>
+                        <button onClick={() => removeFromCart(item.id)} aria-label={`Quitar ${item.nombre}`} className="w-10 h-10 text-gray-300 hover:text-red-500 text-2xl transition-all">✕</button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               </div>
+              </>
             )}
           </div>
         </div>
       </div>
 
-      <div className="w-full lg:w-96 flex flex-col gap-6 h-fit lg:sticky lg:top-24">
-        <div className="bg-white dark:bg-gray-800 p-8 rounded-[2.5rem] shadow-2xl border border-gray-100 dark:border-gray-700 space-y-8">
+      <div id="panel-cobro" className="w-full lg:w-96 lg:shrink-0 min-w-0 flex flex-col gap-4 lg:gap-6 h-fit scroll-mt-4 lg:sticky lg:top-24">
+        <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-3xl sm:rounded-[2.5rem] shadow-2xl border border-gray-100 dark:border-gray-700 space-y-5 sm:space-y-8 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
           <h2 className="font-black text-gray-900 dark:text-white uppercase tracking-widest text-xs">Finalizar Venta</h2>
           
-          <div className="space-y-6">
+          <div className="space-y-5 sm:space-y-6">
             {/* Selección de Cliente - Solo para Fiado */}
             {paymentMethod === 'fiado' && (
               <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap justify-between items-center gap-x-2">
                   <label className="text-[10px] font-black text-gray-700 dark:text-gray-300 uppercase tracking-widest block">
                     Cliente <span className="text-red-700 tracking-normal">*Obligatorio</span>
                   </label>
                   <button 
                     onClick={() => setIsClientModalOpen(true)}
-                    className="text-[9px] font-black text-blue-600 uppercase tracking-widest hover:underline"
+                    className="min-h-[44px] px-1 text-[11px] font-black text-blue-600 uppercase tracking-widest hover:underline"
                   >
                     + Nuevo Cliente
                   </button>
@@ -683,7 +722,7 @@ export default function NuevaVentaPage() {
                     }`}
                   />
                   {showClientSearch && (
-                    <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-2xl z-[110] max-h-60 overflow-auto">
+                    <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-2xl z-[110] max-h-[40dvh] overflow-auto">
                       {clientes.filter(c => {
                         if (!clientSearch) return true;
                         const term = normalizeText(clientSearch);
@@ -701,8 +740,8 @@ export default function NuevaVentaPage() {
                           }}
                           className="w-full p-4 text-left hover:bg-blue-50 dark:hover:bg-blue-900/20 border-b last:border-0 border-gray-50 dark:border-gray-700 transition-colors"
                         >
-                          <div className="flex justify-between items-center">
-                            <span className="font-bold text-sm text-gray-900 dark:text-white break-words">
+                          <div className="flex flex-wrap justify-between items-center gap-2">
+                            <span className="min-w-0 font-bold text-sm text-gray-900 dark:text-white break-words">
                               {c.nombre} {c.rut && <span className="text-gray-400 font-normal text-xs ml-1">({formatRUTVisual(c.rut)})</span>}
                             </span>
                             {(c.saldo_favor || 0) > 0 && <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 rounded-lg">Saldo: ${ (c.saldo_favor || 0).toLocaleString() }</span>}
@@ -730,7 +769,7 @@ export default function NuevaVentaPage() {
                 <button 
                   key={m} 
                   onClick={() => setPaymentMethod(m as any)} 
-                  className={`py-3 rounded-xl text-[10px] font-black uppercase border-2 transition-all ${
+                  className={`min-h-[44px] px-1 py-3 rounded-xl text-[11px] font-black uppercase border-2 transition-all break-words ${
                     paymentMethod === m 
                       ? 'bg-blue-600 text-white border-blue-600 shadow-xl' 
                       : 'bg-gray-50 dark:bg-gray-900 text-gray-500 border-transparent'
@@ -742,29 +781,29 @@ export default function NuevaVentaPage() {
             </div>
 
             {/* Desglose de Totales */}
-            <div className="bg-gray-50 dark:bg-gray-900/50 p-6 rounded-3xl space-y-3">
-              <div className="flex justify-between items-center text-sm">
-                <span className="font-bold text-gray-400 uppercase text-[10px]">Subtotal Productos</span>
-                <span className="font-black text-gray-900 dark:text-white">${subtotalVenta.toLocaleString()}</span>
+            <div className="bg-gray-50 dark:bg-gray-900/50 p-4 sm:p-6 rounded-3xl space-y-3">
+              <div className="flex justify-between items-center gap-3 text-sm">
+                <span className="min-w-0 font-bold text-gray-500 uppercase text-[10px]">Subtotal Productos</span>
+                <span className="font-black text-gray-900 dark:text-white whitespace-nowrap">${subtotalVenta.toLocaleString()}</span>
               </div>
 
               {recargoTarjeta > 0 && (
-                <div className="flex justify-between items-center text-sm text-blue-600">
-                  <span className="font-bold uppercase text-[10px]">Recargo Tarjeta (1,5%)</span>
-                  <span className="font-black">+${recargoTarjeta.toLocaleString()}</span>
+                <div className="flex justify-between items-center gap-3 text-sm text-blue-600">
+                  <span className="min-w-0 font-bold uppercase text-[10px]">Recargo Tarjeta (1,5%)</span>
+                  <span className="font-black whitespace-nowrap">+${recargoTarjeta.toLocaleString()}</span>
                 </div>
               )}
               
               {saldoFavorAplicado > 0 && (
-                <div className="flex justify-between items-center text-sm text-emerald-600">
-                  <span className="font-bold uppercase text-[10px]">Saldo a Favor Aplicado</span>
-                  <span className="font-black">-${saldoFavorAplicado.toLocaleString()}</span>
+                <div className="flex justify-between items-center gap-3 text-sm text-emerald-600">
+                  <span className="min-w-0 font-bold uppercase text-[10px]">Saldo a Favor Aplicado</span>
+                  <span className="font-black whitespace-nowrap">-${saldoFavorAplicado.toLocaleString()}</span>
                 </div>
               )}
 
               <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
                 <p className="text-blue-600 font-black uppercase text-[10px] tracking-widest mb-1 text-center">Total a Cobrar</p>
-                <p className="font-black text-3xl lg:text-5xl text-gray-900 dark:text-white tracking-tighter text-center">
+                <p className="font-black text-3xl lg:text-4xl text-gray-900 dark:text-white tracking-tighter text-center break-words">
                   ${aPagarAhora.toLocaleString()}
                 </p>
                 {saldoFavorAplicado > 0 && (
@@ -778,7 +817,7 @@ export default function NuevaVentaPage() {
             <button 
               disabled={loading || cart.length === 0} 
               onClick={() => handleFinalizarVenta()} 
-              className={`w-full py-5 rounded-3xl font-black text-xl shadow-2xl transition-all active:scale-95 ${
+              className={`w-full min-h-[56px] px-2 py-4 sm:py-5 rounded-3xl font-black text-lg sm:text-xl leading-tight shadow-2xl transition-all active:scale-95 ${
                 loading || cart.length === 0 
                   ? 'bg-gray-100 text-gray-300 cursor-not-allowed' 
                   : 'bg-blue-600 text-white shadow-blue-200 dark:shadow-none hover:bg-blue-700'
@@ -789,7 +828,7 @@ export default function NuevaVentaPage() {
             <button
               type="button"
               onClick={handleResetCart}
-              className="w-full py-4 rounded-3xl font-black text-sm text-gray-600 border border-gray-200 hover:bg-gray-100 transition-all"
+              className="w-full min-h-[48px] px-2 py-3 rounded-3xl font-black text-sm text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
             >
               Restablecer carrito / Cancelar venta
             </button>
@@ -797,12 +836,34 @@ export default function NuevaVentaPage() {
         </div>
       </div>
 
+      {/* Barra fija solo en celular: total siempre visible, encima de la barra de navegación */}
+      {cart.length > 0 && !showProductSearch && !completedSale && !avisoStock && !isCalcOpen && !isClientModalOpen && (
+        <div
+          className="lg:hidden fixed left-0 right-0 z-20 px-3 pointer-events-none"
+          style={{ bottom: 'calc(4.5rem + max(1rem, env(safe-area-inset-bottom)))' }}
+        >
+          <div className="pointer-events-auto mx-auto max-w-md flex items-center justify-between gap-3 bg-blue-600 text-white rounded-2xl shadow-2xl px-4 py-2">
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Total a cobrar</p>
+              <p className="font-black text-xl leading-tight break-words">${aPagarAhora.toLocaleString()}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => document.getElementById('panel-cobro')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              className="shrink-0 min-h-[44px] px-4 rounded-xl bg-white text-blue-700 font-black text-sm uppercase tracking-wide"
+            >
+              Cobrar ↓
+            </button>
+          </div>
+        </div>
+      )}
+
       {completedSale && (
-        <div className="fixed inset-0 z-[140] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[140] flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-3xl sm:rounded-[2.5rem] p-6 sm:p-8 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="space-y-2 mb-6">
               <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter">Venta completada</h2>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+              <p className="text-xs font-bold text-gray-500 uppercase tracking-widest break-words">
                 Folio #{completedSale.venta.id_venta.slice(0, 8).toUpperCase()} - {formatCurrency(completedSale.venta.total_venta)}
               </p>
             </div>
@@ -815,7 +876,7 @@ export default function NuevaVentaPage() {
                 <button
                   type="button"
                   onClick={() => printBoleta(completedSale)}
-                  className="w-full py-4 bg-blue-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-blue-700 transition-all"
+                  className="w-full min-h-[48px] px-2 py-4 bg-blue-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-blue-700 transition-all"
                 >
                   Ver / descargar comprobante
                 </button>
@@ -823,7 +884,7 @@ export default function NuevaVentaPage() {
               <button
                 type="button"
                 onClick={() => setCompletedSale(null)}
-                className="w-full py-3 text-gray-400 font-black text-[10px] uppercase tracking-widest"
+                className="w-full min-h-[44px] py-3 text-gray-500 font-black text-[11px] uppercase tracking-widest"
               >
                 Cerrar
               </button>
@@ -833,31 +894,31 @@ export default function NuevaVentaPage() {
       )}
 
       {avisoStock && (
-        <div role="alertdialog" aria-labelledby="aviso-stock" className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2rem] p-8 border-4 border-red-600 shadow-2xl text-center max-h-[90vh] overflow-auto">
-            <p className="text-6xl mb-3">⚠️</p>
-            <h2 id="aviso-stock" className="text-3xl font-black text-red-600 uppercase">Producto sin stock</h2>
+        <div role="alertdialog" aria-labelledby="aviso-stock" className="fixed inset-0 z-[200] flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/80">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-3xl sm:rounded-[2rem] p-5 sm:p-8 border-4 border-red-600 shadow-2xl text-center max-h-[85dvh] overflow-y-auto">
+            <p className="text-5xl sm:text-6xl mb-3">⚠️</p>
+            <h2 id="aviso-stock" className="text-2xl sm:text-3xl font-black text-red-600 uppercase break-words">Producto sin stock</h2>
             <ul className="my-5 space-y-2">
               {avisoStock.map(i => (
-                <li key={i.nombre} className="text-lg font-bold text-gray-900 dark:text-white">
+                <li key={i.nombre} className="text-base sm:text-lg font-bold text-gray-900 dark:text-white break-words">
                   {i.nombre}: quedan {i.stock} y estás vendiendo {i.cantidad}
                 </li>
               ))}
             </ul>
-            <p className="text-xl font-black text-gray-900 dark:text-white mb-6">¿Seguro que quieres vender?</p>
+            <p className="text-lg sm:text-xl font-black text-gray-900 dark:text-white mb-6">¿Seguro que quieres vender?</p>
             <div className="grid gap-3">
               <button
                 type="button"
                 autoFocus
                 onClick={() => setAvisoStock(null)}
-                className="w-full py-5 bg-gray-900 text-white rounded-2xl font-black text-lg"
+                className="w-full min-h-[56px] py-4 sm:py-5 bg-gray-900 text-white rounded-2xl font-black text-lg"
               >
                 No, volver
               </button>
               <button
                 type="button"
                 onClick={() => { setAvisoStock(null); handleFinalizarVenta(true); }}
-                className="w-full py-4 bg-red-600 text-white rounded-2xl font-black text-base"
+                className="w-full min-h-[52px] py-4 bg-red-600 text-white rounded-2xl font-black text-base"
               >
                 Sí, vender igual
               </button>
@@ -867,11 +928,11 @@ export default function NuevaVentaPage() {
       )}
 
       {isCalcOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-10 shadow-2xl animate-in zoom-in-95 duration-200 overflow-y-auto max-h-[90vh]">
-            <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-6 italic">🧮 Calculadora Variable</h2>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-3xl sm:rounded-[2.5rem] p-5 sm:p-10 shadow-2xl animate-in zoom-in-95 duration-200 overflow-y-auto max-h-[85dvh]">
+            <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white mb-4 sm:mb-6 italic">🧮 Calculadora Variable</h2>
             
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div className="relative">
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Buscar Producto Existente</label>
                 <input 
@@ -882,7 +943,7 @@ export default function NuevaVentaPage() {
                   className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl font-bold border-none"
                 />
                 {showCalcSearch && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-2xl z-[110] max-h-40 overflow-auto">
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-2xl z-[110] max-h-[30dvh] overflow-auto">
                     {productos.filter(p => (p.nombre || '').toLowerCase().includes(calcSearch.toLowerCase())).map(p => (
                       <button 
                         key={p.id} 
@@ -891,7 +952,7 @@ export default function NuevaVentaPage() {
                           setCalcSearch(p.nombre || '');
                           setShowCalcSearch(false);
                         }}
-                        className="w-full p-4 text-left hover:bg-blue-50 dark:hover:bg-blue-900/20 border-b last:border-0 border-gray-50 dark:border-gray-700 font-bold text-sm"
+                        className="w-full p-4 text-left hover:bg-blue-50 dark:hover:bg-blue-900/20 border-b last:border-0 border-gray-50 dark:border-gray-700 font-bold text-sm break-words"
                       >
                         {p.nombre} (${(p.precio_venta_publico || 0).toLocaleString()})
                       </button>
@@ -909,7 +970,7 @@ export default function NuevaVentaPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
                 <div>
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Precio Unitario ($)</label>
                   <input type="number" step="1" min="0" value={calcData.precioUnitario} onChange={e => { const val = Math.floor(Number(e.target.value) || 0); setCalcData({...calcData, precioUnitario: Math.max(0, val)}) }} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl font-bold border-none" />
@@ -919,16 +980,16 @@ export default function NuevaVentaPage() {
                   <input type="number" step="1" min="0" value={calcData.cantidad} onChange={e => { const val = Math.floor(Number(e.target.value) || 0); setCalcData({...calcData, cantidad: Math.max(1, val)}) }} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl font-bold border-none" />
                 </div>
               </div>
-              <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-3xl text-center border-2 border-blue-100 dark:border-blue-900/30">
+              <div className="p-4 sm:p-6 bg-blue-50 dark:bg-blue-900/20 rounded-3xl text-center border-2 border-blue-100 dark:border-blue-900/30">
                 <p className="text-blue-600 font-black uppercase text-[10px] tracking-widest mb-1">Total Calculado</p>
-                <p className="font-black text-4xl text-gray-900 dark:text-white tracking-tighter">
+                <p className="font-black text-3xl sm:text-4xl text-gray-900 dark:text-white tracking-tighter break-words">
                   ${(calcData.precioUnitario * calcData.cantidad).toLocaleString(undefined, {maximumFractionDigits: 0})}
                 </p>
               </div>
 
-              <div className="flex gap-4 pt-4">
-                <button onClick={() => setIsCalcOpen(false)} className="flex-1 font-bold text-gray-400 py-4">Cancelar</button>
-                <button onClick={addVariableItem} className="flex-2 py-4 bg-blue-600 text-white font-black rounded-2xl shadow-xl shadow-blue-200 dark:shadow-none hover:bg-blue-700 transition-all">AÑADIR A VENTA</button>
+              <div className="flex gap-3 sm:gap-4 pt-2 sm:pt-4">
+                <button onClick={() => setIsCalcOpen(false)} className="flex-1 min-h-[48px] font-bold text-gray-500 py-3">Cancelar</button>
+                <button onClick={addVariableItem} className="flex-2 min-h-[48px] px-2 text-sm sm:text-base py-3 bg-blue-600 text-white font-black rounded-2xl shadow-xl shadow-blue-200 dark:shadow-none hover:bg-blue-700 transition-all">AÑADIR A VENTA</button>
               </div>
             </div>
           </div>
@@ -937,9 +998,9 @@ export default function NuevaVentaPage() {
 
       {/* Modal Nuevo Cliente */}
       {isClientModalOpen && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-10 shadow-2xl animate-in zoom-in-95 duration-200">
-            <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-6 italic">👤 Nuevo Cliente</h2>
+        <div className="fixed inset-0 z-[150] flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-3xl sm:rounded-[2.5rem] p-5 sm:p-10 shadow-2xl animate-in zoom-in-95 duration-200">
+            <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white mb-4 sm:mb-6 italic">👤 Nuevo Cliente</h2>
             <form onSubmit={handleCreateClient} className="space-y-4">
               <div>
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Nombre Completo</label>
@@ -953,9 +1014,9 @@ export default function NuevaVentaPage() {
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Teléfono</label>
                 <input value={newClient.telefono} onChange={e => setNewClient({...newClient, telefono: e.target.value.replace(/\D/g, '').slice(0, 9)})} className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl font-bold border-none" />
               </div>
-              <div className="flex gap-4 pt-6">
-                <button type="button" onClick={() => setIsClientModalOpen(false)} className="flex-1 font-bold text-gray-400 py-4">Cancelar</button>
-                <button type="submit" disabled={loading} className="flex-2 py-4 bg-blue-600 text-white font-black rounded-2xl shadow-xl hover:bg-blue-700 transition-all">
+              <div className="flex gap-3 sm:gap-4 pt-4 sm:pt-6">
+                <button type="button" onClick={() => setIsClientModalOpen(false)} className="flex-1 min-h-[48px] font-bold text-gray-500 py-3">Cancelar</button>
+                <button type="submit" disabled={loading} className="flex-2 min-h-[48px] px-2 text-sm sm:text-base py-3 bg-blue-600 text-white font-black rounded-2xl shadow-xl hover:bg-blue-700 transition-all">
                   {loading ? 'CREANDO...' : 'CREAR CLIENTE'}
                 </button>
               </div>

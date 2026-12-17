@@ -275,21 +275,21 @@ export default function CatalogoPublico() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white border border-gray-200 rounded-2xl p-8 text-center space-y-6 shadow-xl">
+      <div className="min-h-dvh bg-gray-50 flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-md w-full bg-white border border-gray-200 rounded-2xl p-5 sm:p-8 text-center space-y-5 sm:space-y-6 shadow-xl">
           <div className="w-20 h-20 bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center mx-auto text-emerald-700 text-4xl">
             ✓
           </div>
           <h2 className="text-3xl font-black text-gray-900">¡Lista Enviada!</h2>
-          <p className="text-gray-600 text-lg">
+          <p className="text-gray-600 text-base sm:text-lg">
             Tu lista de compra tentativa ha sido enviada a la tienda.
           </p>
-          <div className="bg-blue-50 border border-blue-200 text-blue-900 p-4 rounded-xl text-base text-left">
+          <div className="bg-blue-50 border border-blue-200 text-blue-900 p-4 rounded-xl text-sm sm:text-base text-left leading-relaxed">
             <strong>Recuerda:</strong> Esto no es una reserva y no garantiza stock. Los productos no han sido descontados. El pago y la compra final se realizarán cuando retires en tienda.
           </div>
           <button 
             onClick={() => setSuccess(false)}
-            className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-colors border border-blue-500 text-lg"
+            className="w-full min-h-[48px] bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-colors border border-blue-500 text-base sm:text-lg"
           >
             Volver al Catálogo
           </button>
@@ -299,35 +299,36 @@ export default function CatalogoPublico() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row text-gray-800">
+    <div className="min-h-dvh bg-gray-50 flex flex-col md:flex-row text-gray-800">
       {/* Catálogo */}
-      <div className={`flex-1 p-6 md:p-8 ${showCart ? 'hidden md:block' : 'block'}`}>
+      <div className={`flex-1 min-w-0 px-4 sm:px-6 md:px-8 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-6 md:pt-8 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-8 ${showCart ? 'hidden md:block' : 'block'}`}>
         <div className="max-w-6xl mx-auto">
-          <header className="mb-8 flex justify-between items-end">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight mb-2">Catálogo</h1>
-              <p className="text-gray-500 text-base md:text-lg">Selecciona los productos que planeas comprar en tienda.</p>
-            </div>
+          <header className="mb-5 md:mb-8">
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="min-w-0 text-3xl md:text-4xl font-black text-gray-900 tracking-tight">Catálogo</h1>
 
-            {/* Botón de lista — visible siempre en el header (desktop y mobile) */}
-            <button
-              className="bg-blue-600 text-white px-4 md:px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 border border-blue-500 shadow-lg text-base md:text-lg relative"
-              onClick={() => setShowCart(true)}
-            >
-              <span>🛒</span>
-              <span className="hidden sm:inline">Mi Lista</span>
-              {cart.reduce((a, b) => a + b.cantidad, 0) > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center">
-                  {cart.reduce((a, b) => a + b.cantidad, 0)}
-                </span>
-              )}
-            </button>
+              {/* Botón de lista — visible siempre en el header (desktop y mobile) */}
+              <button
+                aria-label="Mi Lista"
+                className="shrink-0 bg-blue-600 text-white px-4 md:px-5 min-h-[44px] py-2.5 rounded-xl font-bold flex items-center gap-2 border border-blue-500 shadow-lg text-base md:text-lg relative"
+                onClick={() => setShowCart(true)}
+              >
+                <span>🛒</span>
+                <span>Mi Lista</span>
+                {cart.reduce((a, b) => a + b.cantidad, 0) > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-black min-w-5 h-5 px-1 rounded-full flex items-center justify-center">
+                    {cart.reduce((a, b) => a + b.cantidad, 0)}
+                  </span>
+                )}
+              </button>
+            </div>
+            <p className="mt-2 text-gray-500 text-sm sm:text-base md:text-lg">Selecciona los productos que planeas comprar en tienda.</p>
           </header>
 
           {/* Mensaje de advertencia obligatorio */}
-          <div className="bg-blue-50 border border-blue-200 text-blue-900 p-4 md:p-5 rounded-xl mb-8 flex gap-3 md:gap-4 text-sm md:text-base">
+          <div className="bg-blue-50 border border-blue-200 text-blue-900 p-4 md:p-5 rounded-xl mb-4 md:mb-6 flex gap-3 md:gap-4 text-sm md:text-base">
             <span className="text-xl md:text-2xl mt-0.5 shrink-0">ℹ️</span>
-            <div className="leading-relaxed">
+            <div className="min-w-0 leading-relaxed">
               <strong className="text-gray-900">Importante:</strong> Esta es una lista de compra tentativa para agilizar tu atención en tienda.
               <strong className="text-gray-900"> NO constituye una reserva</strong>, no garantiza stock y los productos no se guardan. La compra solo se concreta al momento de la entrega y pago en la tienda física.
             </div>
@@ -335,7 +336,7 @@ export default function CatalogoPublico() {
 
           <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-3 md:p-4 rounded-xl mb-4 flex gap-3 text-sm md:text-base">
             <span className="text-xl shrink-0">🏷️</span>
-            <p className="leading-relaxed">Los precios de otros supermercados son <strong>precios de referencia</strong>. Intentamos tenerlos siempre actualizados.</p>
+            <p className="min-w-0 leading-relaxed">Los precios de otros supermercados son <strong>precios de referencia</strong>. Intentamos tenerlos siempre actualizados.</p>
           </div>
 
           <div className="mb-6">
@@ -346,16 +347,16 @@ export default function CatalogoPublico() {
               value={busqueda}
               onChange={e => setBusqueda(e.target.value)}
               placeholder="🔍 Buscar producto… (ej: leche, arroz, galletas)"
-              className="w-full p-4 md:p-5 bg-white border border-gray-300 rounded-2xl text-base md:text-lg font-semibold text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full appearance-none text-ellipsis px-4 py-3.5 md:p-5 bg-white border border-gray-300 rounded-2xl text-base md:text-lg font-semibold text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           {loading ? (
             <div className="flex justify-center py-20 text-blue-600">Cargando catálogo...</div>
           ) : productosVisibles.length === 0 ? (
-            <div className="text-center py-16 text-gray-500 font-semibold">No encontramos productos con "{busqueda}". Prueba con otra palabra.</div>
+            <div className="text-center py-16 px-2 text-gray-500 font-semibold break-words">No encontramos productos con "{busqueda}". Prueba con otra palabra.</div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+            <div className={`grid grid-cols-2 gap-3 sm:gap-4 md:gap-5 ${showCart ? 'xl:grid-cols-3' : 'md:grid-cols-3 xl:grid-cols-4'}`}>
               {productosVisibles.map(producto => {
                 const stockActual = producto.stock_actual ?? 0;
                 const precioProducto = producto.precio_venta_publico ?? 0;
@@ -364,10 +365,10 @@ export default function CatalogoPublico() {
                 const inCart = cart.find(i => i.producto.id === producto.id);
 
                 return (
-                  <div key={producto.id} className="bg-white rounded-2xl p-4 md:p-5 border border-gray-200 hover:border-gray-300 transition-all duration-300 flex flex-col">
+                  <div key={producto.id} className="min-w-0 bg-white rounded-2xl p-3 sm:p-4 md:p-5 border border-gray-200 hover:border-gray-300 transition-all duration-300 flex flex-col">
                     <div className="aspect-square bg-gray-50 rounded-xl mb-3 md:mb-4 flex items-center justify-center text-4xl md:text-5xl overflow-hidden relative border border-gray-200">
                       {producto.imagen_url ? (
-                        <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover" />
+                        <img src={producto.imagen_url} alt={producto.nombre} loading="lazy" className="w-full h-full object-cover" />
                       ) : (
                         '📦'
                       )}
@@ -382,17 +383,17 @@ export default function CatalogoPublico() {
                       )}
                     </div>
                     <div className="flex-1 flex flex-col">
-                      <p className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">{producto.categoria}</p>
-                      <h3 className="font-bold text-gray-900 text-sm md:text-lg mb-2 leading-tight line-clamp-2">{producto.nombre}</h3>
-                      <div className="mt-auto flex items-end justify-between">
-                        <span className="text-xl md:text-2xl font-black text-blue-400">
+                      <p className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1 truncate">{producto.categoria}</p>
+                      <h3 className="font-bold text-gray-900 text-sm md:text-lg mb-2 leading-tight line-clamp-2 break-words">{producto.nombre}</h3>
+                      <div className="mt-auto flex items-end justify-between min-w-0">
+                        <span className="text-lg sm:text-xl md:text-2xl font-black text-blue-400 break-words min-w-0">
                           ${precioProducto.toLocaleString('es-CL')}
                         </span>
                       </div>
                       {(producto.comparaciones ?? []).length > 0 && (
                         <div className="mt-2 space-y-1">
                           {(producto.comparaciones ?? []).map(c => (
-                            <p key={c.tienda} className="text-[11px] md:text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-2 py-1 font-semibold leading-snug">
+                            <p key={c.tienda} className="text-[11px] md:text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-1.5 sm:px-2 py-1 font-semibold leading-snug break-words">
                               En {c.tienda} está a ${c.precio.toLocaleString('es-CL')}: <strong>te ahorras ${c.ahorro.toLocaleString('es-CL')}</strong>
                             </p>
                           ))}
@@ -400,20 +401,20 @@ export default function CatalogoPublico() {
                       )}
                     </div>
                     {inCart && !isOutOfStock ? (
-                      <div className="mt-4 w-full flex items-center justify-between rounded-xl border border-blue-600 bg-blue-700 text-white overflow-hidden shadow-sm">
+                      <div className="mt-3 sm:mt-4 w-full flex items-stretch justify-between rounded-xl border border-blue-600 bg-blue-700 text-white overflow-hidden shadow-sm">
                         <button
                           onClick={() => (inCart.cantidad <= 1 ? removeFromCart(producto.id) : updateQuantity(producto.id, -1))}
                           aria-label={`Quitar una unidad de ${producto.nombre}`}
-                          className="w-14 py-2.5 md:py-3 text-xl md:text-2xl font-black hover:bg-blue-600 active:scale-95 transition-all"
+                          className="flex-1 min-w-0 min-h-[44px] py-2.5 md:py-3 text-xl md:text-2xl font-black hover:bg-blue-600 active:scale-95 transition-all"
                         >
                           −
                         </button>
-                        <span className="font-black text-base md:text-lg" aria-live="polite">{inCart.cantidad}</span>
+                        <span className="shrink-0 min-w-[1.25rem] px-0.5 flex items-center justify-center font-black text-base md:text-lg" aria-live="polite">{inCart.cantidad}</span>
                         <button
                           onClick={() => addToCart(producto)}
                           disabled={inCart.cantidad >= stockActual}
                           aria-label={`Agregar una unidad de ${producto.nombre}`}
-                          className="w-14 py-2.5 md:py-3 text-xl md:text-2xl font-black hover:bg-blue-600 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="flex-1 min-w-0 min-h-[44px] py-2.5 md:py-3 text-xl md:text-2xl font-black hover:bg-blue-600 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           +
                         </button>
@@ -422,7 +423,7 @@ export default function CatalogoPublico() {
                       <button
                         onClick={() => addToCart(producto)}
                         disabled={isOutOfStock}
-                        className={`mt-4 w-full py-2.5 md:py-3 rounded-xl font-bold transition-all text-sm md:text-base border ${
+                        className={`mt-3 sm:mt-4 w-full min-h-[44px] px-2 py-2.5 md:py-3 rounded-xl font-bold leading-tight transition-all text-sm md:text-base border ${
                           isOutOfStock
                             ? "bg-gray-50 border-gray-200 text-gray-500 cursor-not-allowed"
                             : "bg-gray-100 border-gray-200 text-gray-900 hover:bg-blue-600 hover:border-blue-500 active:scale-95 shadow-sm"
@@ -443,7 +444,7 @@ export default function CatalogoPublico() {
       {cart.length > 0 && !showCart && (
         <button
           onClick={() => setShowCart(true)}
-          className="fixed bottom-6 right-4 md:hidden z-40 bg-blue-600 text-white px-5 py-3.5 rounded-2xl font-black text-sm shadow-2xl shadow-gray-300 flex items-center gap-3 border border-blue-500 animate-bounce"
+          className="fixed bottom-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] right-[max(1rem,env(safe-area-inset-right))] max-w-[calc(100%-2rem)] md:hidden z-40 bg-blue-600 text-white px-5 min-h-[48px] py-3 rounded-2xl font-black text-sm shadow-2xl shadow-gray-300 flex items-center gap-3 border border-blue-500 active:scale-95 transition-transform"
         >
           <span className="text-xl">🛒</span>
           Ver lista ({cart.reduce((a, b) => a + b.cantidad, 0)} items)
@@ -452,14 +453,14 @@ export default function CatalogoPublico() {
 
       {/* Sidebar Carrito */}
       {showCart && (
-        <div className="fixed inset-0 bg-gray-50 z-50 md:static md:w-96 md:bg-white md:border-l md:border-gray-200 flex flex-col h-screen overflow-y-auto md:overflow-hidden">
-          <div className="p-4 md:p-6 border-b border-gray-200 flex justify-between items-center bg-white sticky top-0 z-10">
-            <h2 className="text-2xl font-black text-gray-900">Tu Lista</h2>
+        <div className="fixed inset-0 z-50 h-dvh pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-gray-50 overscroll-contain md:static md:z-auto md:sticky md:top-0 md:self-start md:w-96 md:shrink-0 md:px-0 md:bg-white md:border-l md:border-gray-200 flex flex-col overflow-y-auto">
+          <div className="px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-6 border-b border-gray-200 flex justify-between items-center gap-3 bg-white sticky top-0 z-10">
+            <h2 className="min-w-0 text-2xl font-black text-gray-900">Tu Lista</h2>
             <button
               type="button"
               aria-label="Cerrar la lista (no se pierde)"
               title="Cerrar (tu lista se guarda)"
-              className="flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-gray-300 bg-white text-gray-700 font-black hover:bg-gray-100 hover:text-red-600 transition-colors"
+              className="shrink-0 flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-gray-300 bg-white text-gray-700 font-black hover:bg-gray-100 hover:text-red-600 transition-colors"
               onClick={() => setShowCart(false)}
             >
               <span className="text-xl leading-none">✕</span>
@@ -467,9 +468,9 @@ export default function CatalogoPublico() {
             </button>
           </div>
           
-          <div className="p-4 md:p-6 bg-gray-50 md:flex-1 md:overflow-y-auto">
+          <div className="p-4 md:p-6 bg-gray-50 flex-1">
             {cart.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-gray-500 space-y-4">
+              <div className="py-16 flex flex-col items-center justify-center text-gray-500 space-y-4">
                 <span className="text-6xl">🛒</span>
                 <p className="text-lg">Tu lista está vacía</p>
               </div>
@@ -477,18 +478,18 @@ export default function CatalogoPublico() {
               <div className="space-y-4">
                 {cart.map(item => (
                   <div key={item.producto.id} className="bg-white p-3 md:p-4 rounded-xl border border-gray-200 flex gap-3 md:gap-4">
-                    <div className="flex-1">
-                      <h4 className="font-bold text-sm md:text-base text-gray-900 line-clamp-2">{item.producto.nombre}</h4>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-bold text-sm md:text-base text-gray-900 line-clamp-2 break-words">{item.producto.nombre}</h4>
                       <div className="text-blue-400 font-bold mt-1 text-sm md:text-base">
                         ${(item.producto.precio_venta_publico ?? 0).toLocaleString('es-CL')}
                       </div>
-                      <div className="flex items-center gap-3 md:gap-4 mt-3 md:mt-4">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-x-4 mt-3 md:mt-4">
                         <div className="flex items-center bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
-                          <button onClick={() => updateQuantity(item.producto.id, -1)} className="px-2 py-1 md:px-3 md:py-1.5 text-gray-600 hover:bg-gray-100 font-bold text-sm md:text-lg">−</button>
-                          <span className="px-2 md:px-3 font-bold text-sm md:text-base w-8 md:w-10 text-center text-gray-900">{item.cantidad}</span>
-                          <button onClick={() => updateQuantity(item.producto.id, 1)} className="px-2 py-1 md:px-3 md:py-1.5 text-gray-600 hover:bg-gray-100 font-bold text-sm md:text-lg">+</button>
+                          <button onClick={() => updateQuantity(item.producto.id, -1)} aria-label={`Quitar una unidad de ${item.producto.nombre}`} className="min-h-[44px] min-w-[44px] text-gray-600 hover:bg-gray-100 font-bold text-lg">−</button>
+                          <span className="px-1 font-bold text-base w-9 md:w-10 text-center text-gray-900">{item.cantidad}</span>
+                          <button onClick={() => updateQuantity(item.producto.id, 1)} aria-label={`Agregar una unidad de ${item.producto.nombre}`} className="min-h-[44px] min-w-[44px] text-gray-600 hover:bg-gray-100 font-bold text-lg">+</button>
                         </div>
-                        <button onClick={() => removeFromCart(item.producto.id)} className="text-xs md:text-sm text-red-400 hover:text-red-300 hover:underline font-medium">
+                        <button onClick={() => removeFromCart(item.producto.id)} className="min-h-[44px] px-2 text-sm text-red-400 hover:text-red-300 hover:underline font-medium">
                           Eliminar
                         </button>
                       </div>
@@ -500,10 +501,10 @@ export default function CatalogoPublico() {
           </div>
           
           {cart.length > 0 && (
-            <div className="p-4 md:p-6 bg-white border-t border-gray-200 shadow-2xl md:shrink-0">
-              <div className="flex justify-between items-center mb-3 md:mb-4">
+            <div className="px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-6 bg-white border-t border-gray-200 shadow-2xl md:[@media(min-height:760px)]:sticky md:[@media(min-height:760px)]:bottom-0">
+              <div className="flex justify-between items-center gap-3 mb-3 md:mb-4">
                 <span className="text-gray-600 font-bold text-sm md:text-lg">Total estimado</span>
-                <span className="text-xl md:text-3xl font-black text-gray-900">${totalCart.toLocaleString('es-CL')}</span>
+                <span className="text-xl md:text-3xl font-black text-gray-900 break-words min-w-0 text-right">${totalCart.toLocaleString('es-CL')}</span>
               </div>
 
               {/* Botón de control de colapso en móvil (Oculto en desktop) */}
@@ -512,7 +513,7 @@ export default function CatalogoPublico() {
                 onClick={() => setIsDatosOpen(!isDatosOpen)}
                 aria-expanded={isDatosOpen}
                 aria-controls="formulario-datos-cliente"
-                className={`w-full flex items-center justify-between py-2.5 px-3 rounded-xl md:hidden font-black text-xs mb-1 transition-all active:scale-95 ${
+                className={`w-full flex items-center justify-between min-h-[44px] py-2.5 px-3 rounded-xl md:hidden font-black text-sm mb-2 transition-all active:scale-95 ${
                   isDatosOpen
                     ? 'bg-gray-50 border border-gray-200 text-gray-600'
                     : 'bg-blue-600 border border-blue-500 text-white shadow-lg shadow-gray-300'
@@ -541,14 +542,15 @@ export default function CatalogoPublico() {
                         setErrors(prev => ({ ...prev, nombre: undefined }));
                       }
                     }}
-                    className={`w-full px-3 py-2 md:px-4 md:py-3.5 rounded-xl bg-gray-50 border text-gray-900 placeholder-slate-500 focus:ring-1 outline-none transition-all text-sm md:text-base uppercase ${
+                    autoComplete="name"
+                    className={`w-full px-3 py-3 md:px-4 md:py-3.5 rounded-xl bg-gray-50 border text-gray-900 placeholder-slate-500 focus:ring-1 outline-none transition-all text-base uppercase ${
                       errors.nombre
                         ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
                         : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'
                     }`}
                   />
                   {errors.nombre && (
-                    <p className="text-red-400 text-xs font-bold mt-1 px-1">{errors.nombre}</p>
+                    <p className="text-red-400 text-sm font-bold mt-1 px-1">{errors.nombre}</p>
                   )}
                 </div>
 
@@ -565,14 +567,15 @@ export default function CatalogoPublico() {
                       }
                     }}
                     onBlur={e => setRut(formatRUTVisual(e.target.value))}
-                    className={`w-full px-3 py-2 md:px-4 md:py-3.5 rounded-xl bg-gray-50 border text-gray-900 placeholder-slate-500 focus:ring-1 outline-none transition-all text-sm md:text-base ${
+                    autoComplete="off"
+                    className={`w-full px-3 py-3 md:px-4 md:py-3.5 rounded-xl bg-gray-50 border text-gray-900 placeholder-slate-500 focus:ring-1 outline-none transition-all text-base ${
                       errors.rut
                         ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
                         : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'
                     }`}
                   />
                   {errors.rut && (
-                    <p className="text-red-400 text-xs font-bold mt-1 px-1">{errors.rut}</p>
+                    <p className="text-red-400 text-sm font-bold mt-1 px-1">{errors.rut}</p>
                   )}
                 </div>
 
@@ -588,20 +591,21 @@ export default function CatalogoPublico() {
                         setErrors(prev => ({ ...prev, celular: undefined }));
                       }
                     }}
-                    className={`w-full px-3 py-2 md:px-4 md:py-3.5 rounded-xl bg-gray-50 border text-gray-900 placeholder-slate-500 focus:ring-1 outline-none transition-all text-sm md:text-base ${
+                    autoComplete="tel-national"
+                    className={`w-full px-3 py-3 md:px-4 md:py-3.5 rounded-xl bg-gray-50 border text-gray-900 placeholder-slate-500 focus:ring-1 outline-none transition-all text-base ${
                       errors.celular
                         ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
                         : 'border-gray-200 focus:border-blue-500 focus:ring-blue-500'
                     }`}
                   />
                   {errors.celular && (
-                    <p className="text-red-400 text-xs font-bold mt-1 px-1">{errors.celular}</p>
+                    <p className="text-red-400 text-sm font-bold mt-1 px-1">{errors.celular}</p>
                   )}
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className={`w-full py-2.5 md:py-4 rounded-xl font-black text-sm md:text-base uppercase tracking-wider transition-all mt-1 md:mt-2 border ${
+                  className={`w-full min-h-[48px] py-3 md:py-4 rounded-xl font-black text-sm md:text-base uppercase tracking-wider transition-all mt-1 md:mt-2 border ${
                     submitting ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed' : 'bg-blue-600 border-blue-500 text-white hover:bg-blue-700'
                   }`}
                 >
@@ -613,7 +617,7 @@ export default function CatalogoPublico() {
                     setCart([]);
                     setShowCart(false);
                   }}
-                  className="w-full py-1.5 md:py-2.5 text-red-400 text-xs md:text-base font-bold hover:text-red-300 hover:underline"
+                  className="w-full min-h-[44px] py-2 text-red-400 text-sm md:text-base font-bold hover:text-red-300 hover:underline"
                 >
                   Cancelar Pedido
                 </button>

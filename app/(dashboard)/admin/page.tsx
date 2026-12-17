@@ -161,9 +161,9 @@ export default function AdminDashboardPage() {
 
   if (role !== 'admin') {
     return (
-      <div className="p-16 text-center max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-[3rem] border border-gray-100 shadow-2xl">
-        <div className="text-6xl mb-6">🔒</div>
-        <h2 className="text-3xl font-black text-gray-900 dark:text-white uppercase italic tracking-tighter">Área Restringida</h2>
+      <div className="p-8 sm:p-16 text-center max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-[2rem] sm:rounded-[3rem] border border-gray-100 shadow-2xl">
+        <div className="text-5xl sm:text-6xl mb-4 sm:mb-6">🔒</div>
+        <h2 className="text-2xl sm:text-3xl break-words font-black text-gray-900 dark:text-white uppercase italic tracking-tighter">Área Restringida</h2>
         <p className="text-gray-400 font-bold mt-4 leading-relaxed">Se requiere perfil de Administrador.</p>
       </div>
     );
@@ -171,15 +171,15 @@ export default function AdminDashboardPage() {
 
   if (error) {
     return (
-      <div className="p-12 bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 rounded-[2.5rem] text-center max-w-2xl mx-auto">
-        <p className="text-red-600 font-black mb-4">⚠️ {error}</p>
-        <button onClick={() => window.location.reload()} className="px-6 py-2 bg-red-600 text-white rounded-xl font-bold text-xs uppercase">Reintentar</button>
+      <div className="p-6 sm:p-12 bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 rounded-[2rem] sm:rounded-[2.5rem] text-center max-w-2xl mx-auto">
+        <p className="text-red-600 font-black mb-4 break-words">⚠️ {error}</p>
+        <button onClick={() => window.location.reload()} className="px-6 py-3 min-h-[44px] bg-red-600 text-white rounded-xl font-bold text-xs uppercase">Reintentar</button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-700">
+    <div className="space-y-6 sm:space-y-10 animate-in fade-in duration-700 min-w-0">
       
       {/* Header Financiero */}
       <div className="bg-white dark:bg-gray-900 p-4 sm:p-8 lg:p-12 rounded-[2rem] sm:rounded-[3.5rem] shadow-2xl border border-gray-50 dark:border-gray-800 flex flex-col lg:flex-row justify-between items-center gap-6 sm:gap-8 lg:gap-10 relative overflow-hidden group">
@@ -187,7 +187,7 @@ export default function AdminDashboardPage() {
         
         <div className="relative z-10 text-center lg:text-left w-full lg:flex-1 min-w-0">
           <h1 className="text-2xl sm:text-3xl lg:text-5xl font-black text-gray-900 dark:text-white tracking-tighter mb-3 italic leading-tight break-words">Panel de Control</h1>
-          <p className="text-gray-400 font-bold uppercase text-[10px] tracking-[0.4em] flex items-center justify-center lg:justify-start gap-2 break-words">
+          <p className="text-gray-400 font-bold uppercase text-[10px] flex items-center justify-center lg:justify-start gap-2 break-words tracking-[0.2em] sm:tracking-[0.4em]">
             <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
             Actualizado en tiempo real
           </p>
@@ -195,14 +195,14 @@ export default function AdminDashboardPage() {
         
         <div className="relative z-10 bg-gray-50 dark:bg-gray-800/50 p-4 sm:p-6 lg:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-100 dark:border-gray-700 w-full lg:w-auto lg:shrink-0 max-w-full">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 text-center">Balance Neto</p>
-          <p className={`text-3xl sm:text-4xl lg:text-5xl font-black tracking-tighter text-center whitespace-nowrap ${loading ? 'text-gray-400' : stats && stats.balance >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+          <p className={`text-[clamp(1.5rem,8.5vw,2.25rem)] sm:text-4xl lg:text-5xl font-black tracking-tighter text-center break-words ${loading ? 'text-gray-400' : stats && stats.balance >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
             {loading ? 'Cargando…' : `$${stats?.balance.toLocaleString() || '0'}`}
           </p>
         </div>
       </div>
 
       {/* Grid de Métricas Críticas */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-6">
         <MetricBox title="Ingresos" value={stats?.ingresos} subtext="Ventas Totales" color="text-emerald-600" bg="bg-emerald-50" icon="💹" loading={loading} />
         <MetricBox title="Gastos" value={stats?.gastos} subtext="Compras" color="text-red-600" bg="bg-red-50" icon="📉" loading={loading} />
         <MetricBox title="Por Cobrar" value={stats?.cuentasPorCobrar} subtext="Créditos Pendientes" color="text-amber-600" bg="bg-amber-50" icon="⏳" loading={loading} />
@@ -210,21 +210,21 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Analítica y Alertas */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-8 lg:gap-10">
         
         {/* Composición de Ventas */}
-        <div className="xl:col-span-2 bg-white dark:bg-gray-800 rounded-[2rem] sm:rounded-[3rem] p-5 sm:p-8 lg:p-10 border border-gray-100 dark:border-gray-700 shadow-sm relative group overflow-hidden">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-8 sm:mb-10">
-            <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white flex items-center gap-4 italic break-words">
-              <span className="w-2 h-10 bg-blue-600 rounded-full"></span>
+        <div className="min-w-0 xl:col-span-2 bg-white dark:bg-gray-800 rounded-[2rem] sm:rounded-[3rem] p-4 min-[400px]:p-5 sm:p-8 lg:p-10 border border-gray-100 dark:border-gray-700 shadow-sm relative group overflow-hidden">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 sm:mb-10">
+            <h2 className="min-w-0 text-lg min-[400px]:text-xl sm:text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3 sm:gap-4 italic break-words">
+              <span className="w-2 h-8 sm:h-10 shrink-0 bg-blue-600 rounded-full"></span>
               Dinámica de Cobros
             </h2>
-            <div className="px-4 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-blue-600 font-black text-[10px] uppercase tracking-widest">
+            <div className="max-w-full px-4 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-blue-600 font-black text-[10px] uppercase tracking-widest">
               KPI: {eficienciaCobro}% Eficiencia
             </div>
           </div>
           
-          <div className="space-y-10">
+          <div className="space-y-6 sm:space-y-10">
             {loading ? (
               <>
                 <div className="space-y-3 animate-pulse">
@@ -239,9 +239,9 @@ export default function AdminDashboardPage() {
             ) : (
               <>
                 <div className="space-y-4">
-                  <div className="flex justify-between text-[11px] font-black uppercase tracking-widest text-gray-500">
-                    <span>Ventas al Contado (Efectivo/Transf)</span>
-                    <span className="text-gray-900 dark:text-white">${stats?.totalVentasContado.toLocaleString()}</span>
+                  <div className="flex justify-between items-start gap-3 text-[11px] font-black uppercase tracking-wider sm:tracking-widest text-gray-500">
+                    <span className="min-w-0 break-words">Ventas al Contado (Efectivo/Transf)</span>
+                    <span className="shrink-0 text-gray-900 dark:text-white">${stats?.totalVentasContado.toLocaleString()}</span>
                   </div>
                   <div className="w-full h-5 bg-gray-50 dark:bg-gray-900 rounded-2xl overflow-hidden p-1 border border-gray-100 dark:border-gray-700">
                     <div 
@@ -252,9 +252,9 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex justify-between text-[11px] font-black uppercase tracking-widest text-gray-500">
-                    <span>Ventas al Fiado (Créditos)</span>
-                    <span className="text-gray-900 dark:text-white">${stats?.totalVentasCredito.toLocaleString()}</span>
+                  <div className="flex justify-between items-start gap-3 text-[11px] font-black uppercase tracking-wider sm:tracking-widest text-gray-500">
+                    <span className="min-w-0 break-words">Ventas al Fiado (Créditos)</span>
+                    <span className="shrink-0 text-gray-900 dark:text-white">${stats?.totalVentasCredito.toLocaleString()}</span>
                   </div>
                   <div className="w-full h-5 bg-gray-50 dark:bg-gray-900 rounded-2xl overflow-hidden p-1 border border-gray-100 dark:border-gray-700">
                     <div 
@@ -267,7 +267,7 @@ export default function AdminDashboardPage() {
             )}
           </div>
 
-          <div className="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="mt-6 sm:mt-12 grid grid-cols-2 gap-3 sm:gap-4">
             <div className="p-4 sm:p-6 bg-gray-50 dark:bg-gray-900/50 rounded-[2rem] border border-gray-100 dark:border-gray-800">
               <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Margen Contado</p>
               <p className="text-xl font-black text-gray-900 dark:text-white">{eficienciaCobro}%</p>
@@ -280,10 +280,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Acciones Rápidas y Alertas */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-5 sm:space-y-6">
           
           {notificaciones.length > 0 && (
-            <div className="bg-amber-50 dark:bg-amber-900/10 border-2 border-amber-200 dark:border-amber-800 p-5 sm:p-8 rounded-[2rem] sm:rounded-[3rem] shadow-sm">
+            <div className="bg-amber-50 dark:bg-amber-900/10 border-2 border-amber-200 dark:border-amber-800 p-4 min-[400px]:p-5 sm:p-8 rounded-[2rem] sm:rounded-[3rem] shadow-sm">
               <h3 className="text-xs font-black uppercase tracking-[0.2em] mb-4 text-amber-700 dark:text-amber-500 flex items-center gap-2">
                 <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
                 Alertas Activas ({notificaciones.length})
@@ -291,12 +291,12 @@ export default function AdminDashboardPage() {
               <div className="space-y-3">
                 {notificaciones.map(n => (
                   <div key={n.id} className="bg-white dark:bg-gray-800 p-4 rounded-2xl border border-amber-100 dark:border-gray-700 flex flex-col gap-2">
-                    <div className="flex justify-between items-start">
-                      <p className="font-bold text-gray-900 dark:text-white text-sm">{n.titulo}</p>
-                      <button onClick={() => marcarNotificacionLeida(n.id)} className="text-[10px] uppercase font-black text-amber-600 hover:text-amber-800 tracking-widest shrink-0 ml-2">Descartar</button>
+                    <div className="flex justify-between items-start gap-2">
+                      <p className="min-w-0 break-words font-bold text-gray-900 dark:text-white text-sm">{n.titulo}</p>
+                      <button onClick={() => marcarNotificacionLeida(n.id)} className="text-[10px] uppercase font-black text-amber-600 hover:text-amber-800 tracking-widest shrink-0 min-h-[44px] -my-3 px-2 -mr-2">Descartar</button>
                     </div>
-                    <p className="text-xs text-gray-500 font-bold">{n.mensaje}</p>
-                    <Link href={n.tipo === 'venta_inactivada' || n.tipo === 'venta_reactivada' ? '/ventas/historial' : '/caja'} className="text-[10px] font-black text-blue-600 uppercase tracking-widest mt-1">
+                    <p className="text-xs text-gray-500 font-bold break-words">{n.mensaje}</p>
+                    <Link href={n.tipo === 'venta_inactivada' || n.tipo === 'venta_reactivada' ? '/ventas/historial' : '/caja'} className="inline-flex items-center min-h-[44px] -my-2 text-[10px] font-black text-blue-600 uppercase tracking-widest">
                       {n.tipo === 'venta_inactivada' || n.tipo === 'venta_reactivada' ? 'Ir a Historial ->' : 'Ir a Caja ->'}
                     </Link>
                   </div>
@@ -305,7 +305,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          <div className="bg-red-600 p-5 sm:p-8 lg:p-10 rounded-[2rem] sm:rounded-[3rem] shadow-2xl shadow-red-200 dark:shadow-none text-white relative overflow-hidden group">
+          <div className="bg-red-600 p-4 min-[400px]:p-5 sm:p-8 lg:p-10 rounded-[2rem] sm:rounded-[3rem] shadow-2xl shadow-red-200 dark:shadow-none text-white relative overflow-hidden group">
             <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full -mr-8 -mt-8 blur-xl group-hover:scale-150 transition-transform duration-700"></div>
             <h3 className="text-xs font-black uppercase tracking-[0.2em] mb-4 text-red-100">Alerta de Inventario</h3>
             {loading ? (
@@ -317,18 +317,18 @@ export default function AdminDashboardPage() {
             ) : (
               <>
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <p className="text-4xl sm:text-6xl font-black tracking-tighter">{stats?.productosStockBajo || 0}</p>
+                  <p className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter">{stats?.productosStockBajo || 0}</p>
                   <p className="text-xs font-bold uppercase opacity-80 italic">Productos</p>
                 </div>
                 <p className="text-sm font-bold text-red-100/70 mt-2 break-words">Nivel bajo de stock detectado.</p>
-                <Link href="/productos" className="mt-8 block text-center py-4 bg-white text-red-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-gray-100 transition-colors shadow-xl">Gestionar Reabastecimiento</Link>
+                <Link href="/productos" className="mt-6 sm:mt-8 flex items-center justify-center text-center min-h-[48px] px-3 py-3 bg-white text-red-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-gray-100 transition-colors shadow-xl">Gestionar Reabastecimiento</Link>
               </>
             )}
           </div>
 
-          <div className="bg-white dark:bg-gray-800 p-5 sm:p-8 rounded-[2rem] sm:rounded-[3rem] border border-gray-100 dark:border-gray-700 shadow-sm">
-            <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-6 sm:mb-8">Gestión de Operativa</h3>
-            <div className="space-y-4">
+          <div className="bg-white dark:bg-gray-800 p-4 min-[400px]:p-5 sm:p-8 rounded-[2rem] sm:rounded-[3rem] border border-gray-100 dark:border-gray-700 shadow-sm">
+            <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-4 sm:mb-8">Gestión de Operativa</h3>
+            <div className="space-y-3 sm:space-y-4">
               <DashLink href="/usuarios" label="Personal y Ventas" icon="👥" />
               <DashLink href="/proveedores" label="Gestión de Proveedores" icon="🏢" />
               <DashLink href="/compras" label="Historial de Gastos" icon="🧾" />
@@ -346,8 +346,8 @@ export default function AdminDashboardPage() {
  */
 function MetricBox({ title, value, subtext, color, bg, icon, loading }: MetricBoxProps) {
   return (
-    <div className="bg-white dark:bg-gray-800 p-5 sm:p-8 lg:p-10 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-50 dark:border-gray-700 shadow-sm transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 group">
-      <div className="flex justify-between items-start mb-4 sm:mb-6">
+    <div className="min-w-0 bg-white dark:bg-gray-800 p-4 min-[400px]:p-5 sm:p-6 xl:p-6 2xl:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-gray-50 dark:border-gray-700 shadow-sm transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 group">
+      <div className="flex justify-between items-start mb-3 sm:mb-6">
         <div className={`w-12 h-12 sm:w-14 sm:h-14 ${bg} rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-sm group-hover:scale-110 transition-transform duration-500`}>{icon}</div>
       </div>
       <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2">{title}</p>
@@ -358,7 +358,7 @@ function MetricBox({ title, value, subtext, color, bg, icon, loading }: MetricBo
         </div>
       ) : (
         <>
-          <p className={`text-2xl sm:text-3xl font-black ${color} tracking-tighter mb-1 break-words`}>
+          <p className={`text-2xl sm:text-2xl 2xl:text-3xl font-black ${color} tracking-tighter mb-1 [overflow-wrap:anywhere]`}>
             ${value?.toLocaleString() || '0'}
           </p>
           <p className="text-[10px] font-bold text-gray-500 italic opacity-80 break-words">{subtext}</p>
@@ -373,9 +373,9 @@ function MetricBox({ title, value, subtext, color, bg, icon, loading }: MetricBo
  */
 function DashLink({ href, label, icon }: DashLinkProps) {
   return (
-    <Link href={href} className="flex items-center gap-3 sm:gap-5 p-4 sm:p-5 bg-gray-50 dark:bg-gray-900/50 rounded-2xl hover:bg-blue-600 hover:text-white transition-all group border border-transparent hover:border-blue-500">
+    <Link href={href} className="flex items-center gap-3 sm:gap-5 p-3 min-[400px]:p-4 sm:p-5 min-h-[48px] bg-gray-50 dark:bg-gray-900/50 rounded-2xl hover:bg-blue-600 hover:text-white transition-all group border border-transparent hover:border-blue-500">
       <span className="text-2xl group-hover:rotate-12 transition-transform shrink-0">{icon}</span>
-      <span className="text-[11px] sm:text-xs font-black uppercase tracking-widest break-words">{label}</span>
+      <span className="min-w-0 text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-widest break-words">{label}</span>
     </Link>
   );
 }

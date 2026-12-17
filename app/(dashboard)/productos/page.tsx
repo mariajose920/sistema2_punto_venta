@@ -61,14 +61,14 @@ async function DataFetcher() {
 // Skeleton ultrarrápido para UX fluida (Cold Start UX)
 function ProductosSkeleton() {
   return (
-    <div className="animate-pulse space-y-6 p-8">
+    <div className="animate-pulse space-y-4 sm:space-y-6 p-4 sm:p-8">
       {/* Header Skeleton */}
-      <div className="h-16 bg-gray-200 dark:bg-gray-800 rounded-[2rem] w-1/3 mb-10"></div>
+      <div className="h-16 bg-gray-200 dark:bg-gray-800 rounded-[2rem] w-2/3 sm:w-1/3 mb-6 sm:mb-10"></div>
       
       {/* Grid de Productos Skeleton */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
         {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-          <div key={i} className="h-64 bg-gray-200 dark:bg-gray-800 rounded-[2.5rem]"></div>
+          <div key={i} className="h-40 sm:h-64 bg-gray-200 dark:bg-gray-800 rounded-[2.5rem]"></div>
         ))}
       </div>
     </div>

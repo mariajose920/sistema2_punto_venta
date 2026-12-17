@@ -61,15 +61,15 @@ export default function MobileNav({ role, user, pathname }: MobileNavProps) {
       )}
       
       <div
-        className={`fixed bottom-20 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 transform transition-all duration-300 z-40 ${
+        className={`fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 transform transition-all duration-300 z-40 ${
           isMenuOpen ? 'translate-y-0' : 'translate-y-full'
         }`}
       >
-        <div className="max-h-96 overflow-y-auto">
+        <div className="max-h-[min(24rem,60dvh)] overflow-y-auto overscroll-contain">
           {/* Perfil del usuario */}
           <div className="p-4 border-b border-gray-100 dark:border-gray-800">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 font-bold">
+              <div className="w-10 h-10 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 font-bold">
                 {user?.email?.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -87,14 +87,14 @@ export default function MobileNav({ role, user, pathname }: MobileNavProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 font-semibold text-sm ${
+                className={`flex items-center gap-3 px-4 min-h-11 py-3 rounded-lg transition-all duration-200 font-semibold text-sm ${
                   pathname === item.href
                     ? 'bg-blue-600 text-white'
                     : 'text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-800'
                 }`}
               >
-                <span className="text-lg">{item.icon}</span>
-                <span>{item.label}</span>
+                <span className="text-lg shrink-0">{item.icon}</span>
+                <span className="min-w-0 break-words">{item.label}</span>
               </Link>
             ))}
           </nav>

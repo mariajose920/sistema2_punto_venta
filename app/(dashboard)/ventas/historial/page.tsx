@@ -227,19 +227,19 @@ export default function HistorialVentasPage() {
     <div className="space-y-6 animate-in fade-in duration-500">
       
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 p-8 rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center gap-6">
-        <div>
-          <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">Historial de Ventas</h1>
+      <div className="bg-white dark:bg-gray-800 p-4 sm:p-8 rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 sm:gap-6">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter break-words">Historial de Ventas</h1>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1 italic">Registro completo de transacciones</p>
         </div>
-        <div className="relative w-full md:w-96">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+        <div className="relative w-full md:w-96 md:shrink-0">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">🔍</span>
           <input 
             type="text" 
             placeholder="Buscar por Folio o Cliente..." 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl font-bold text-sm focus:ring-4 focus:ring-blue-600/10 transition-all"
+            className="w-full min-w-0 pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl font-bold text-sm focus:ring-4 focus:ring-blue-600/10 transition-all"
           />
         </div>
       </div>
@@ -247,7 +247,7 @@ export default function HistorialVentasPage() {
       {/* Tabla de Ventas - Responsive */}
       <div className="bg-white dark:bg-gray-800 rounded-[2.5rem] border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
         {/* Vista Desktop - Tabla */}
-        <div className="hidden md:block overflow-x-auto">
+        <div className="hidden xl:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-50 dark:bg-gray-900/50 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
               <tr>
@@ -297,8 +297,8 @@ export default function HistorialVentasPage() {
                     <p className={`font-black text-lg ${v.estado === 'anulada' ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>${v.total_venta.toLocaleString()}</p>
                   </td>
                   <td className="px-8 py-6 text-center">
-                    <div className="flex justify-center gap-2">
-                      <button 
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <button
                         onClick={() => openDetail(v)}
                         className="bg-gray-900 text-white px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:scale-105 transition-all shadow-lg active:scale-95"
                       >
@@ -353,22 +353,22 @@ export default function HistorialVentasPage() {
         </div>
 
         {/* Vista Mobile - Cards */}
-        <div className="md:hidden p-4 space-y-4">
+        <div className="xl:hidden p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           {loading ? (
-            <div className="p-20 text-center animate-pulse font-bold text-gray-400 uppercase tracking-widest">Cargando Historial...</div>
+            <div className="col-span-full p-10 sm:p-20 text-center animate-pulse font-bold text-gray-400 uppercase tracking-widest">Cargando Historial...</div>
           ) : filteredVentas.length === 0 ? (
-            <div className="p-20 text-center font-bold text-gray-400 italic">No se encontraron ventas.</div>
+            <div className="col-span-full p-10 sm:p-20 text-center font-bold text-gray-400 italic">No se encontraron ventas.</div>
           ) : filteredVentas.map(v => (
-            <div 
-              key={v.id_venta} 
-              className="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 space-y-3"
+            <div
+              key={v.id_venta}
+              className="min-w-0 bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-4 border border-gray-200 dark:border-gray-700 space-y-3"
             >
-              <div className="flex justify-between items-start mb-3">
-                <div>
-                  <p className="font-black text-gray-900 dark:text-white text-base">#{v.id_venta.slice(0, 8).toUpperCase()}</p>
-                  <p className="text-xs font-bold text-gray-400 uppercase">{new Date(v.fecha_venta).toLocaleString()}</p>
+              <div className="flex justify-between items-start gap-3 mb-3">
+                <div className="min-w-0">
+                  <p className="font-black text-gray-900 dark:text-white text-base break-words">#{v.id_venta.slice(0, 8).toUpperCase()}</p>
+                  <p className="text-xs font-bold text-gray-400 uppercase break-words">{new Date(v.fecha_venta).toLocaleString()}</p>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest ${
+                <span className={`shrink-0 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest ${
                   v.estado === 'anulada' ? 'bg-red-100 text-red-700' : v.forma_pago === 'fiado' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'
                 }`}>
                   {v.estado === 'anulada' ? 'inactiva' : v.forma_pago}
@@ -378,15 +378,15 @@ export default function HistorialVentasPage() {
               <div className="space-y-2 text-sm">
                 <div>
                   <p className="text-xs font-bold text-gray-400 uppercase">Cliente</p>
-                  <p className="font-bold text-gray-900 dark:text-white">{v.cliente?.nombre || 'Venta General'}</p>
+                  <p className="font-bold text-gray-900 dark:text-white break-words">{v.cliente?.nombre || 'Venta General'}</p>
                 </div>
                 <div>
                   <p className="text-xs font-bold text-gray-400 uppercase">Cajera</p>
-                  <p className="font-bold text-blue-600">{v.usuario?.nombre || '---'}</p>
+                  <p className="font-bold text-blue-600 break-words">{v.usuario?.nombre || '---'}</p>
                 </div>
                 <div>
                   <p className="text-xs font-bold text-gray-400 uppercase">Boleta</p>
-                  <p className={`font-black uppercase ${
+                  <p className={`font-black uppercase break-words ${
                     v.requiere_boleta && v.estado_boleta === 'emitida'
                       ? 'text-emerald-600'
                       : v.requiere_boleta && v.estado_boleta === 'rechazada'
@@ -398,22 +398,22 @@ export default function HistorialVentasPage() {
                 </div>
               </div>
               
-              <div className="pt-3 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+              <div className="pt-3 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center gap-3">
                 <p className="text-xs font-bold text-gray-400 uppercase">Total</p>
-                <p className={`font-black text-lg ${v.estado === 'anulada' ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>${v.total_venta.toLocaleString()}</p>
+                <p className={`font-black text-lg break-words text-right ${v.estado === 'anulada' ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>${v.total_venta.toLocaleString()}</p>
               </div>
               
               <div className="grid grid-cols-1 gap-2">
                 <button 
                   onClick={() => openDetail(v)}
-                  className="w-full bg-gray-900 text-white px-4 py-3 rounded-xl text-sm font-black uppercase tracking-widest hover:scale-105 transition-all shadow-lg active:scale-95"
+                  className="w-full min-h-[44px] bg-gray-900 text-white px-4 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95"
                 >
                   Ver Detalle
                 </button>
                 {puede('anular_ventas') && v.estado !== 'anulada' && (
                   <button
                     onClick={() => openInactiveModal(v)}
-                    className="w-full bg-red-50 text-red-700 px-4 py-3 rounded-xl text-sm font-black uppercase tracking-widest active:scale-95"
+                    className="w-full min-h-[44px] bg-red-50 text-red-700 px-4 py-3 rounded-xl text-sm font-black uppercase tracking-widest active:scale-95"
                   >
                     Inactivar
                   </button>
@@ -421,7 +421,7 @@ export default function HistorialVentasPage() {
                 {role === 'admin' && v.estado === 'anulada' && (
                   <button
                     onClick={() => openReactivateModal(v)}
-                    className="w-full bg-emerald-50 text-emerald-700 px-4 py-3 rounded-xl text-sm font-black uppercase tracking-widest active:scale-95"
+                    className="w-full min-h-[44px] bg-emerald-50 text-emerald-700 px-4 py-3 rounded-xl text-sm font-black uppercase tracking-widest active:scale-95"
                   >
                     Reactivar
                   </button>
@@ -429,7 +429,7 @@ export default function HistorialVentasPage() {
                 {v.estado !== 'anulada' && v.estado_boleta !== 'emitida' && (
                   <button
                     onClick={() => loadBoletaDocument(v, true)}
-                    className="px-3 py-2 bg-gray-100 text-gray-700 font-black rounded-xl text-[10px] uppercase tracking-widest hover:bg-gray-900 hover:text-white transition-all"
+                    className="w-full min-h-[44px] px-4 py-3 bg-gray-100 text-gray-700 font-black rounded-xl text-sm uppercase tracking-widest active:bg-gray-900 active:text-white transition-all"
                   >
                     Comprobante
                   </button>
@@ -438,13 +438,13 @@ export default function HistorialVentasPage() {
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => loadBoletaDocument(v)}
-                      className="w-full bg-blue-50 text-blue-700 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest active:scale-95"
+                      className="w-full min-h-[44px] bg-blue-50 text-blue-700 px-2 sm:px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest active:scale-95"
                     >
                       Ver boleta
                     </button>
                     <button
                       onClick={() => loadBoletaDocument(v, true)}
-                      className="w-full bg-gray-100 text-gray-700 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest active:scale-95"
+                      className="w-full min-h-[44px] bg-gray-100 text-gray-700 px-2 sm:px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest active:scale-95"
                     >
                       Reimprimir
                     </button>
@@ -458,87 +458,91 @@ export default function HistorialVentasPage() {
 
       {/* Modal de Detalle */}
       {isDetailOpen && selectedVenta && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-2xl rounded-[3rem] p-10 shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="flex justify-between items-start mb-8">
-              <div>
-                <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter italic">Detalle de Venta</h2>
-                <p className="text-xs font-bold text-blue-600 uppercase tracking-widest">Folio: #{selectedVenta.id_venta.toUpperCase()}</p>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-2xl rounded-[2rem] sm:rounded-[3rem] shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)]">
+            <div className="flex justify-between items-start gap-3 px-5 pt-5 pb-3 sm:px-10 sm:pt-10 sm:pb-4 shrink-0">
+              <div className="min-w-0">
+                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tighter italic break-words">Detalle de Venta</h2>
+                <p className="text-xs font-bold text-blue-600 uppercase tracking-widest break-all">Folio: #{selectedVenta.id_venta.toUpperCase()}</p>
               </div>
-              <button onClick={() => setIsDetailOpen(false)} className="text-gray-400 hover:text-red-500 transition-colors text-2xl">✕</button>
+              <button onClick={() => setIsDetailOpen(false)} aria-label="Cerrar" className="shrink-0 w-11 h-11 -mt-2 -mr-2 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors text-2xl">✕</button>
             </div>
 
-            <div className="grid grid-cols-2 gap-8 mb-8 p-6 bg-gray-50 dark:bg-gray-900/50 rounded-3xl">
-              <div>
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-5 sm:px-10 sm:pb-10">
+            <div className="grid grid-cols-2 gap-4 sm:gap-8 mb-6 sm:mb-8 p-4 sm:p-6 bg-gray-50 dark:bg-gray-900/50 rounded-3xl">
+              <div className="min-w-0">
                 <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Fecha y Hora</p>
-                <p className="font-bold text-sm text-gray-900 dark:text-white">{new Date(selectedVenta.fecha_venta).toLocaleString()}</p>
+                <p className="font-bold text-sm text-gray-900 dark:text-white break-words">{new Date(selectedVenta.fecha_venta).toLocaleString()}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Cliente</p>
-                <p className="font-bold text-sm text-gray-900 dark:text-white">{selectedVenta.cliente?.nombre || 'Venta General'}</p>
+                <p className="font-bold text-sm text-gray-900 dark:text-white break-words">{selectedVenta.cliente?.nombre || 'Venta General'}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Forma de Pago</p>
-                <p className="font-black text-sm text-blue-600 uppercase tracking-widest">{selectedVenta.forma_pago}</p>
+                <p className="font-black text-sm text-blue-600 uppercase tracking-widest break-words">{selectedVenta.forma_pago}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Vendedor/a</p>
-                <p className="font-bold text-sm text-gray-900 dark:text-white">{selectedVenta.usuario?.nombre || '---'}</p>
+                <p className="font-bold text-sm text-gray-900 dark:text-white break-words">{selectedVenta.usuario?.nombre || '---'}</p>
               </div>
             </div>
 
-            <div className="flex-1 overflow-auto pr-2">
+            <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="text-[9px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 dark:border-gray-700">
                   <tr>
                     <th className="py-3 text-left">Producto</th>
-                    <th className="py-3 text-center">Cant.</th>
-                    <th className="py-3 text-right">Unitario</th>
+                    <th className="py-3 px-2 text-center">Cant.</th>
+                    <th className="py-3 text-right hidden sm:table-cell">Unitario</th>
                     <th className="py-3 text-right">Subtotal</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50 dark:divide-gray-700">
                   {detalles.map(d => (
                     <tr key={d.id_detalle_venta}>
-                      <td className="py-4 font-bold text-sm text-gray-900 dark:text-white">{nombreConMedida(d.producto) || 'Producto Variable'}</td>
-                      <td className="py-4 text-center font-black text-sm">{d.cantidad}</td>
-                      <td className="py-4 text-right text-gray-500 font-bold text-sm">${(d.precio_unitario_venta || 0).toLocaleString()}</td>
-                      <td className="py-4 text-right font-black text-sm">${(d.subtotal || 0).toLocaleString()}</td>
+                      <td className="py-3 sm:py-4 pr-2 font-bold text-sm text-gray-900 dark:text-white break-words">
+                        {nombreConMedida(d.producto) || 'Producto Variable'}
+                        <span className="sm:hidden block text-xs font-bold text-gray-400">${(d.precio_unitario_venta || 0).toLocaleString()} c/u</span>
+                      </td>
+                      <td className="py-3 sm:py-4 px-2 text-center font-black text-sm whitespace-nowrap">{d.cantidad}</td>
+                      <td className="py-4 text-right text-gray-500 font-bold text-sm whitespace-nowrap hidden sm:table-cell">${(d.precio_unitario_venta || 0).toLocaleString()}</td>
+                      <td className="py-3 sm:py-4 text-right font-black text-sm whitespace-nowrap">${(d.subtotal || 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            <div className="mt-8 pt-8 border-t-4 border-double border-gray-100 dark:border-gray-700">
+            <div className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t-4 border-double border-gray-100 dark:border-gray-700">
               <div className="space-y-2">
                 {selectedVenta.estado === 'anulada' && (
                   <p className="text-xs font-black text-red-600 mb-4 uppercase tracking-widest">Venta inactiva: excluida de reportes, stock y totales.</p>
                 )}
                 {selectedVenta.observacion && (
-                  <p className="text-xs font-bold text-emerald-600 mb-4 italic">✨ {selectedVenta.observacion}</p>
+                  <p className="text-xs font-bold text-emerald-600 mb-4 italic break-words">✨ {selectedVenta.observacion}</p>
                 )}
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-3">
                   <span className="text-xs font-black text-gray-400 uppercase tracking-widest">Subtotal</span>
-                  <span className="font-bold text-gray-900 dark:text-white">${(selectedVenta.subtotal || 0).toLocaleString()}</span>
+                  <span className="font-bold text-gray-900 dark:text-white text-right break-words">${(selectedVenta.subtotal || 0).toLocaleString()}</span>
                 </div>
                 {selectedVenta.recargo > 0 && (
-                  <div className="flex justify-between items-center text-blue-600">
+                  <div className="flex justify-between items-center gap-3 text-blue-600">
                     <span className="text-xs font-black uppercase tracking-widest">Recargo</span>
-                    <span className="font-bold">+${selectedVenta.recargo.toLocaleString()}</span>
+                    <span className="font-bold text-right break-words">+${selectedVenta.recargo.toLocaleString()}</span>
                   </div>
                 )}
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-3">
                   <span className="text-xs font-black text-gray-400 uppercase tracking-widest">IVA incluido (19%)</span>
-                  <span className="font-bold text-gray-900 dark:text-white">${(selectedVenta.total_venta - Math.round(selectedVenta.total_venta / 1.19)).toLocaleString('es-CL')}</span>
+                  <span className="font-bold text-gray-900 dark:text-white text-right break-words">${(selectedVenta.total_venta - Math.round(selectedVenta.total_venta / 1.19)).toLocaleString('es-CL')}</span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">Total Cobrado</span>
-                  <span className="text-4xl font-black text-blue-600">${selectedVenta.total_venta.toLocaleString()}</span>
+                <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
+                  <span className="text-lg sm:text-xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">Total Cobrado</span>
+                  <span className="text-3xl sm:text-4xl font-black text-blue-600 break-words">${selectedVenta.total_venta.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between items-center pt-2">
+                <div className="flex justify-between items-center gap-3 pt-2">
                   <span className="text-xs font-black text-gray-400 uppercase tracking-widest">Estado boleta</span>
-                  <span className={`text-xs font-black uppercase tracking-widest ${
+                  <span className={`text-xs font-black uppercase tracking-widest text-right break-words ${
                     selectedVenta.requiere_boleta && selectedVenta.estado_boleta === 'emitida'
                       ? 'text-emerald-600'
                       : selectedVenta.requiere_boleta && selectedVenta.estado_boleta === 'rechazada'
@@ -551,14 +555,14 @@ export default function HistorialVentasPage() {
               </div>
               <button 
                 onClick={() => loadBoletaDocument(selectedVenta, true)}
-                className="w-full mt-8 py-4 bg-blue-50 dark:bg-blue-900/30 text-blue-600 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-blue-600 hover:text-white transition-all"
+                className="w-full mt-6 sm:mt-8 py-4 min-h-[48px] bg-blue-50 dark:bg-blue-900/30 text-blue-600 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-blue-600 hover:text-white transition-all"
               >
                 🖨️ Descargar comprobante
               </button>
               {puede('anular_ventas') && selectedVenta.estado !== 'anulada' && (
                 <button
                   onClick={() => openInactiveModal(selectedVenta)}
-                  className="w-full mt-3 py-4 bg-red-50 text-red-700 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-red-600 hover:text-white transition-all"
+                  className="w-full mt-3 py-4 min-h-[48px] bg-red-50 text-red-700 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-red-600 hover:text-white transition-all"
                 >
                   Inactivar venta
                 </button>
@@ -566,7 +570,7 @@ export default function HistorialVentasPage() {
               {role === 'admin' && selectedVenta.estado === 'anulada' && (
                 <button
                   onClick={() => openReactivateModal(selectedVenta)}
-                  className="w-full mt-3 py-4 bg-emerald-50 text-emerald-700 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-emerald-600 hover:text-white transition-all"
+                  className="w-full mt-3 py-4 min-h-[48px] bg-emerald-50 text-emerald-700 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-emerald-600 hover:text-white transition-all"
                 >
                   Reactivar venta
                 </button>
@@ -575,57 +579,58 @@ export default function HistorialVentasPage() {
                 <div className="grid grid-cols-2 gap-3 mt-3">
                   <button
                     onClick={() => loadBoletaDocument(selectedVenta)}
-                    className="py-4 bg-blue-50 text-blue-700 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-blue-600 hover:text-white transition-all"
+                    className="py-4 min-h-[48px] bg-blue-50 text-blue-700 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-blue-600 hover:text-white transition-all"
                   >
                     Ver boleta
                   </button>
                   <button
                     onClick={() => loadBoletaDocument(selectedVenta, true)}
-                    className="py-4 bg-gray-100 text-gray-700 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-gray-900 hover:text-white transition-all"
+                    className="py-4 min-h-[48px] bg-gray-100 text-gray-700 font-black rounded-2xl text-[10px] uppercase tracking-[0.2em] hover:bg-gray-900 hover:text-white transition-all"
                   >
                     Reimprimir
                   </button>
                 </div>
               )}
             </div>
+            </div>
           </div>
         </div>
       )}
 
       {boletaPreview && (
-        <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-5 sm:p-8 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
             <div className="text-center border-b border-gray-100 dark:border-gray-700 pb-5 mb-5">
               <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{boletaPreview.venta.estado_boleta === 'emitida' ? 'Boleta electronica' : 'Comprobante de venta'}</p>
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white mt-1">N. {boletaPreview.venta.folio_boleta || boletaPreview.venta.id_venta.slice(0, 8).toUpperCase()}</h2>
+              <h2 className="text-2xl font-black text-gray-900 dark:text-white mt-1 break-words">N. {boletaPreview.venta.folio_boleta || boletaPreview.venta.id_venta.slice(0, 8).toUpperCase()}</h2>
               {boletaPreview.venta.track_id_sii && (
-                <p className="text-[10px] font-bold text-gray-400 uppercase mt-1">Track ID {boletaPreview.venta.track_id_sii}</p>
+                <p className="text-[10px] font-bold text-gray-400 uppercase mt-1 break-all">Track ID {boletaPreview.venta.track_id_sii}</p>
               )}
             </div>
             <div className="space-y-2">
               {boletaPreview.detalles.map((d, index) => (
                 <div key={`${d.id_detalle_venta || d.id_producto || index}`} className="flex justify-between gap-3 text-sm py-2 border-b border-gray-50 dark:border-gray-700">
-                  <span className="font-bold text-gray-700 dark:text-gray-200">{nombreConMedida(d.producto) || d.nombre || 'Producto'}</span>
+                  <span className="min-w-0 font-bold text-gray-700 dark:text-gray-200 break-words">{nombreConMedida(d.producto) || d.nombre || 'Producto'}</span>
                   <span className="font-black text-gray-900 dark:text-white whitespace-nowrap">${(d.subtotal || 0).toLocaleString()}</span>
                 </div>
               ))}
             </div>
-            <div className="flex justify-between items-center pt-5 mt-5 border-t border-gray-100 dark:border-gray-700">
+            <div className="flex justify-between items-center gap-3 pt-5 mt-5 border-t border-gray-100 dark:border-gray-700">
               <span className="text-xs font-black text-gray-400 uppercase tracking-widest">Total</span>
-              <span className="text-3xl font-black text-blue-600">${boletaPreview.venta.total_venta.toLocaleString()}</span>
+              <span className="text-2xl sm:text-3xl font-black text-blue-600 text-right break-words">${boletaPreview.venta.total_venta.toLocaleString()}</span>
             </div>
             <div className="grid grid-cols-2 gap-3 mt-6">
               <button
                 type="button"
                 onClick={() => setBoletaPreview(null)}
-                className="py-4 text-gray-400 font-black text-[10px] uppercase tracking-widest"
+                className="py-4 min-h-[48px] text-gray-400 font-black text-[10px] uppercase tracking-widest"
               >
                 Cerrar
               </button>
               <button
                 type="button"
                 onClick={() => printBoleta(boletaPreview)}
-                className="py-4 bg-gray-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest"
+                className="py-4 min-h-[48px] bg-gray-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest"
               >
                 Imprimir
               </button>
@@ -635,11 +640,11 @@ export default function HistorialVentasPage() {
       )}
 
       {isInactiveOpen && ventaToInactive && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="mb-6">
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter">Inactivar venta</h2>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] p-5 sm:p-8 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
+            <div className="mb-4 sm:mb-6">
+              <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter break-words">Inactivar venta</h2>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1 break-words">
                 Folio #{ventaToInactive.id_venta.slice(0, 8).toUpperCase()} - {new Date(ventaToInactive.fecha_venta).toLocaleString()}
               </p>
             </div>
@@ -653,10 +658,10 @@ export default function HistorialVentasPage() {
                 placeholder="Justificación obligatoria..."
                 className="w-full h-32 p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-sm resize-none focus:ring-4 focus:ring-red-600/10"
               />
-              <div className="flex gap-3 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
                 <button
                   onClick={() => setIsInactiveOpen(false)}
-                  className="flex-1 py-4 font-black text-gray-400 uppercase text-[10px] tracking-widest"
+                  className="w-full sm:flex-1 py-4 min-h-[48px] font-black text-gray-400 uppercase text-[10px] tracking-widest"
                   disabled={actionLoading}
                 >
                   Cancelar
@@ -664,7 +669,7 @@ export default function HistorialVentasPage() {
                 <button
                   onClick={handleInactivarVenta}
                   disabled={actionLoading || !inactiveReason.trim()}
-                  className="flex-[2] py-4 bg-red-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest disabled:opacity-50"
+                  className="w-full sm:flex-[2] py-4 min-h-[48px] bg-red-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest disabled:opacity-50"
                 >
                   {actionLoading ? 'Procesando...' : 'Confirmar inactivación'}
                 </button>
@@ -675,11 +680,11 @@ export default function HistorialVentasPage() {
       )}
 
       {isReactivateOpen && ventaToReactivate && role === 'admin' && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="mb-6">
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter">Reactivar venta</h2>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] p-5 sm:p-8 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
+            <div className="mb-4 sm:mb-6">
+              <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter break-words">Reactivar venta</h2>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1 break-words">
                 Folio #{ventaToReactivate.id_venta.slice(0, 8).toUpperCase()} - {new Date(ventaToReactivate.fecha_venta).toLocaleString()}
               </p>
             </div>
@@ -693,10 +698,10 @@ export default function HistorialVentasPage() {
                 placeholder="Motivo u observación de reactivación (opcional)..."
                 className="w-full h-28 p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-sm resize-none focus:ring-4 focus:ring-emerald-600/10"
               />
-              <div className="flex gap-3 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
                 <button
                   onClick={() => setIsReactivateOpen(false)}
-                  className="flex-1 py-4 font-black text-gray-400 uppercase text-[10px] tracking-widest"
+                  className="w-full sm:flex-1 py-4 min-h-[48px] font-black text-gray-400 uppercase text-[10px] tracking-widest"
                   disabled={actionLoading}
                 >
                   Cancelar
@@ -704,7 +709,7 @@ export default function HistorialVentasPage() {
                 <button
                   onClick={handleReactivarVenta}
                   disabled={actionLoading}
-                  className="flex-[2] py-4 bg-emerald-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest disabled:opacity-50"
+                  className="w-full sm:flex-[2] py-4 min-h-[48px] bg-emerald-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest disabled:opacity-50"
                 >
                   {actionLoading ? 'Procesando...' : 'Confirmar reactivación'}
                 </button>

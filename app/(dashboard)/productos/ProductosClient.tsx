@@ -606,13 +606,13 @@ export default function ProductosClient({
           <div className="flex-1 w-full min-w-0">
             <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-3 sm:mb-4 tracking-tight leading-tight break-words">Inventario de Productos</h1>
             <div className="relative group">
-              <span className="absolute left-5 top-1/2 -translate-y-1/2 text-2xl group-focus-within:scale-110 transition-transform">🔍</span>
+              <span className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-xl sm:text-2xl group-focus-within:scale-110 transition-transform pointer-events-none">🔍</span>
               <input
                 type="text"
                 placeholder="Buscar por nombre o código de barras..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-14 pr-6 py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl focus:ring-4 focus:ring-blue-600/20 transition-all font-bold text-base sm:text-lg leading-normal"
+                className="w-full min-w-0 pl-12 sm:pl-14 pr-4 sm:pr-6 py-3 sm:py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl focus:ring-4 focus:ring-blue-600/20 transition-all font-bold text-base sm:text-lg leading-normal truncate"
               />
             </div>
           </div>
@@ -621,13 +621,13 @@ export default function ProductosClient({
             <div className="flex w-full flex-wrap gap-2 sm:gap-3 lg:w-auto">
               <button
                 onClick={() => setIsCatManagerOpen(true)}
-                className="w-full sm:flex-none bg-white text-gray-900 border-2 border-gray-900 px-4 sm:px-8 py-3 sm:py-4 rounded-2xl font-black shadow-sm hover:bg-gray-50 active:scale-95 transition-all flex items-center justify-center gap-2 sm:gap-3 uppercase text-[10px] sm:text-xs tracking-widest"
+                className="w-full sm:flex-none bg-white text-gray-900 border-2 border-gray-900 px-4 sm:px-8 py-3 sm:py-4 min-h-[44px] rounded-2xl font-black shadow-sm hover:bg-gray-50 active:scale-95 transition-all flex items-center justify-center gap-2 sm:gap-3 uppercase text-xs tracking-widest"
               >
                 <span>📁</span> <span className="hidden sm:inline">Editar</span> Categorías
               </button>
               <button
                 onClick={() => { resetForm(); setIsModalOpen(true); }}
-                className="w-full sm:flex-none bg-gray-900 text-white px-4 sm:px-8 py-3 sm:py-4 rounded-2xl font-black shadow-2xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 sm:gap-3 uppercase text-[10px] sm:text-xs tracking-widest"
+                className="w-full sm:flex-none bg-gray-900 text-white px-4 sm:px-8 py-3 sm:py-4 min-h-[44px] rounded-2xl font-black shadow-2xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 sm:gap-3 uppercase text-xs tracking-widest"
               >
                 <span>➕</span> <span className="hidden sm:inline">Nuevo</span> Producto
               </button>
@@ -637,11 +637,11 @@ export default function ProductosClient({
 
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full">
           <div className="flex min-w-0 flex-1 items-center gap-2 bg-gray-50 dark:bg-gray-900 p-2 rounded-2xl border border-gray-100 dark:border-gray-800">
-            <span className="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-widest px-1 sm:px-2 shrink-0">Categoría:</span>
+            <span className="text-xs font-black text-gray-400 uppercase tracking-widest px-1 sm:px-2 shrink-0">Categoría:</span>
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full min-w-0 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white border-none font-bold text-[11px] sm:text-xs focus:ring-0 cursor-pointer"
+              className="w-full min-w-0 truncate bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white border-none font-bold text-base focus:ring-0 cursor-pointer"
             >
               <option value="todas" className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">Todas</option>
               {categorias.map(cat => (
@@ -651,11 +651,11 @@ export default function ProductosClient({
           </div>
 
           <div className="flex min-w-0 flex-1 items-center gap-2 bg-gray-50 dark:bg-gray-900 p-2 rounded-2xl border border-gray-100 dark:border-gray-800">
-            <span className="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-widest px-1 sm:px-2 shrink-0">Orden:</span>
+            <span className="text-xs font-black text-gray-400 uppercase tracking-widest px-1 sm:px-2 shrink-0">Orden:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as OrderType)}
-              className="w-full min-w-0 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white border-none font-bold text-[11px] sm:text-xs focus:ring-0 cursor-pointer"
+              className="w-full min-w-0 truncate bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white border-none font-bold text-base focus:ring-0 cursor-pointer"
             >
               <option value="name_asc" className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">A-Z</option>
               <option value="stock_asc" className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">Stock ↑</option>
@@ -685,30 +685,30 @@ export default function ProductosClient({
                   ) : '📦'}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-bold text-gray-900 dark:text-white leading-snug line-clamp-2" title={nombreConMedida(p)}>{nombreConMedida(p)}</h3>
+                  <h3 className="text-sm font-bold text-gray-900 dark:text-white leading-snug line-clamp-2 break-words" title={nombreConMedida(p)}>{nombreConMedida(p)}</h3>
                   <p className="text-xs text-gray-500 truncate">{p.categoria || 'Sin categoría'}</p>
                   <p className="text-xs text-gray-400 truncate">{p.codigo_barra || 'Sin código'}</p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 mt-auto">
-                <p className="text-lg font-bold text-blue-600 whitespace-nowrap">{formatCurrency(p.precio_venta_publico || 0)}
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-auto">
+                <p className="text-lg font-bold text-blue-600 min-w-0">{formatCurrency(p.precio_venta_publico || 0)}
                   {precioPorUnidad(p.precio_venta_publico, p) && <span className="block text-xs font-normal text-gray-500">{precioPorUnidad(p.precio_venta_publico, p)}</span>}
                 </p>
-                <span className={`text-xs font-semibold px-2 py-1 rounded-full ${(p.stock_actual || 0) <= (p.stock_minimo || 0) ? 'bg-red-50 text-red-700' : 'bg-gray-100 text-gray-700'}`}>
+                <span className={`text-xs font-semibold px-2 py-1 rounded-full shrink-0 ${(p.stock_actual || 0) <= (p.stock_minimo || 0) ? 'bg-red-50 text-red-700' : 'bg-gray-100 text-gray-700'}`}>
                   Stock: {p.stock_actual}
                 </span>
               </div>
 
               <div className="flex gap-2">
                 {(puede('editar_productos') || puede('agregar_stock') || puede('modificar_stock')) && (
-                <button onClick={() => openEdit(p)} className="flex-1 py-2 bg-blue-50 text-blue-700 rounded-lg font-semibold text-sm hover:bg-blue-100 transition-colors">
+                <button onClick={() => openEdit(p)} className="flex-1 min-h-[44px] py-2 bg-blue-50 text-blue-700 rounded-lg font-semibold text-sm hover:bg-blue-100 transition-colors">
                   Editar
                 </button>
                 )}
                 {puede('eliminar_productos') && <button
                   onClick={() => handleEliminar(p.id)}
-                  className="w-10 shrink-0 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center"
+                  className="w-11 min-h-[44px] shrink-0 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center"
                   title="Eliminar producto"
                   aria-label={`Eliminar ${p.nombre}`}
                 >
@@ -723,17 +723,18 @@ export default function ProductosClient({
       {/* Modal de Producto */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-2xl rounded-t-[2rem] sm:rounded-[3rem] p-5 sm:p-10 shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
-            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1 sm:mb-2 italic">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-2xl max-h-[92dvh] sm:max-h-[90dvh] flex flex-col min-h-0 rounded-t-[2rem] sm:rounded-[3rem] px-4 pt-5 sm:p-10 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-10 shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-200 overflow-hidden">
+            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1 sm:mb-2 italic shrink-0 break-words">
               {editingId ? 'Editar Ítem' : 'Nuevo Ítem'}
             </h2>
-            <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mb-6 sm:mb-10">Completa la ficha del producto</p>
+            <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 sm:mb-8 shrink-0">Completa la ficha del producto</p>
 
-            <form onSubmit={handleSave} className="space-y-6 max-h-[70vh] overflow-y-auto px-1 sm:px-2">
+            <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-1 sm:px-2 pb-2">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div className="sm:col-span-1">
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Código de Barras</label>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex gap-2">
                     <input
                       placeholder="Escanear o digitar..."
                       value={formData.codigo_barra || ''}
@@ -751,14 +752,14 @@ export default function ProductosClient({
                       type="button"
                       onClick={() => handleBarcodeSearch(formData.codigo_barra || '')}
                       disabled={!formData.codigo_barra || isSearchingBarcode || (!!editingId && !puede('editar_productos'))}
-                      className="px-4 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-2xl font-black text-xs hover:bg-blue-100 disabled:opacity-50 transition-colors min-h-[44px]"
+                      className="px-4 shrink-0 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-2xl font-black text-xs hover:bg-blue-100 disabled:opacity-50 transition-colors min-h-[48px] min-w-[48px]"
                       title="Buscar en base local y externa"
                     >
                       {isSearchingBarcode ? '...' : '🔍'}
                     </button>
                   </div>
                   {formData.fuente_datos === 'api' && (
-                    <p className="text-[9px] text-emerald-500 font-bold mt-1 px-1">✓ Datos obtenidos de Open Food Facts</p>
+                    <p className="text-xs text-emerald-600 font-bold mt-1 px-1">✓ Datos obtenidos de Open Food Facts</p>
                   )}
                 </div>
 
@@ -771,7 +772,7 @@ export default function ProductosClient({
                         value={formData.categoria || ''}
                         onChange={e => setFormData({ ...formData, categoria: e.target.value })}
                         disabled={!!editingId && !puede('editar_productos')}
-                        className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold appearance-none"
+                        className="w-full min-w-0 p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-base"
                       >
                         <option value="">Seleccionar...</option>
                         {categorias.map(cat => (
@@ -782,7 +783,7 @@ export default function ProductosClient({
                         type="button"
                         onClick={() => setShowNewCategoryInput(true)}
                         disabled={!!editingId && !puede('editar_productos')}
-                        className="text-[10px] font-black text-blue-600 uppercase tracking-widest px-2 disabled:opacity-50"
+                        className="text-xs font-black text-blue-600 uppercase tracking-widest px-2 min-h-[44px] disabled:opacity-50"
                       >
                         + Crear nueva categoría
                       </button>
@@ -794,11 +795,11 @@ export default function ProductosClient({
                         placeholder="Nueva categoría..."
                         value={newCategoryName}
                         onChange={e => setNewCategoryName(e.target.value)}
-                        className="min-w-0 flex-1 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-200 dark:border-blue-800 font-bold text-sm"
+                        className="min-w-0 flex-1 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-200 dark:border-blue-800 font-bold text-base"
                       />
                       <div className="flex shrink-0 gap-2">
-                        <button type="button" onClick={handleSaveCategory} className="p-4 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-colors min-h-[44px]">✓</button>
-                        <button type="button" onClick={() => setShowNewCategoryInput(false)} className="p-4 bg-gray-200 dark:bg-gray-700 rounded-2xl hover:bg-gray-300 transition-colors min-h-[44px]">✕</button>
+                        <button type="button" onClick={handleSaveCategory} className="px-4 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-colors min-h-[48px] min-w-[48px]" aria-label="Guardar categoría">✓</button>
+                        <button type="button" onClick={() => setShowNewCategoryInput(false)} className="px-4 bg-gray-200 dark:bg-gray-700 rounded-2xl hover:bg-gray-300 transition-colors min-h-[48px] min-w-[48px]" aria-label="Cancelar nueva categoría">✕</button>
                       </div>
                     </div>
                   )}
@@ -836,14 +837,14 @@ export default function ProductosClient({
                     }}
                     className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-xl text-blue-600"
                   />
-                  <label className="mt-2 flex items-center gap-2 text-sm font-bold text-gray-800 cursor-pointer">
-                    <input type="checkbox" className="w-5 h-5" checked={ivaIncluido} onChange={e => {
+                  <label className="mt-2 flex items-start gap-3 min-h-[44px] py-1 text-sm font-bold text-gray-800 dark:text-gray-200 cursor-pointer">
+                    <input type="checkbox" className="w-6 h-6 min-h-0 min-w-0 shrink-0 mt-0.5" checked={ivaIncluido} onChange={e => {
                     setIvaIncluido(e.target.checked);
                     setFormData({ ...formData, precio_venta_publico: precioFinal(Number(precioTecleado) || 0, e.target.checked) });
                   }} />
                     El precio que escribí ya incluye IVA
                   </label>
-                  <p className="mt-2 text-sm font-bold text-gray-700 dark:text-gray-300">Se venderá a: ${(formData.precio_venta_publico || 0).toLocaleString('es-CL')} (IVA incluido)</p>
+                  <p className="mt-2 text-sm font-bold text-gray-700 dark:text-gray-300 break-words">Se venderá a: ${(formData.precio_venta_publico || 0).toLocaleString('es-CL')} (IVA incluido)</p>
                 </div>
                 {puede('ver_costos') && (
                 <div>
@@ -881,14 +882,14 @@ export default function ProductosClient({
                             // Solo permitir enteros con signo opcional
                             if (/^[+-]?\d*$/.test(val)) setAjusteStock(val);
                           }}
-                          className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-xl"
+                          className="w-full min-w-0 p-4 pr-32 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-black text-xl"
                         />
                         {ajusteStock && (() => {
                           const n = parseInt(ajusteStock, 10);
                           const stockBase = productos.find(p => p.id === editingId)?.stock_actual ?? 0;
                           const resultado = !isNaN(n) ? stockBase + n : null;
                           return resultado !== null ? (
-                            <span className={`absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase tracking-widest ${
+                            <span className={`absolute right-4 top-1/2 -translate-y-1/2 text-xs font-black tracking-wide whitespace-nowrap pointer-events-none ${
                               resultado < 0 ? 'text-red-500' : 'text-emerald-600'
                             }`}>
                               {stockBase} → {resultado}
@@ -896,7 +897,7 @@ export default function ProductosClient({
                           ) : null;
                         })()}
                       </div>
-                      <p className="text-[9px] font-bold text-gray-400 mt-1 px-1 italic">
+                      <p className="text-xs font-bold text-gray-500 mt-1 px-1 italic break-words">
                         Stock actual: <strong>{productos.find(p => p.id === editingId)?.stock_actual ?? 0}</strong>.
                         {!puede('modificar_stock') && ' Ajustes negativos requieren aprobación del administrador.'}
                       </p>
@@ -942,7 +943,7 @@ export default function ProductosClient({
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Imagen del Producto (Opcional)</label>
                   <div className="space-y-4">
                     <div>
-                      <p className="text-[9px] font-bold text-gray-400 uppercase mb-1">Subir archivo de imagen</p>
+                      <p className="text-xs font-bold text-gray-500 uppercase mb-1">Subir archivo de imagen</p>
                       <input
                         type="file"
                         accept="image/*"
@@ -951,15 +952,16 @@ export default function ProductosClient({
                             setImageFile(e.target.files[0]);
                           }
                         }}
-                        className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                        className="w-full min-w-0 p-3 sm:p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-sm text-gray-500 file:mr-3 file:min-h-[36px] file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                       />
                     </div>
                   </div>
                 </div>
               </div>
+              </div>
 
-              <div className="pt-8 flex flex-col sm:flex-row gap-3">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-4 sm:py-5 font-black text-gray-400 uppercase tracking-widest min-h-[44px]">Cancelar</button>
+              <div className="shrink-0 pt-3 sm:pt-6 flex flex-row gap-2 sm:gap-3 border-t border-gray-100 dark:border-gray-700 mt-2">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3 sm:py-5 px-2 font-black text-gray-500 uppercase tracking-widest text-xs sm:text-sm min-h-[48px]">Cancelar</button>
                 <button
                   type="submit"
                   disabled={isSaving}
@@ -968,7 +970,7 @@ export default function ProductosClient({
                       ? `linear-gradient(to right, #111827 ${saveProgress}%, #374151 ${saveProgress}%)`
                       : undefined
                   }}
-                  className={`flex-1 sm:flex-[2] py-4 sm:py-5 bg-gray-900 text-white font-black rounded-3xl shadow-2xl transition-all uppercase tracking-[0.2em] text-xs relative overflow-hidden min-h-[44px] ${isSaving ? 'cursor-not-allowed' : 'hover:scale-105 active:scale-95 active:bg-blue-600'}`}
+                  className={`flex-[2] py-3 sm:py-5 px-2 bg-gray-900 text-white font-black rounded-3xl shadow-2xl transition-all uppercase tracking-[0.2em] text-xs relative overflow-hidden min-h-[48px] ${isSaving ? 'cursor-not-allowed' : 'hover:scale-105 active:scale-95 active:bg-blue-600'}`}
                 >
                   <span className="relative z-10">
                     {isSaving ? `GUARDANDO (${saveProgress}%)` : (editingId ? 'Actualizar Ficha' : 'Registrar Producto')}
@@ -983,39 +985,39 @@ export default function ProductosClient({
       {/* Modal de Gestión de Categorías */}
       {isCatManagerOpen && (
         <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-2xl rounded-t-[2rem] sm:rounded-[3rem] p-5 sm:p-10 shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
-            <div className="flex justify-between items-start mb-4 sm:mb-8">
-              <div>
+          <div className="bg-white dark:bg-gray-800 w-full max-w-2xl max-h-[92dvh] sm:max-h-[90dvh] flex flex-col min-h-0 rounded-t-[2rem] sm:rounded-[3rem] px-4 pt-5 sm:p-10 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-10 shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-200 overflow-hidden">
+            <div className="flex justify-between items-start gap-3 mb-4 sm:mb-8 shrink-0">
+              <div className="min-w-0">
                 <h2 className="text-2xl sm:text-4xl font-black text-gray-900 dark:text-white italic">Categorías</h2>
                 <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest">Gestiona tus familias de productos</p>
               </div>
-              <button onClick={() => setIsCatManagerOpen(false)} className="text-2xl">✕</button>
+              <button onClick={() => setIsCatManagerOpen(false)} className="text-2xl shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label="Cerrar">✕</button>
             </div>
 
-            <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-2">
+            <div className="space-y-3 sm:space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1 sm:pr-2">
               {categorias.map((cat: any) => (
-                <div key={cat.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-6 bg-gray-50 dark:bg-gray-900 rounded-[2rem] group min-w-0">
+                <div key={cat.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-6 bg-gray-50 dark:bg-gray-900 rounded-[2rem] group min-w-0">
                   {editingCatId === cat.id ? (
                     <div className="flex-1 flex flex-wrap gap-2 w-full">
                       <input
                         autoFocus
                         value={catFormName}
                         onChange={e => setCatFormName(e.target.value)}
-                        className="min-w-0 flex-1 p-3 bg-white dark:bg-gray-800 rounded-xl border-2 border-blue-500 font-bold"
+                        className="min-w-0 flex-1 basis-40 p-3 bg-white dark:bg-gray-800 rounded-xl border-2 border-blue-500 font-bold text-base"
                       />
-                      <button onClick={() => handleUpdateCategory(cat.id)} className="px-4 py-2 bg-blue-600 text-white rounded-xl font-bold min-h-[44px]">✓</button>
-                      <button onClick={() => setEditingCatId(null)} className="px-4 py-2 bg-gray-400 text-white rounded-xl font-bold min-h-[44px]">✕</button>
+                      <button onClick={() => handleUpdateCategory(cat.id)} className="px-4 py-2 bg-blue-600 text-white rounded-xl font-bold min-h-[44px] min-w-[44px]" aria-label="Guardar nombre">✓</button>
+                      <button onClick={() => setEditingCatId(null)} className="px-4 py-2 bg-gray-400 text-white rounded-xl font-bold min-h-[44px] min-w-[44px]" aria-label="Cancelar edición">✕</button>
                     </div>
                   ) : (
                     <div className="flex-1 min-w-0">
                       <h3 className={`text-lg sm:text-xl font-black italic uppercase break-words ${cat.activo === false ? 'line-through text-gray-400' : 'text-gray-900 dark:text-white'}`}>
                         {cat.nombre}
                       </h3>
-                      {cat.activo === false && <span className="text-[10px] font-black text-red-500 uppercase tracking-widest">Suspendida</span>}
+                      {cat.activo === false && <span className="text-xs font-black text-red-500 uppercase tracking-widest">Suspendida</span>}
                     </div>
                   )}
 
-                  <div className="flex flex-wrap gap-2 sm:opacity-0 sm:group-hover:opacity-100 transition-all">
+                  <div className="flex flex-wrap gap-2 shrink-0">
                     <button
                       onClick={() => { setEditingCatId(cat.id); setCatFormName(cat.nombre); }}
                       className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:scale-110 transition-transform min-h-[44px] min-w-[44px]"
@@ -1042,10 +1044,10 @@ export default function ProductosClient({
               ))}
             </div>
 
-            <div className="mt-10 pt-8 border-t border-gray-100 dark:border-gray-700">
+            <div className="mt-3 sm:mt-8 pt-3 sm:pt-6 shrink-0 border-t border-gray-100 dark:border-gray-700">
               <button
                 onClick={() => setIsCatManagerOpen(false)}
-                className="w-full py-5 bg-gray-900 text-white font-black rounded-3xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all uppercase tracking-[0.2em] text-xs"
+                className="w-full py-4 sm:py-5 min-h-[48px] bg-gray-900 text-white font-black rounded-3xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all uppercase tracking-[0.2em] text-xs"
               >
                 Cerrar Gestor
               </button>
@@ -1056,19 +1058,19 @@ export default function ProductosClient({
 
       {/* ── Modal: Solicitud de Permiso para Ajuste Negativo (Cajera) ── */}
       {isSolicitudAjusteOpen && editingId && (
-        <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-black/70 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-md max-h-full overflow-y-auto overscroll-contain rounded-[2.5rem] p-5 sm:p-8 shadow-2xl animate-in zoom-in-95 duration-200">
             {!solicitudEnviada ? (
               <>
-                <div className="flex items-center gap-3 mb-6">
+                <div className="flex items-center gap-3 mb-4 sm:mb-6">
                   <div className="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-2xl shrink-0">🔐</div>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-xl font-black text-gray-900 dark:text-white tracking-tighter">Permiso Requerido</h2>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Ajuste negativo de stock</p>
                   </div>
                 </div>
 
-                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 mb-6">
+                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 mb-4 sm:mb-6 break-words">
                   <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
                     Producto: <span className="font-black">{productos.find(p => p.id === editingId)?.nombre}</span>
                   </p>
@@ -1080,26 +1082,26 @@ export default function ProductosClient({
                   </p>
                 </div>
 
-                <div className="mb-6">
+                <div className="mb-4 sm:mb-6">
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Motivo (Opcional)</label>
                   <textarea
                     value={motivoSolicitud}
                     onChange={e => setMotivoSolicitud(e.target.value)}
                     placeholder="Explica por qué necesitas descontar este stock..."
-                    className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-sm resize-none h-20"
+                    className="w-full p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border-none font-bold text-base resize-none h-24"
                   />
                 </div>
 
                 <div className="flex gap-3">
                   <button
                     onClick={() => { setIsSolicitudAjusteOpen(false); setMotivoSolicitud(''); }}
-                    className="flex-1 py-4 font-black text-gray-400 uppercase tracking-widest text-xs"
+                    className="flex-1 py-4 px-2 min-h-[48px] font-black text-gray-500 uppercase tracking-widest text-xs"
                   >
                     Cancelar
                   </button>
                   <button
                     onClick={handleEnviarSolicitudAjuste}
-                    className="flex-[2] py-4 bg-amber-500 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-amber-600 transition-all shadow-lg active:scale-95"
+                    className="flex-[2] py-4 px-2 min-h-[48px] bg-amber-500 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-amber-600 transition-all shadow-lg active:scale-95"
                   >
                     Enviar Solicitud al Admin
                   </button>
@@ -1114,7 +1116,7 @@ export default function ProductosClient({
                 </p>
                 <button
                   onClick={() => { setIsSolicitudAjusteOpen(false); setMotivoSolicitud(''); setSolicitudEnviada(false); }}
-                  className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black transition-all"
+                  className="w-full py-4 min-h-[48px] bg-gray-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black transition-all"
                 >
                   Entendido
                 </button>
