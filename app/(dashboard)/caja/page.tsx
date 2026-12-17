@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermisos } from '@/hooks/usePermisos';
 import { formatCurrency } from '@/lib/utils';
 import { Database } from '@/types/database.types';
 
@@ -28,6 +29,9 @@ interface VentaResumen {
 
 export default function CajaPage() {
   const { user, role, isMounted } = useAuth();
+  const { puede } = usePermisos();
+  // La administradora ve todas las cajas; una cajera solo la suya, salvo que tenga ese permiso.
+  const veTodas = role === 'admin' || puede('ver_todas_cajas');
 
   // States
   const [cajasAbiertas, setCajasAbiertas] = useState<CajaConUsuario[]>([]);
@@ -59,13 +63,13 @@ export default function CajaPage() {
     try {
       setLoading(true);
 
-      // 1. Cajas abiertas del usuario actual (cada uno ve la suya)
-      const { data: abiertas } = await (supabase as any)
+      // 1. Cajas abiertas (todas si tiene permiso para verlas; si no, solo la suya)
+      let consultaAbiertas = (supabase as any)
         .from('Caja')
         .select('*, usuario_apertura:Usuario!Caja_id_usuario_apertura_fkey(nombre, email)')
-        .eq('estado', 'abierta')
-        .eq('id_usuario_apertura', user?.id)
-        .order('fecha_apertura', { ascending: false });
+        .eq('estado', 'abierta');
+      if (!veTodas) consultaAbiertas = consultaAbiertas.eq('id_usuario_apertura', user?.id);
+      const { data: abiertas } = await consultaAbiertas.order('fecha_apertura', { ascending: false });
 
       setCajasAbiertas(abiertas || []);
 
@@ -73,19 +77,25 @@ export default function CajaPage() {
       if (abiertas && abiertas.length > 0) {
         const cajaIds = abiertas.map((c: CajaRow) => c.id);
         
-        let query = (supabase as any)
-          .from('Venta')
-          .select('id_caja, forma_pago, total_venta, saldo_favor_usado')
-          .in('id_caja', cajaIds)
-          .neq('estado', 'anulada');
+        // Resumen calculado en la base (así también funciona al mirar la caja de otra cajera)
+        const { data: resumen, error: errResumen } = await (supabase as any).rpc('resumen_cajas', { p_ids: cajaIds });
+        if (!errResumen && resumen) {
+          setVentasCaja((resumen as any[]).map(r => ({ id_caja: r.id_caja, forma_pago: r.forma_pago, total_venta: Number(r.total), saldo_favor_usado: 0 })));
+        } else {
+          let query = (supabase as any)
+            .from('Venta')
+            .select('id_caja, forma_pago, total_venta, saldo_favor_usado')
+            .in('id_caja', cajaIds)
+            .neq('estado', 'anulada');
 
-        // Control real por rol: La cajera solo descarga ventas en efectivo
-        if (role !== 'admin') {
-          query = query.eq('forma_pago', 'efectivo');
+          // Control real por rol: La cajera solo descarga ventas en efectivo
+          if (role !== 'admin') {
+            query = query.eq('forma_pago', 'efectivo');
+          }
+
+          const { data: ventas } = await query;
+          setVentasCaja(ventas || []);
         }
-
-        const { data: ventas } = await query;
-        setVentasCaja(ventas || []);
       } else {
         setVentasCaja([]);
       }
@@ -100,12 +110,13 @@ export default function CajaPage() {
         setSolicitudes(sols || []);
       }
 
-      // 4. Historial de cajas cerradas del usuario actual (últimas 20)
-      const { data: historial } = await (supabase as any)
+      // 4. Historial de cajas cerradas (últimas 20)
+      let consultaHistorial = (supabase as any)
         .from('Caja')
         .select('*, usuario_apertura:Usuario!Caja_id_usuario_apertura_fkey(nombre, email), usuario_cierre:Usuario!Caja_id_usuario_cierre_fkey(nombre, email)')
-        .neq('estado', 'abierta')
-        .eq('id_usuario_apertura', user?.id)
+        .neq('estado', 'abierta');
+      if (!veTodas) consultaHistorial = consultaHistorial.eq('id_usuario_apertura', user?.id);
+      const { data: historial } = await consultaHistorial
         .order('fecha_cierre', { ascending: false })
         .limit(20);
       setHistorialCajas(historial || []);
@@ -115,7 +126,7 @@ export default function CajaPage() {
     } finally {
       setLoading(false);
     }
-  }, [role]);
+  }, [role, veTodas]);
 
   useEffect(() => {
     if (isMounted && user) fetchData();
@@ -133,6 +144,9 @@ export default function CajaPage() {
     return { map, totalEfectivo };
   }, [ventasCaja]);
 
+  // Las cajas que abrió esta misma persona (el límite de 2 y la numeración cuentan solo estas)
+  const misCajas = cajasAbiertas.filter(c => c.id_usuario_apertura === user?.id);
+
   // ─── Abrir Caja ───────────────────────────────────────────
   const handleAbrirCaja = async () => {
     if (!user) return;
@@ -140,12 +154,12 @@ export default function CajaPage() {
       setActionLoading(true);
 
       // Validar que no haya ya 2 cajas abiertas
-      if (cajasAbiertas.length >= 2) {
-        alert('Ya hay 2 cajas abiertas. Cierra una antes de abrir otra.');
+      if (misCajas.length >= 2) {
+        alert('Ya tienes 2 cajas abiertas. Cierra una antes de abrir otra.');
         return;
       }
 
-      const numeroCaja = cajasAbiertas.length === 0 ? 1 : 2;
+      const numeroCaja = misCajas.length === 0 ? 1 : 2;
 
       const { error } = await (supabase as any)
         .from('Caja')
@@ -360,10 +374,10 @@ export default function CajaPage() {
           </p>
         </div>
         <div className="flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap gap-3 w-full md:w-auto">
-          {cajasAbiertas.length < 2 && (
+          {misCajas.length < 2 && (
             <button
               onClick={() => {
-                if (cajasAbiertas.length === 1 && role !== 'admin') {
+                if (misCajas.length === 1 && role !== 'admin') {
                   setIsSolicitudOpen(true);
                 } else {
                   setIsAbrirOpen(true);
@@ -371,7 +385,7 @@ export default function CajaPage() {
               }}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-3 min-h-[44px] rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 dark:shadow-none transition-all active:scale-95 text-center min-[420px]:flex-1 md:flex-none"
             >
-              {cajasAbiertas.length === 0 ? '+ Abrir Caja del Día' : cajasAbiertas.length === 1 && role !== 'admin' ? '📩 Solicitar Segunda Caja' : '+ Abrir Segunda Caja'}
+              {misCajas.length === 0 ? '+ Abrir Caja del Día' : misCajas.length === 1 && role !== 'admin' ? '📩 Solicitar Segunda Caja' : '+ Abrir Segunda Caja'}
             </button>
           )}
           <button
@@ -447,12 +461,14 @@ export default function CajaPage() {
                     Por: {caja.usuario_apertura?.nombre || caja.usuario_apertura?.email || '---'}
                   </p>
                 </div>
+                {(role === 'admin' || caja.id_usuario_apertura === user?.id) && (
                 <button
                   onClick={() => { setCajaACerrar(caja); setIsCierreOpen(true); }}
                   className="shrink-0 bg-red-600 text-white px-5 py-3 min-h-[44px] rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg shadow-red-200 dark:shadow-none active:scale-95"
                 >
                   Cerrar Caja
                 </button>
+                )}
               </div>
 
               {/* Resumen de Ventas */}
@@ -517,7 +533,7 @@ export default function CajaPage() {
                 ) : historialCajas.map(c => (
                   <tr key={c.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/40 transition-colors">
                     <td className="px-6 py-5 font-black text-gray-900 dark:text-white">Caja {c.numero_caja}</td>
-                    <td className="px-6 py-5 text-sm text-gray-500 font-bold">{new Date(c.fecha_apertura).toLocaleString()}</td>
+                    <td className="px-6 py-5 text-sm text-gray-500 font-bold">{new Date(c.fecha_apertura).toLocaleString()}{veTodas && <span className="block text-[10px] text-blue-600 uppercase tracking-widest break-words">Por: {c.usuario_apertura?.nombre || c.usuario_apertura?.email || '---'}</span>}</td>
                     <td className="px-6 py-5 text-sm text-gray-500 font-bold">{c.fecha_cierre ? new Date(c.fecha_cierre).toLocaleString() : '---'}</td>
                     <td className="px-6 py-5 text-right font-bold text-gray-900 dark:text-white">{formatCurrency(c.monto_esperado || 0)}</td>
                     <td className="px-6 py-5 text-right font-bold text-gray-900 dark:text-white">{formatCurrency(c.monto_declarado || 0)}</td>
@@ -553,6 +569,7 @@ export default function CajaPage() {
                 </div>
                 <div className="text-[10px] font-bold text-gray-400 uppercase space-y-0.5">
                   <p className="break-words">Apertura: {new Date(c.fecha_apertura).toLocaleString()}</p>
+                  {veTodas && <p className="break-words text-blue-600">Por: {c.usuario_apertura?.nombre || c.usuario_apertura?.email || '---'}</p>}
                   <p className="break-words">Cierre: {c.fecha_cierre ? new Date(c.fecha_cierre).toLocaleString() : '---'}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3 text-sm">

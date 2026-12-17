@@ -11,6 +11,7 @@ export const PERMISOS = [
   { key: 'clientes', label: 'Ver clientes y recibir abonos' },
   { key: 'pedidos', label: 'Gestionar pedidos' },
   { key: 'caja', label: 'Abrir y cerrar caja' },
+  { key: 'ver_todas_cajas', label: 'Ver las cajas de todas las cajeras (sin esto, solo ve las suyas)' },
   { key: 'ver_costos', label: 'Ver y cambiar el costo de compra de los productos' },
   { key: 'compras', label: 'Compras y proveedores' },
   { key: 'calculadora', label: 'Calculadora de costos' },

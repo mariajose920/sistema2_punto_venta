@@ -260,7 +260,7 @@ export default function Campanita({ variante }: { variante: "personal" | "client
 
               <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700 space-y-2">
                 {!soportado ? (
-                  <p className="text-sm text-gray-600 dark:text-gray-300">Este navegador no permite recibir avisos en el celular. Igual puedes verlos aquí.</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">Este navegador no permite recibir avisos en el dispositivo. Igual puedes verlos aquí.</p>
                 ) : necesitaInstalar ? (
                   <p className="text-sm text-gray-600 dark:text-gray-300">En iPhone, primero instala la app: toca Compartir y luego «Añadir a pantalla de inicio». Después ábrela desde allí y activa los avisos.</p>
                 ) : permiso === "denied" ? (
@@ -278,11 +278,11 @@ export default function Campanita({ variante }: { variante: "personal" | "client
                       disabled={trabajando}
                       className={`w-full min-h-[48px] px-4 rounded-xl text-sm font-black transition-colors disabled:opacity-60 ${activa ? "bg-gray-100 text-gray-700 hover:bg-gray-200" : "bg-blue-600 text-white hover:bg-blue-700"}`}
                     >
-                      {trabajando ? "Un momento…" : activa ? "Desactivar avisos en este celular" : "Activar avisos en este celular"}
+                      {trabajando ? "Un momento…" : activa ? "Desactivar avisos en este dispositivo" : "Activar avisos en este dispositivo"}
                     </button>
                   </>
                 )}
-                {activa && !trabajando && <p className="text-xs font-bold text-emerald-700">✓ Avisos activados en este celular.</p>}
+                {activa && !trabajando && <p className="text-xs font-bold text-emerald-700">✓ Avisos activados en este dispositivo.</p>}
                 {mensaje && <p role="alert" className="text-xs font-bold text-red-600 break-words">{mensaje}</p>}
               </div>
 
