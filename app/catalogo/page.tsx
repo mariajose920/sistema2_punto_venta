@@ -333,6 +333,11 @@ export default function CatalogoPublico() {
             </div>
           </div>
 
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-3 md:p-4 rounded-xl mb-4 flex gap-3 text-sm md:text-base">
+            <span className="text-xl shrink-0">🏷️</span>
+            <p className="leading-relaxed">Los precios de otros supermercados son <strong>precios de referencia</strong>. Intentamos tenerlos siempre actualizados.</p>
+          </div>
+
           <div className="mb-6">
             <label htmlFor="buscador" className="sr-only">Buscar producto</label>
             <input
