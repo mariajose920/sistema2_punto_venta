@@ -455,11 +455,15 @@ export default function CatalogoPublico() {
         <div className="fixed inset-0 bg-gray-50 z-50 md:static md:w-96 md:bg-white md:border-l md:border-gray-200 flex flex-col h-screen overflow-y-auto md:overflow-hidden">
           <div className="p-4 md:p-6 border-b border-gray-200 flex justify-between items-center bg-white sticky top-0 z-10">
             <h2 className="text-2xl font-black text-gray-900">Tu Lista</h2>
-            <button 
-              className="text-gray-500 hover:text-red-400 transition-colors p-2 md:hidden"
+            <button
+              type="button"
+              aria-label="Cerrar la lista (no se pierde)"
+              title="Cerrar (tu lista se guarda)"
+              className="flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-gray-300 bg-white text-gray-700 font-black hover:bg-gray-100 hover:text-red-600 transition-colors"
               onClick={() => setShowCart(false)}
             >
-              ✕ Cerrar
+              <span className="text-xl leading-none">✕</span>
+              <span className="text-sm">Cerrar</span>
             </button>
           </div>
           
