@@ -189,6 +189,38 @@ export default function NuevaVentaPage() {
     ventaIdRef.current = null;
   }, [cart, paymentMethod, selectedClientId]);
 
+  // Vuelve a leer el stock real de la base (la pantalla se cargó antes de las últimas ventas)
+  const recargarStock = useCallback(async () => {
+    const { data, error } = await (supabase.from('Producto') as any)
+      .select('id, nombre, precio_venta_publico, stock_actual, codigo_barra, contenido, unidad_medida')
+      .order('nombre');
+    if (!error && data) setProductos(conMedida(data as ProductoRow[]));
+  }, []);
+
+  // Al volver a esta pestaña o app, el stock se actualiza solo
+  useEffect(() => {
+    const alVolver = () => { if (document.visibilityState === 'visible') void recargarStock(); };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
+  }, [recargarStock]);
+
+  // El stock que muestra cada producto del carrito siempre es el de la lista actualizada
+  useEffect(() => {
+    if (productos.length === 0) return;
+    const stockPorId = new Map(productos.map(p => [p.id, p.stock_actual]));
+    setCart(prev => {
+      let cambio = false;
+      const nuevo = prev.map(item => {
+        if (item.isVariable || !stockPorId.has(item.id)) return item;
+        const stock = stockPorId.get(item.id) ?? 0;
+        if (item.stock_actual === stock) return item;
+        cambio = true;
+        return { ...item, stock_actual: stock };
+      });
+      return cambio ? nuevo : prev;
+    });
+  }, [productos]);
+
   // Cargar datos iniciales
   useEffect(() => {
     const fetchData = async () => {
@@ -313,6 +345,11 @@ export default function NuevaVentaPage() {
     const updated = applyPromotions(newCart);
     setCart(updated);
   }, [applyPromotions]);
+
+  // Al empezar a buscar un producto, se actualiza el stock por si cambió desde otro lugar
+  useEffect(() => {
+    if (showProductSearch) void recargarStock();
+  }, [showProductSearch, recargarStock]);
 
   const addToCart = (product: ProductoRow) => {
     const existing = cart.find(item => item.id === product.id && !item.isVariable);
@@ -617,6 +654,7 @@ export default function NuevaVentaPage() {
       };
 
       setCompletedSale(ventaDocumento);
+      void recargarStock();
       
       // Limpiar estados para la siguiente venta inmediata
       setCart([]);
